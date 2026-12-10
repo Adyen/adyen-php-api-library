@@ -26,6 +26,22 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CUSTOMER_SERVICE_PHONE_NUMBER = 'customerServicePhoneNumber';
+    public const JSON_PROPERTY_NO_SHOW = 'noShow';
+    public const JSON_PROPERTY_PICKUP_INFO = 'pickupInfo';
+    public const JSON_PROPERTY_RATE_TYPE = 'rateType';
+    public const JSON_PROPERTY_RENTAL_AGREEMENT_NUMBER = 'rentalAgreementNumber';
+    public const JSON_PROPERTY_RENTAL_CLASS_ID = 'rentalClassId';
+    public const JSON_PROPERTY_RENTAL_DAYS = 'rentalDays';
+    public const JSON_PROPERTY_RENTAL_RATE = 'rentalRate';
+    public const JSON_PROPERTY_RENTAL_SURCHARGES = 'rentalSurcharges';
+    public const JSON_PROPERTY_RENTER_NAME = 'renterName';
+    public const JSON_PROPERTY_RETURN_INFO = 'returnInfo';
+    public const JSON_PROPERTY_TAX_EXEMPT = 'taxExempt';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -372,7 +388,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets customerServicePhoneNumber
      *
-     * @param string|null $customerServicePhoneNumber The customer service phone number of the car rental company. * Format: Alphanumeric * maxLength: 17 * For US and CA numbers must be 10 characters in length * Must not contain any special characters such as + or - * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.customerServiceTollFreeNumber`
+     * @param string|null $customerServicePhoneNumber The customer service phone number of the car rental company. * Format: Alphanumeric * maxLength: 17 * For US and CA numbers must be 10 characters in length * Must not contain any special characters such as + or - * Must not end with a space. * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.customerServiceTollFreeNumber`
      *
      * @return self
      */
@@ -481,7 +497,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rentalAgreementNumber
      *
-     * @param string|null $rentalAgreementNumber The rental agreement number for the car rental. * Format: ASCII * maxLength: 9 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalAgreementNumber`
+     * @param string|null $rentalAgreementNumber The rental agreement number for the car rental. * Format: ASCII * minLength: 1 character * maxLength: 9 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalAgreementNumber`
      *
      * @return self
      */
@@ -505,7 +521,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rentalClassId
      *
-     * @param string|null $rentalClassId The classification of the rental car. * Format: Alphanumeric * maxLength: 4 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalClassId`
+     * @param string|null $rentalClassId The classification of the rental car. * Format: Alphanumeric * minLength: 4 characters * maxLength: 4 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalClassId`
      *
      * @return self
      */
@@ -529,7 +545,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rentalDays
      *
-     * @param int|null $rentalDays The number of days the car is rented for. * Format: Numeric * Max value: 9999 * **additionalData key:** `carRental.daysRented`
+     * @param int|null $rentalDays The number of days the car is rented for. * Format: Numeric * Min value: 1 * Max value: 9999 * **additionalData key:** `carRental.daysRented`
      *
      * @return self
      */
@@ -553,7 +569,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rentalRate
      *
-     * @param int|null $rentalRate Rental rate, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Frequency of the rental rate is specified in the rateType field. * **additionalData key:** `carRental.rate`
+     * @param int|null $rentalRate Rental rate, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * Frequency of the rental rate is specified in the rateType field. * **additionalData key:** `carRental.rate`
      *
      * @return self
      */
@@ -601,7 +617,7 @@ class CarRental implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets renterName
      *
-     * @param string $renterName The name of the person renting the car. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.renterName`
+     * @param string $renterName The name of the person renting the car. * Format: ASCII * minLength: 1 character * maxLength: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.renterName`
      *
      * @return self
      */

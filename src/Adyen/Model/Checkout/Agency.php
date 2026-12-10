@@ -26,6 +26,12 @@ class Agency implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_INVOICE_NUMBER = 'invoiceNumber';
+    public const JSON_PROPERTY_PLAN_NAME = 'planName';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -287,7 +293,7 @@ class Agency implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets invoiceNumber
      *
-     * @param string|null $invoiceNumber The reference number for the invoice, issued by the agency. * Encoding: ASCII * minLength: 1 character * maxLength: 6 characters * **additionalData key:** `airline.agency_invoice_number`
+     * @param string|null $invoiceNumber The reference number for the invoice, issued by the agency. * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 1 character * maxLength: 6 characters * **additionalData key:** `airline.agency_invoice_number`
      *
      * @return self
      */
@@ -311,7 +317,7 @@ class Agency implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets planName
      *
-     * @param string|null $planName The two-letter agency plan identifier. * Encoding: ASCII * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.agency_plan_name`
+     * @param string|null $planName The two-letter agency plan identifier. * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.agency_plan_name`
      *
      * @return self
      */

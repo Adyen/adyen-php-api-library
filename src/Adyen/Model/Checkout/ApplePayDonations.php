@@ -26,6 +26,18 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_APPLE_PAY_TOKEN = 'applePayToken';
+    public const JSON_PROPERTY_CHECKOUT_ATTEMPT_ID = 'checkoutAttemptId';
+    public const JSON_PROPERTY_FUNDING_SOURCE = 'fundingSource';
+    public const JSON_PROPERTY_RECURRING_DETAIL_REFERENCE = 'recurringDetailReference';
+    public const JSON_PROPERTY_SDK_DATA = 'sdkData';
+    public const JSON_PROPERTY_STORED_PAYMENT_METHOD_ID = 'storedPaymentMethodId';
+    public const JSON_PROPERTY_SUBTYPE = 'subtype';
+    public const JSON_PROPERTY_TYPE = 'type';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -44,6 +56,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => 'string',
         'sdkData' => 'string',
         'storedPaymentMethodId' => 'string',
+        'subtype' => 'string',
         'type' => 'string'
     ];
 
@@ -61,6 +74,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => null,
         'sdkData' => null,
         'storedPaymentMethodId' => null,
+        'subtype' => null,
         'type' => null
     ];
 
@@ -76,6 +90,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => false,
         'sdkData' => false,
         'storedPaymentMethodId' => false,
+        'subtype' => false,
         'type' => false
     ];
 
@@ -186,6 +201,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => 'recurringDetailReference',
         'sdkData' => 'sdkData',
         'storedPaymentMethodId' => 'storedPaymentMethodId',
+        'subtype' => 'subtype',
         'type' => 'type'
     ];
 
@@ -201,6 +217,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => 'setRecurringDetailReference',
         'sdkData' => 'setSdkData',
         'storedPaymentMethodId' => 'setStoredPaymentMethodId',
+        'subtype' => 'setSubtype',
         'type' => 'setType'
     ];
 
@@ -216,6 +233,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         'recurringDetailReference' => 'getRecurringDetailReference',
         'sdkData' => 'getSdkData',
         'storedPaymentMethodId' => 'getStoredPaymentMethodId',
+        'subtype' => 'getSubtype',
         'type' => 'getType'
     ];
 
@@ -263,6 +281,8 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
     public const FUNDING_SOURCE_CREDIT = 'credit';
     public const FUNDING_SOURCE_DEBIT = 'debit';
     public const FUNDING_SOURCE_PREPAID = 'prepaid';
+    public const SUBTYPE_EXPRESS = 'express';
+    public const SUBTYPE_SDK = 'sdk';
     public const TYPE_APPLEPAY = 'applepay';
 
     /**
@@ -276,6 +296,19 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
             self::FUNDING_SOURCE_CREDIT,
             self::FUNDING_SOURCE_DEBIT,
             self::FUNDING_SOURCE_PREPAID,
+        ];
+    }
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getSubtypeAllowableValues()
+    {
+        return [
+            self::SUBTYPE_EXPRESS,
+            self::SUBTYPE_SDK,
         ];
     }
 
@@ -312,6 +345,7 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
         $this->setIfExists('recurringDetailReference', $data ?? [], null);
         $this->setIfExists('sdkData', $data ?? [], null);
         $this->setIfExists('storedPaymentMethodId', $data ?? [], null);
+        $this->setIfExists('subtype', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], 'applepay');
     }
 
@@ -494,6 +528,43 @@ class ApplePayDonations implements ModelInterface, ArrayAccess, \JsonSerializabl
     public function setStoredPaymentMethodId($storedPaymentMethodId): self
     {
         $this->container['storedPaymentMethodId'] = $storedPaymentMethodId;
+
+        return $this;
+    }
+
+    /**
+     * Gets subtype
+     *
+     * @return string|null
+     */
+    public function getSubtype()
+    {
+        return $this->container['subtype'] ?? null;
+    }
+
+    /**
+     * Sets subtype
+     *
+     * @param string|null $subtype The type of flow to initiate. Set to **express** for the Apple Pay express checkout flow.
+     *
+     * @return self
+     */
+    public function setSubtype($subtype): self
+    {
+        if ($subtype !== null) {
+            $allowedValues = $this->getSubtypeAllowableValues();
+            foreach ([$subtype] as $enumValue) {
+                if (!in_array($enumValue, $allowedValues, true)) {
+                    error_log(
+                        sprintf(
+                            "subtype: unexpected enum value - Supported values are [%s]",
+                            implode(', ', $allowedValues)
+                        )
+                    );
+                }
+            }
+        }
+        $this->container['subtype'] = $subtype;
 
         return $this;
     }

@@ -26,6 +26,13 @@ class Destination implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_COUNTRY_CODE = 'countryCode';
+    public const JSON_PROPERTY_POSTAL_CODE = 'postalCode';
+    public const JSON_PROPERTY_STATE_OR_PROVINCE = 'stateOrProvince';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -294,7 +301,7 @@ class Destination implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets countryCode
      *
-     * @param string|null $countryCode The two-letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or three-letter [ISO 3166-1 alpha-3 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3) for the destination address. * Encoding: ASCII * Min length: 2 characters * Max length: 3 characters * **additionalData key:** `enhancedSchemeData.destinationCountryCode`
+     * @param string|null $countryCode The two-letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or three-letter [ISO 3166-1 alpha-3 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3) for the destination address. * Encoding: ASCII * Min length: 2 characters * Max length: 3 characters * Must contain only uppercase letters (A-Z). * **additionalData key:** `enhancedSchemeData.destinationCountryCode`
      *
      * @return self
      */
@@ -318,7 +325,7 @@ class Destination implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets postalCode
      *
-     * @param string|null $postalCode The postal code of the destination address. * Encoding: ASCII * Max length: 10 characters * Must not start with a space. * For the US, it must be in five or nine digits format. For example, 10001 or 10001-0000. * For Canada, it must be in 6 digits format. For example, M4B 1G5. * **additionalData key:** `enhancedSchemeData.destinationPostalCode`
+     * @param string|null $postalCode The postal code of the destination address. * Encoding: ASCII * Max length: 10 characters * Must not start with a space. * For the US, it must be in five or nine digits format. For example, 10001 or 10001-0000. * For Canada, it must be in 6 digits format. For example, M4B 1G5. * Must not be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.destinationPostalCode`
      *
      * @return self
      */
@@ -342,7 +349,7 @@ class Destination implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets stateOrProvince
      *
-     * @param string|null $stateOrProvince The state or province code of the destination address. * Encoding: ASCII * Max length: 3 characters * Must not start with a space. * **additionalData key:** `enhancedSchemeData.destinationStateProvinceCode`
+     * @param string|null $stateOrProvince The state or province code of the destination address. * Encoding: ASCII * Max length: 3 characters * Must not start with a space. * Min length: 2 characters * Must contain only uppercase letters (A-Z). * **additionalData key:** `enhancedSchemeData.destinationStateProvinceCode`
      *
      * @return self
      */

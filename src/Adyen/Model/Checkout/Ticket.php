@@ -26,6 +26,13 @@ class Ticket implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_ISSUE_ADDRESS = 'issueAddress';
+    public const JSON_PROPERTY_ISSUE_DATE = 'issueDate';
+    public const JSON_PROPERTY_NUMBER = 'number';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -342,7 +349,7 @@ class Ticket implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets number
      *
-     * @param string|null $number The ticket's unique identifier. * minLength: 1 character * maxLength: 15 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.ticket_number`
+     * @param string|null $number The ticket's unique identifier. * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 1 character * maxLength: 15 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.ticket_number`
      *
      * @return self
      */

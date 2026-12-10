@@ -40,6 +40,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'afterpay_default' => 'Adyen\Model\Checkout\AfterpayDetails',
         'afterpay_directdebit' => 'Adyen\Model\Checkout\OpenInvoiceDetails',
         'afterpaytouch' => 'Adyen\Model\Checkout\AfterpayDetails',
+        'afterpaytouch_US' => 'Adyen\Model\Checkout\AfterpayDetails',
         'afterpaytouch_pos' => 'Adyen\Model\Checkout\AfterpayDetails',
         'alipay' => 'Adyen\Model\Checkout\PaymentDetails',
         'alipay_hk' => 'Adyen\Model\Checkout\PaymentDetails',
@@ -237,6 +238,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'rakutenpay' => 'Adyen\Model\Checkout\RakutenPayDetails',
         'ratepay' => 'Adyen\Model\Checkout\RatepayDetails',
         'ratepay_directdebit' => 'Adyen\Model\Checkout\RatepayDetails',
+        'revolutpay' => 'Adyen\Model\Checkout\StoredPaymentMethodDetails',
         'riverty' => 'Adyen\Model\Checkout\RivertyDetails',
         'riverty_account' => 'Adyen\Model\Checkout\RivertyDetails',
         'riverty_installments' => 'Adyen\Model\Checkout\RivertyDetails',
@@ -278,6 +280,98 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     ];
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_ACCOUNT_HOLDER_TYPE = 'accountHolderType';
+    public const JSON_PROPERTY_BANK_ACCOUNT_NUMBER = 'bankAccountNumber';
+    public const JSON_PROPERTY_BANK_ACCOUNT_TYPE = 'bankAccountType';
+    public const JSON_PROPERTY_BANK_LOCATION_ID = 'bankLocationId';
+    public const JSON_PROPERTY_CHECKOUT_ATTEMPT_ID = 'checkoutAttemptId';
+    public const JSON_PROPERTY_ENCRYPTED_BANK_ACCOUNT_NUMBER = 'encryptedBankAccountNumber';
+    public const JSON_PROPERTY_ENCRYPTED_BANK_LOCATION_ID = 'encryptedBankLocationId';
+    public const JSON_PROPERTY_OWNER_NAME = 'ownerName';
+    public const JSON_PROPERTY_RECURRING_DETAIL_REFERENCE = 'recurringDetailReference';
+    public const JSON_PROPERTY_SDK_DATA = 'sdkData';
+    public const JSON_PROPERTY_STORED_PAYMENT_METHOD_ID = 'storedPaymentMethodId';
+    public const JSON_PROPERTY_TRANSFER_INSTRUMENT_ID = 'transferInstrumentId';
+    public const JSON_PROPERTY_TYPE = 'type';
+    public const JSON_PROPERTY_FINANCING_PROGRAM = 'financingProgram';
+    public const JSON_PROPERTY_BILLING_ADDRESS = 'billingAddress';
+    public const JSON_PROPERTY_DELIVERY_ADDRESS = 'deliveryAddress';
+    public const JSON_PROPERTY_PERSONAL_DETAILS = 'personalDetails';
+    public const JSON_PROPERTY_FEE_TYPE = 'feeType';
+    public const JSON_PROPERTY_AMAZON_PAY_TOKEN = 'amazonPayToken';
+    public const JSON_PROPERTY_CHECKOUT_SESSION_ID = 'checkoutSessionId';
+    public const JSON_PROPERTY_BENEFICIARY_ID = 'beneficiaryId';
+    public const JSON_PROPERTY_APPLE_PAY_TOKEN = 'applePayToken';
+    public const JSON_PROPERTY_FUNDING_SOURCE = 'fundingSource';
+    public const JSON_PROPERTY_SUBTYPE = 'subtype';
+    public const JSON_PROPERTY_HOLDER_NAME = 'holderName';
+    public const JSON_PROPERTY_ISSUER = 'issuer';
+    public const JSON_PROPERTY_BLIK_CODE = 'blikCode';
+    public const JSON_PROPERTY_BILLING_SEQUENCE_NUMBER = 'billingSequenceNumber';
+    public const JSON_PROPERTY_BRAND = 'brand';
+    public const JSON_PROPERTY_CUPSECUREPLUS_SMSCODE = 'cupsecureplus.smscode';
+    public const JSON_PROPERTY_CVC = 'cvc';
+    public const JSON_PROPERTY_ENCRYPTED_CARD = 'encryptedCard';
+    public const JSON_PROPERTY_ENCRYPTED_CARD_NUMBER = 'encryptedCardNumber';
+    public const JSON_PROPERTY_ENCRYPTED_EXPIRY_MONTH = 'encryptedExpiryMonth';
+    public const JSON_PROPERTY_ENCRYPTED_EXPIRY_YEAR = 'encryptedExpiryYear';
+    public const JSON_PROPERTY_ENCRYPTED_PASSWORD = 'encryptedPassword';
+    public const JSON_PROPERTY_ENCRYPTED_SECURITY_CODE = 'encryptedSecurityCode';
+    public const JSON_PROPERTY_EXPIRY_MONTH = 'expiryMonth';
+    public const JSON_PROPERTY_EXPIRY_YEAR = 'expiryYear';
+    public const JSON_PROPERTY_FASTLANE_DATA = 'fastlaneData';
+    public const JSON_PROPERTY_NETWORK_PAYMENT_REFERENCE = 'networkPaymentReference';
+    public const JSON_PROPERTY_NUMBER = 'number';
+    public const JSON_PROPERTY_SHOPPER_NOTIFICATION_REFERENCE = 'shopperNotificationReference';
+    public const JSON_PROPERTY_SRC_CORRELATION_ID = 'srcCorrelationId';
+    public const JSON_PROPERTY_SRC_DIGITAL_CARD_ID = 'srcDigitalCardId';
+    public const JSON_PROPERTY_SRC_SCHEME = 'srcScheme';
+    public const JSON_PROPERTY_SRC_TOKEN_REFERENCE = 'srcTokenReference';
+    public const JSON_PROPERTY_STORE_CLICK_TO_PAY_PROFILE = 'storeClickToPayProfile';
+    public const JSON_PROPERTY_THREE_D_S2_SDK_VERSION = 'threeDS2SdkVersion';
+    public const JSON_PROPERTY_CASHTAG = 'cashtag';
+    public const JSON_PROPERTY_CUSTOMER_ID = 'customerId';
+    public const JSON_PROPERTY_GRANT_ID = 'grantId';
+    public const JSON_PROPERTY_ON_FILE_GRANT_ID = 'onFileGrantId';
+    public const JSON_PROPERTY_REQUEST_ID = 'requestId';
+    public const JSON_PROPERTY_BANK_BRANCH_CODE = 'bankBranchCode';
+    public const JSON_PROPERTY_FIRST_NAME = 'firstName';
+    public const JSON_PROPERTY_LAST_NAME = 'lastName';
+    public const JSON_PROPERTY_SHOPPER_EMAIL = 'shopperEmail';
+    public const JSON_PROPERTY_TELEPHONE_NUMBER = 'telephoneNumber';
+    public const JSON_PROPERTY_BANK_CODE = 'bankCode';
+    public const JSON_PROPERTY_GOOGLE_PAY_CARD_NETWORK = 'googlePayCardNetwork';
+    public const JSON_PROPERTY_GOOGLE_PAY_TOKEN = 'googlePayToken';
+    public const JSON_PROPERTY_MERCHANT_DATA = 'merchantData';
+    public const JSON_PROPERTY_KLARNA_NETWORK_DATA = 'klarnaNetworkData';
+    public const JSON_PROPERTY_KLARNA_NETWORK_PAYMENT_ACCOUNT_ID = 'klarnaNetworkPaymentAccountId';
+    public const JSON_PROPERTY_KLARNA_NETWORK_SESSION_TOKEN = 'klarnaNetworkSessionToken';
+    public const JSON_PROPERTY_MASTERPASS_TRANSACTION_ID = 'masterpassTransactionId';
+    public const JSON_PROPERTY_ORDER_I_D = 'orderID';
+    public const JSON_PROPERTY_PAYEE_PREFERRED = 'payeePreferred';
+    public const JSON_PROPERTY_PAYER_I_D = 'payerID';
+    public const JSON_PROPERTY_PAYER_SELECTED = 'payerSelected';
+    public const JSON_PROPERTY_SHOPPER_ACCOUNT_IDENTIFIER = 'shopperAccountIdentifier';
+    public const JSON_PROPERTY_VIRTUAL_PAYMENT_ADDRESS = 'virtualPaymentAddress';
+    public const JSON_PROPERTY_PIX_RECURRING = 'pixRecurring';
+    public const JSON_PROPERTY_DEVICE_ID = 'deviceId';
+    public const JSON_PROPERTY_RISK_SIGNALS = 'riskSignals';
+    public const JSON_PROPERTY_BANK = 'bank';
+    public const JSON_PROPERTY_CLIENT_TYPE = 'clientType';
+    public const JSON_PROPERTY_IDENTIFICATION = 'identification';
+    public const JSON_PROPERTY_IDENTIFICATION_TYPE = 'identificationType';
+    public const JSON_PROPERTY_DEVICE_FINGERPRINT = 'deviceFingerprint';
+    public const JSON_PROPERTY_IBAN = 'iban';
+    public const JSON_PROPERTY_SAMSUNG_PAY_TOKEN = 'samsungPayToken';
+    public const JSON_PROPERTY_DUE_DATE = 'dueDate';
+    public const JSON_PROPERTY_APP_ID = 'appId';
+    public const JSON_PROPERTY_VISA_CHECKOUT_CALL_ID = 'visaCheckoutCallId';
+    public const JSON_PROPERTY_OPENID = 'openid';
+    public const JSON_PROPERTY_CLICK_AND_COLLECT = 'clickAndCollect';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -313,6 +407,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => 'string',
         'applePayToken' => 'string',
         'fundingSource' => 'string',
+        'subtype' => 'string',
         'holderName' => 'string',
         'issuer' => 'string',
         'blikCode' => 'string',
@@ -336,13 +431,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => 'string',
         'srcScheme' => 'string',
         'srcTokenReference' => 'string',
+        'storeClickToPayProfile' => 'bool',
         'threeDS2SdkVersion' => 'string',
         'cashtag' => 'string',
         'customerId' => 'string',
         'grantId' => 'string',
         'onFileGrantId' => 'string',
         'requestId' => 'string',
-        'subtype' => 'string',
         'bankBranchCode' => 'string',
         'firstName' => 'string',
         'lastName' => 'string',
@@ -410,6 +505,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => null,
         'applePayToken' => null,
         'fundingSource' => null,
+        'subtype' => null,
         'holderName' => null,
         'issuer' => null,
         'blikCode' => null,
@@ -433,13 +529,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => null,
         'srcScheme' => null,
         'srcTokenReference' => null,
+        'storeClickToPayProfile' => null,
         'threeDS2SdkVersion' => null,
         'cashtag' => null,
         'customerId' => null,
         'grantId' => null,
         'onFileGrantId' => null,
         'requestId' => null,
-        'subtype' => null,
         'bankBranchCode' => null,
         'firstName' => null,
         'lastName' => null,
@@ -505,6 +601,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => false,
         'applePayToken' => false,
         'fundingSource' => false,
+        'subtype' => false,
         'holderName' => false,
         'issuer' => false,
         'blikCode' => false,
@@ -528,13 +625,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => false,
         'srcScheme' => false,
         'srcTokenReference' => false,
+        'storeClickToPayProfile' => false,
         'threeDS2SdkVersion' => false,
         'cashtag' => false,
         'customerId' => false,
         'grantId' => false,
         'onFileGrantId' => false,
         'requestId' => false,
-        'subtype' => false,
         'bankBranchCode' => false,
         'firstName' => false,
         'lastName' => false,
@@ -695,6 +792,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => 'beneficiaryId',
         'applePayToken' => 'applePayToken',
         'fundingSource' => 'fundingSource',
+        'subtype' => 'subtype',
         'holderName' => 'holderName',
         'issuer' => 'issuer',
         'blikCode' => 'blikCode',
@@ -718,13 +816,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => 'srcDigitalCardId',
         'srcScheme' => 'srcScheme',
         'srcTokenReference' => 'srcTokenReference',
+        'storeClickToPayProfile' => 'storeClickToPayProfile',
         'threeDS2SdkVersion' => 'threeDS2SdkVersion',
         'cashtag' => 'cashtag',
         'customerId' => 'customerId',
         'grantId' => 'grantId',
         'onFileGrantId' => 'onFileGrantId',
         'requestId' => 'requestId',
-        'subtype' => 'subtype',
         'bankBranchCode' => 'bankBranchCode',
         'firstName' => 'firstName',
         'lastName' => 'lastName',
@@ -790,6 +888,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => 'setBeneficiaryId',
         'applePayToken' => 'setApplePayToken',
         'fundingSource' => 'setFundingSource',
+        'subtype' => 'setSubtype',
         'holderName' => 'setHolderName',
         'issuer' => 'setIssuer',
         'blikCode' => 'setBlikCode',
@@ -813,13 +912,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => 'setSrcDigitalCardId',
         'srcScheme' => 'setSrcScheme',
         'srcTokenReference' => 'setSrcTokenReference',
+        'storeClickToPayProfile' => 'setStoreClickToPayProfile',
         'threeDS2SdkVersion' => 'setThreeDS2SdkVersion',
         'cashtag' => 'setCashtag',
         'customerId' => 'setCustomerId',
         'grantId' => 'setGrantId',
         'onFileGrantId' => 'setOnFileGrantId',
         'requestId' => 'setRequestId',
-        'subtype' => 'setSubtype',
         'bankBranchCode' => 'setBankBranchCode',
         'firstName' => 'setFirstName',
         'lastName' => 'setLastName',
@@ -885,6 +984,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'beneficiaryId' => 'getBeneficiaryId',
         'applePayToken' => 'getApplePayToken',
         'fundingSource' => 'getFundingSource',
+        'subtype' => 'getSubtype',
         'holderName' => 'getHolderName',
         'issuer' => 'getIssuer',
         'blikCode' => 'getBlikCode',
@@ -908,13 +1008,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         'srcDigitalCardId' => 'getSrcDigitalCardId',
         'srcScheme' => 'getSrcScheme',
         'srcTokenReference' => 'getSrcTokenReference',
+        'storeClickToPayProfile' => 'getStoreClickToPayProfile',
         'threeDS2SdkVersion' => 'getThreeDS2SdkVersion',
         'cashtag' => 'getCashtag',
         'customerId' => 'getCustomerId',
         'grantId' => 'getGrantId',
         'onFileGrantId' => 'getOnFileGrantId',
         'requestId' => 'getRequestId',
-        'subtype' => 'getSubtype',
         'bankBranchCode' => 'getBankBranchCode',
         'firstName' => 'getFirstName',
         'lastName' => 'getLastName',
@@ -1006,6 +1106,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     public const TYPE_AFFIRM = 'affirm';
     public const TYPE_AFTERPAY_DEFAULT = 'afterpay_default';
     public const TYPE_AFTERPAYTOUCH = 'afterpaytouch';
+    public const TYPE_AFTERPAYTOUCH_US = 'afterpaytouch_US';
     public const TYPE_AFTERPAY_B2B = 'afterpay_b2b';
     public const TYPE_CLEARPAY = 'clearpay';
     public const TYPE_ALMA = 'alma';
@@ -1199,6 +1300,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     public const TYPE_BCMC_MOBILE_APP = 'bcmc_mobile_app';
     public const TYPE_MOMO_WALLET = 'momo_wallet';
     public const TYPE_MOMO_WALLET_APP = 'momo_wallet_app';
+    public const TYPE_REVOLUTPAY = 'revolutpay';
     public const TYPE_PAYMAYA_WALLET = 'paymaya_wallet';
     public const TYPE_GRABPAY_SG = 'grabpay_SG';
     public const TYPE_GRABPAY_MY = 'grabpay_MY';
@@ -1274,6 +1376,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
             self::TYPE_AFFIRM,
             self::TYPE_AFTERPAY_DEFAULT,
             self::TYPE_AFTERPAYTOUCH,
+            self::TYPE_AFTERPAYTOUCH_US,
             self::TYPE_AFTERPAY_B2B,
             self::TYPE_CLEARPAY,
             self::TYPE_ALMA,
@@ -1467,6 +1570,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
             self::TYPE_BCMC_MOBILE_APP,
             self::TYPE_MOMO_WALLET,
             self::TYPE_MOMO_WALLET_APP,
+            self::TYPE_REVOLUTPAY,
             self::TYPE_PAYMAYA_WALLET,
             self::TYPE_GRABPAY_SG,
             self::TYPE_GRABPAY_MY,
@@ -1560,6 +1664,7 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         $this->setIfExists('beneficiaryId', $data ?? [], null);
         $this->setIfExists('applePayToken', $data ?? [], null);
         $this->setIfExists('fundingSource', $data ?? [], null);
+        $this->setIfExists('subtype', $data ?? [], null);
         $this->setIfExists('holderName', $data ?? [], null);
         $this->setIfExists('issuer', $data ?? [], null);
         $this->setIfExists('blikCode', $data ?? [], null);
@@ -1583,13 +1688,13 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
         $this->setIfExists('srcDigitalCardId', $data ?? [], null);
         $this->setIfExists('srcScheme', $data ?? [], null);
         $this->setIfExists('srcTokenReference', $data ?? [], null);
+        $this->setIfExists('storeClickToPayProfile', $data ?? [], null);
         $this->setIfExists('threeDS2SdkVersion', $data ?? [], null);
         $this->setIfExists('cashtag', $data ?? [], null);
         $this->setIfExists('customerId', $data ?? [], null);
         $this->setIfExists('grantId', $data ?? [], null);
         $this->setIfExists('onFileGrantId', $data ?? [], null);
         $this->setIfExists('requestId', $data ?? [], null);
-        $this->setIfExists('subtype', $data ?? [], null);
         $this->setIfExists('bankBranchCode', $data ?? [], null);
         $this->setIfExists('firstName', $data ?? [], null);
         $this->setIfExists('lastName', $data ?? [], null);
@@ -2270,6 +2375,30 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     }
 
     /**
+     * Gets subtype
+     *
+     * @return string
+     */
+    public function getSubtype()
+    {
+        return $this->container['subtype'] ?? null;
+    }
+
+    /**
+     * Sets subtype
+     *
+     * @param string $subtype The type of flow to initiate.
+     *
+     * @return self
+     */
+    public function setSubtype($subtype): self
+    {
+        $this->container['subtype'] = $subtype;
+
+        return $this;
+    }
+
+    /**
      * Gets holderName
      *
      * @return string
@@ -2824,6 +2953,30 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     }
 
     /**
+     * Gets storeClickToPayProfile
+     *
+     * @return bool|null
+     */
+    public function getStoreClickToPayProfile()
+    {
+        return $this->container['storeClickToPayProfile'] ?? null;
+    }
+
+    /**
+     * Sets storeClickToPayProfile
+     *
+     * @param bool|null $storeClickToPayProfile When enrolling a new user, this field determines whether to store the shopper's card in their Click to Pay profile. When this is set to **True**, the request must include `shopperEmail`, `shopperName`, and `telephoneNumber`.
+     *
+     * @return self
+     */
+    public function setStoreClickToPayProfile($storeClickToPayProfile): self
+    {
+        $this->container['storeClickToPayProfile'] = $storeClickToPayProfile;
+
+        return $this;
+    }
+
+    /**
      * Gets threeDS2SdkVersion
      *
      * @return string|null
@@ -2963,30 +3116,6 @@ class CheckoutPaymentMethod implements ModelInterface, ArrayAccess, \JsonSeriali
     public function setRequestId($requestId): self
     {
         $this->container['requestId'] = $requestId;
-
-        return $this;
-    }
-
-    /**
-     * Gets subtype
-     *
-     * @return string
-     */
-    public function getSubtype()
-    {
-        return $this->container['subtype'] ?? null;
-    }
-
-    /**
-     * Sets subtype
-     *
-     * @param string $subtype The type of flow to initiate.
-     *
-     * @return self
-     */
-    public function setSubtype($subtype): self
-    {
-        $this->container['subtype'] = $subtype;
 
         return $this;
     }

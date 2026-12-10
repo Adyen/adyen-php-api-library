@@ -26,6 +26,12 @@ class Folio implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CASH_ADVANCES = 'cashAdvances';
+    public const JSON_PROPERTY_NUMBER = 'number';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -287,7 +293,7 @@ class Folio implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets cashAdvances
      *
-     * @param int|null $cashAdvances The folio cash advances, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.folioCashAdvances`
+     * @param int|null $cashAdvances The folio cash advances, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.folioCashAdvances`
      *
      * @return self
      */
@@ -311,7 +317,7 @@ class Folio implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets number
      *
-     * @param string|null $number The card acceptor's internal invoice or billing ID reference number. * Format: Alphanumeric * Must not start with a space * Must not contain any special characters * Must not be all zeros. * **additionalData key:** `lodging.folioNumber`
+     * @param string|null $number The card acceptor's internal invoice or billing ID reference number. * Format: Alphanumeric * Max length: 25 characters * Must not start with a space * Must not contain any special characters * Must not be all zeros. * **additionalData key:** `lodging.folioNumber`
      *
      * @return self
      */
