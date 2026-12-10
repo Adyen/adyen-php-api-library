@@ -26,6 +26,13 @@ class RentalSurcharges implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_FUEL = 'fuel';
+    public const JSON_PROPERTY_INSURANCE = 'insurance';
+    public const JSON_PROPERTY_ONE_WAY_DROP_OFF = 'oneWayDropOff';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -294,7 +301,7 @@ class RentalSurcharges implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets fuel
      *
-     * @param int|null $fuel The fuel charges associated with the rental, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `carRental.fuelCharges`
+     * @param int|null $fuel The fuel charges associated with the rental, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `carRental.fuelCharges`
      *
      * @return self
      */
@@ -318,7 +325,7 @@ class RentalSurcharges implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets insurance
      *
-     * @param int|null $insurance Any insurance charges associated with the rental, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `carRental.insuranceCharges`
+     * @param int|null $insurance Any insurance charges associated with the rental, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `carRental.insuranceCharges`
      *
      * @return self
      */
@@ -342,7 +349,7 @@ class RentalSurcharges implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets oneWayDropOff
      *
-     * @param int|null $oneWayDropOff The charge for not returning a car to the original rental location, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `carRental.oneWayDropOffCharges`
+     * @param int|null $oneWayDropOff The charge for not returning a car to the original rental location, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `carRental.oneWayDropOffCharges`
      *
      * @return self
      */

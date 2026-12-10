@@ -26,6 +26,24 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_BRAND = 'brand';
+    public const JSON_PROPERTY_CVC = 'cvc';
+    public const JSON_PROPERTY_ENCRYPTED_CARD = 'encryptedCard';
+    public const JSON_PROPERTY_ENCRYPTED_CARD_NUMBER = 'encryptedCardNumber';
+    public const JSON_PROPERTY_ENCRYPTED_EXPIRY_MONTH = 'encryptedExpiryMonth';
+    public const JSON_PROPERTY_ENCRYPTED_EXPIRY_YEAR = 'encryptedExpiryYear';
+    public const JSON_PROPERTY_ENCRYPTED_SECURITY_CODE = 'encryptedSecurityCode';
+    public const JSON_PROPERTY_EXPIRY_MONTH = 'expiryMonth';
+    public const JSON_PROPERTY_EXPIRY_YEAR = 'expiryYear';
+    public const JSON_PROPERTY_HOLDER_NAME = 'holderName';
+    public const JSON_PROPERTY_NETWORK_TX_REFERENCE = 'networkTxReference';
+    public const JSON_PROPERTY_NUMBER = 'number';
+    public const JSON_PROPERTY_TRANSACTION_LINK_ID = 'transactionLinkId';
+    public const JSON_PROPERTY_TYPE = 'type';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -48,7 +66,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => 'string',
         'expiryYear' => 'string',
         'holderName' => 'string',
+        'networkTxReference' => 'string',
         'number' => 'string',
+        'transactionLinkId' => 'string',
         'type' => 'string'
     ];
 
@@ -70,7 +90,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => null,
         'expiryYear' => null,
         'holderName' => null,
+        'networkTxReference' => null,
         'number' => null,
+        'transactionLinkId' => null,
         'type' => null
     ];
 
@@ -90,7 +112,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => false,
         'expiryYear' => false,
         'holderName' => false,
+        'networkTxReference' => false,
         'number' => false,
+        'transactionLinkId' => false,
         'type' => false
     ];
 
@@ -205,7 +229,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => 'expiryMonth',
         'expiryYear' => 'expiryYear',
         'holderName' => 'holderName',
+        'networkTxReference' => 'networkTxReference',
         'number' => 'number',
+        'transactionLinkId' => 'transactionLinkId',
         'type' => 'type'
     ];
 
@@ -225,7 +251,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => 'setExpiryMonth',
         'expiryYear' => 'setExpiryYear',
         'holderName' => 'setHolderName',
+        'networkTxReference' => 'setNetworkTxReference',
         'number' => 'setNumber',
+        'transactionLinkId' => 'setTransactionLinkId',
         'type' => 'setType'
     ];
 
@@ -245,7 +273,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         'expiryMonth' => 'getExpiryMonth',
         'expiryYear' => 'getExpiryYear',
         'holderName' => 'getHolderName',
+        'networkTxReference' => 'getNetworkTxReference',
         'number' => 'getNumber',
+        'transactionLinkId' => 'getTransactionLinkId',
         'type' => 'getType'
     ];
 
@@ -316,7 +346,9 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
         $this->setIfExists('expiryMonth', $data ?? [], null);
         $this->setIfExists('expiryYear', $data ?? [], null);
         $this->setIfExists('holderName', $data ?? [], null);
+        $this->setIfExists('networkTxReference', $data ?? [], null);
         $this->setIfExists('number', $data ?? [], null);
+        $this->setIfExists('transactionLinkId', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
     }
 
@@ -585,6 +617,30 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
     }
 
     /**
+     * Gets networkTxReference
+     *
+     * @return string|null
+     */
+    public function getNetworkTxReference()
+    {
+        return $this->container['networkTxReference'] ?? null;
+    }
+
+    /**
+     * Sets networkTxReference
+     *
+     * @param string|null $networkTxReference The network transaction reference associated with the stored payment method.
+     *
+     * @return self
+     */
+    public function setNetworkTxReference($networkTxReference): self
+    {
+        $this->container['networkTxReference'] = $networkTxReference;
+
+        return $this;
+    }
+
+    /**
      * Gets number
      *
      * @return string|null
@@ -604,6 +660,30 @@ class PaymentMethodToStore implements ModelInterface, ArrayAccess, \JsonSerializ
     public function setNumber($number): self
     {
         $this->container['number'] = $number;
+
+        return $this;
+    }
+
+    /**
+     * Gets transactionLinkId
+     *
+     * @return string|null
+     */
+    public function getTransactionLinkId()
+    {
+        return $this->container['transactionLinkId'] ?? null;
+    }
+
+    /**
+     * Sets transactionLinkId
+     *
+     * @param string|null $transactionLinkId The Mastercard transaction link ID from the original transaction. Send the value exactly as you received it. Must be 22 printable ASCII characters.  This parameter is ignored if:   * The payment method is not Mastercard.   * The value has an invalid format.   * `networkTxReference` is missing or invalid.
+     *
+     * @return self
+     */
+    public function setTransactionLinkId($transactionLinkId): self
+    {
+        $this->container['transactionLinkId'] = $transactionLinkId;
 
         return $this;
     }

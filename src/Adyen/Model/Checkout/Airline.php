@@ -26,6 +26,23 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_AGENCY = 'agency';
+    public const JSON_PROPERTY_BOARDING_FEE = 'boardingFee';
+    public const JSON_PROPERTY_CODE = 'code';
+    public const JSON_PROPERTY_COMPUTERIZED_RESERVATION_SYSTEM = 'computerizedReservationSystem';
+    public const JSON_PROPERTY_CUSTOMER_REFERENCE_NUMBER = 'customerReferenceNumber';
+    public const JSON_PROPERTY_DESIGNATOR_CODE = 'designatorCode';
+    public const JSON_PROPERTY_DOCUMENT_TYPE = 'documentType';
+    public const JSON_PROPERTY_FLIGHT_DATE = 'flightDate';
+    public const JSON_PROPERTY_LEGS = 'legs';
+    public const JSON_PROPERTY_PASSENGER_NAME = 'passengerName';
+    public const JSON_PROPERTY_PASSENGERS = 'passengers';
+    public const JSON_PROPERTY_TICKET = 'ticket';
+    public const JSON_PROPERTY_TRAVEL_AGENCY = 'travelAgency';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -436,7 +453,7 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets computerizedReservationSystem
      *
-     * @param string|null $computerizedReservationSystem The [CRS](https://en.wikipedia.org/wiki/Computer_reservation_system) used to make the reservation and purchase the ticket. * Encoding: ASCII * minLength: 4 characters * maxLength: 4 characters * **additionalData key:** `airline.computerized_reservation_system`
+     * @param string|null $computerizedReservationSystem The [CRS](https://en.wikipedia.org/wiki/Computer_reservation_system) used to make the reservation and purchase the ticket. * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 4 characters * maxLength: 4 characters * **additionalData key:** `airline.computerized_reservation_system`
      *
      * @return self
      */
@@ -460,7 +477,7 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets customerReferenceNumber
      *
-     * @param string|null $customerReferenceNumber The alphanumeric customer reference number. * Encoding: ASCII * maxLength: 20 characters * If you send more than 20 characters, the customer reference number is truncated * Must not start with a space or be all spaces. * **additionalData key:** `airline.customer_reference_number`
+     * @param string|null $customerReferenceNumber The alphanumeric customer reference number. * Encoding: ASCII * maxLength: 20 characters * If you send more than 20 characters, the customer reference number is truncated * Allowed characters: letters, digits, spaces, and `_ - . , ' & = :` * Must not start with a space or be all spaces. * **additionalData key:** `airline.customer_reference_number`
      *
      * @return self
      */
@@ -484,7 +501,7 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets designatorCode
      *
-     * @param string|null $designatorCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. * Encoding: ASCII * Example: KLM = KL * minLength: 2 characters * maxLength: 2 characters * Must not start with a space or be all spaces. * **additionalData key:** `airline.airline_designator_code`
+     * @param string|null $designatorCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. * Encoding: ASCII * Example: KLM = KL * minLength: 2 characters * maxLength: 2 characters * Format: Alphanumeric (A-Z, a-z, 0-9) * Must not start with a space or be all spaces. * **additionalData key:** `airline.airline_designator_code`
      *
      * @return self
      */
@@ -508,7 +525,7 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets documentType
      *
-     * @param string|null $documentType A code that identifies the type of item bought. The description of the code can appear on credit card statements. * Encoding: ASCII * Example: Passenger ticket = 01 * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.document_type`
+     * @param string|null $documentType A code that identifies the type of item bought. The description of the code can appear on credit card statements. * Encoding: ASCII * Format: Numeric (0-9) * Example: Passenger ticket = 01 * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.document_type`
      *
      * @return self
      */
@@ -580,7 +597,7 @@ class Airline implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets passengerName
      *
-     * @param string $passengerName The passenger's name, initials, and title. * Format: last name + first name or initials + title * Example: *FLYER / MARY MS* * minLength: 1 character * maxLength: 20 characters * If you send more than 20 characters, the name is truncated * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.passenger_name`
+     * @param string $passengerName The passenger's name, initials, and title. * Format: last name + first name or initials + title * Example: *FLYER / MARY MS* * minLength: 1 character * maxLength: 49 characters * The name is truncated to 20 characters for Visa clearing. * Allowed characters: letters, digits, spaces, and `' ’ . _ * / \\ , : & -` * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.passenger_name`
      *
      * @return self
      */
