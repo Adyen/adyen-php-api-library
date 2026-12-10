@@ -1,8 +1,8 @@
 {
   "service": "transfers",
   "project": "php",
-  "generatedAt": "2026-11-18T10:25:56Z",
-  "openapiCommitSha": "63f87f80250b7c5c0f006fbb123fb49c9e84a93b",
+  "generatedAt": "2026-12-10T17:39:10Z",
+  "openapiCommitSha": "a9cc3748db7d9a540357730425bf584a45cf6019",
   "automationCommitSha": "ae7e57613c3a29391a4adb4ff02e9ddda4611b16",
-  "libraryCommitSha": "aae2b1eb2118743d4910f8623fba7fc12dd9e595"
+  "libraryCommitSha": "0eee0ca5a6af8b7142d527f1b4cc08dde606caed"
 }
