@@ -28,9 +28,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * JSON field names of this model's properties.
      */
+    public const JSON_PROPERTY_MESSAGE = 'message';
     public const JSON_PROPERTY_NAME = 'name';
     public const JSON_PROPERTY_VALUE = 'value';
-    public const JSON_PROPERTY_MESSAGE = 'message';
 
     /**
       * The original name of the model.
@@ -45,9 +45,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var string[]
       */
     protected static array $openAPITypes = [
+        'message' => 'string',
         'name' => 'string',
-        'value' => 'string',
-        'message' => 'string'
+        'value' => 'string'
     ];
 
     /**
@@ -58,9 +58,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
       * @psalm-var array<string, string|null>
       */
     protected static array $openAPIFormats = [
+        'message' => null,
         'name' => null,
-        'value' => null,
-        'message' => null
+        'value' => null
     ];
 
     /**
@@ -69,9 +69,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var boolean[]
       */
     protected static array $openAPINullables = [
+        'message' => false,
         'name' => false,
-        'value' => false,
-        'message' => false
+        'value' => false
     ];
 
     /**
@@ -175,9 +175,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static array $attributeMap = [
+        'message' => 'message',
         'name' => 'name',
-        'value' => 'value',
-        'message' => 'message'
+        'value' => 'value'
     ];
 
     /**
@@ -186,9 +186,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static array $setters = [
+        'message' => 'setMessage',
         'name' => 'setName',
-        'value' => 'setValue',
-        'message' => 'setMessage'
+        'value' => 'setValue'
     ];
 
     /**
@@ -197,9 +197,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static array $getters = [
+        'message' => 'getMessage',
         'name' => 'getName',
-        'value' => 'getValue',
-        'message' => 'getMessage'
+        'value' => 'getValue'
     ];
 
     /**
@@ -259,9 +259,9 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     public function __construct(?array $data = null)
     {
+        $this->setIfExists('message', $data ?? [], null);
         $this->setIfExists('name', $data ?? [], null);
         $this->setIfExists('value', $data ?? [], null);
-        $this->setIfExists('message', $data ?? [], null);
     }
 
     /**
@@ -287,6 +287,30 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
 
 
 
+
+    /**
+     * Gets message
+     *
+     * @return string
+     */
+    public function getMessage()
+    {
+        return $this->container['message'] ?? null;
+    }
+
+    /**
+     * Sets message
+     *
+     * @param string $message Description of the validation error.
+     *
+     * @return self
+     */
+    public function setMessage($message): self
+    {
+        $this->container['message'] = $message;
+
+        return $this;
+    }
 
     /**
      * Gets name
@@ -332,30 +356,6 @@ class InvalidField implements ModelInterface, ArrayAccess, \JsonSerializable
     public function setValue($value): self
     {
         $this->container['value'] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Gets message
-     *
-     * @return string
-     */
-    public function getMessage()
-    {
-        return $this->container['message'] ?? null;
-    }
-
-    /**
-     * Sets message
-     *
-     * @param string $message Description of the validation error.
-     *
-     * @return self
-     */
-    public function setMessage($message): self
-    {
-        $this->container['message'] = $message;
 
         return $this;
     }
