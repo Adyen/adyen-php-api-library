@@ -5,6 +5,7 @@ namespace Adyen\Tests\Unit\DocumentCollector;
 use Adyen\Exception\AdyenException;
 use Adyen\Model\DocumentCollector\DocumentContext;
 use Adyen\Model\DocumentCollector\DocumentUploadResponse;
+use Adyen\RequestOptions;
 use Adyen\Service\DocumentCollector\DocumentsApi;
 use Adyen\Tests\Unit\BaseTest;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -203,6 +204,66 @@ class DocumentsApiTest extends BaseTest
         } catch (AdyenException $exception) {
             $this->assertForbiddenException($exception);
         }
+    }
+
+    public function testUploadCrossBorderInvoiceForwardsIdempotencyKey(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/DocumentCollector/upload-response.json',
+            201,
+            $container
+        );
+        $service = new DocumentsApi($this->createConfiguration(), $client);
+
+        $service->uploadCrossBorderInvoice(
+            DocumentContext::PA_CB_INVOICE,
+            $this->invoice(),
+            'TestMerchant',
+            new RequestOptions(['idempotencyKey' => 'doc-upload-key'])
+        );
+
+        self::assertCount(1, $container);
+        self::assertSame(['doc-upload-key'], $container[0]['request']->getHeader('Idempotency-Key'));
+        $this->assertMultipartInvoice($container[0]['request']);
+    }
+
+    public function testUploadCrossBorderInvoiceAsyncForwardsIdempotencyKey(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/DocumentCollector/upload-response.json',
+            201,
+            $container
+        );
+        $service = new DocumentsApi($this->createConfiguration(), $client);
+
+        $service->uploadCrossBorderInvoiceAsync(
+            DocumentContext::PA_CB_INVOICE,
+            $this->invoice(),
+            'TestMerchant',
+            new RequestOptions(['idempotencyKey' => 'doc-upload-key-async'])
+        )->wait();
+
+        self::assertCount(1, $container);
+        self::assertSame(['doc-upload-key-async'], $container[0]['request']->getHeader('Idempotency-Key'));
+        $this->assertMultipartInvoice($container[0]['request']);
+    }
+
+    public function testUploadCrossBorderInvoiceWithoutRequestOptionsSendsNoIdempotencyKey(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/DocumentCollector/upload-response.json',
+            201,
+            $container
+        );
+        $service = new DocumentsApi($this->createConfiguration(), $client);
+
+        $service->uploadCrossBorderInvoice(DocumentContext::PA_CB_INVOICE, $this->invoice(), 'TestMerchant');
+
+        self::assertCount(1, $container);
+        self::assertFalse($container[0]['request']->hasHeader('Idempotency-Key'));
     }
 
     /**
