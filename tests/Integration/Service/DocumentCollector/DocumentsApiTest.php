@@ -174,9 +174,9 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     }
 
     /**
-     * Verifies repeating an upload with the same Idempotency-Key returns matching upload response fields.
+     * Verifies the API accepts a repeated upload that reuses the same Idempotency-Key.
      */
-    public function testIdempotentUploadWithSameKeyReturnsSameResponse(): void
+    public function testRepeatedUploadWithSameIdempotencyKeySucceeds(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
         $pspReference = self::TEST_PSP_REFERENCE;
@@ -206,7 +206,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
                 );
             } catch (Throwable $exception) {
                 $this->failWithSanitizedException(
-                    'DocumentCollector.uploadCrossBorderInvoice[idempotent]',
+                    'DocumentCollector.uploadCrossBorderInvoice[repeated-idempotency-key]',
                     $exception
                 );
                 return;
