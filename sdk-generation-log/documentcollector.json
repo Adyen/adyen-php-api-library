@@ -1,0 +1,8 @@
+{
+  "service": "documentcollector",
+  "project": "php",
+  "generatedAt": "2026-12-14T12:28:15Z",
+  "openapiCommitSha": "a9cc3748db7d9a540357730425bf584a45cf6019",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "0eee0ca5a6af8b7142d527f1b4cc08dde606caed"
+}
