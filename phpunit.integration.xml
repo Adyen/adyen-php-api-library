@@ -19,8 +19,7 @@
 
     <testsuites>
         <testsuite name="integration">
-            <directory>./tests/Integration/Service/Checkout</directory>
-            <directory>./tests/Integration/Service/LegalEntityManagement</directory>
+            <directory>./tests/Integration/Service</directory>
         </testsuite>
     </testsuites>
 </phpunit>

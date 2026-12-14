@@ -17,6 +17,9 @@ use Throwable;
  */
 class OrdersApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Creates a partial-payment Checkout order on TEST and verifies cancelling it with its order data.
+     */
     public function testCreateAndCancelOrder(): void
     {
         $config = $this->getIntegrationConfig();

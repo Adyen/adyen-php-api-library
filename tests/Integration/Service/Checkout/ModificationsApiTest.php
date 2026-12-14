@@ -21,6 +21,9 @@ use Throwable;
  */
 class ModificationsApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Authorises a manual-capture TEST card payment and verifies full capture acceptance.
+     */
     public function testAuthoriseAndCapturePayment(): void
     {
         $config = $this->getIntegrationConfig();
@@ -55,6 +58,9 @@ class ModificationsApiTest extends BaseIntegrationTestCase
         $this->assertSame(1500, $response->getAmount()->getValue());
     }
 
+    /**
+     * Authorises a manual-capture TEST card payment and verifies cancellation by PSP reference.
+     */
     public function testAuthoriseAndCancelPayment(): void
     {
         $config = $this->getIntegrationConfig();
@@ -85,6 +91,9 @@ class ModificationsApiTest extends BaseIntegrationTestCase
         $this->assertNotSame('', trim($response->getPspReference()));
     }
 
+    /**
+     * Authorises a manual-capture TEST card payment and verifies reversal (refund or cancel) acceptance.
+     */
     public function testAuthoriseAndReversePayment(): void
     {
         $config = $this->getIntegrationConfig();

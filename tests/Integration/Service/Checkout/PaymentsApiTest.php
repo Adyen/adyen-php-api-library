@@ -25,6 +25,9 @@ use Throwable;
  */
 class PaymentsApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Verifies listing enabled Checkout payment methods for NL/EUR on TEST.
+     */
     public function testListPaymentMethods(): void
     {
         $service = $this->getPaymentsApi();
@@ -50,6 +53,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         }
     }
 
+    /**
+     * Verifies cardDetails returns Visa among the detected brands for the TEST Visa card number.
+     */
     public function testCardDetailsIncludesSupportedVisaBrand(): void
     {
         $config = $this->getIntegrationConfig();
@@ -83,6 +89,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertContains('visa', $brandTypes, 'Expected visa to appear among returned card brands.');
     }
 
+    /**
+     * Verifies creating a Checkout session returns a non-blank session ID matching the request reference.
+     */
     public function testCreateSession(): void
     {
         $config = $this->getIntegrationConfig();
@@ -110,6 +119,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertSame($reference, $response->getReference());
     }
 
+    /**
+     * Verifies authorising a synthetic TEST Visa card payment returns Authorised with a PSP reference.
+     */
     public function testAuthoriseCardPayment(): void
     {
         $service = $this->getPaymentsApi();
@@ -127,6 +139,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertAuthorisedPaymentResponse($response, $reference);
     }
 
+    /**
+     * Verifies sending two payment requests with the same Idempotency-Key returns the same PSP reference.
+     */
     public function testIdempotentPaymentWithSameKeyReturnsSamePspReference(): void
     {
         $service = $this->getPaymentsApi();
@@ -149,6 +164,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertSame($first->getPspReference(), $second->getPspReference());
     }
 
+    /**
+     * Verifies payments sent without an Idempotency-Key (omitted, null, or empty RequestOptions) get distinct PSP references.
+     */
     public function testPaymentsWithoutIdempotencyKeyReturnDistinctPspReferences(): void
     {
         $service = $this->getPaymentsApi();
@@ -177,6 +195,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertCount(3, array_unique($pspReferences), 'Expected distinct PSP references without idempotency keys.');
     }
 
+    /**
+     * Verifies asynchronous paymentMethodsAsync() resolves to a PaymentMethodsResponse via wait().
+     */
     public function testPaymentMethodsAsyncAwaitedWithWait(): void
     {
         $service = $this->getPaymentsApi();
@@ -193,6 +214,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         $this->assertNotEmpty($response->getPaymentMethods());
     }
 
+    /**
+     * Verifies paymentMethodsWithHttpInfo() returns the response model, HTTP 200 status, and headers.
+     */
     public function testPaymentMethodsWithHttpInfoReturnsModelStatusAndHeaders(): void
     {
         $service = $this->getPaymentsApi();
@@ -219,6 +243,9 @@ class PaymentsApiTest extends BaseIntegrationTestCase
         }
     }
 
+    /**
+     * Verifies submitting an unsupported currency (ZZZ) raises a 422 AdyenException with error code 138.
+     */
     public function testDeterministicServerSideValidationFailure(): void
     {
         $service = $this->getPaymentsApi();
