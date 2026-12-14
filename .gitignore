@@ -15,6 +15,7 @@ composer.lock
 # Application
 /tests/config/
 !/tests/config/test.ini.sample
+/tests/Integration/resources/test-config.json
 
 # Tests
 /build/

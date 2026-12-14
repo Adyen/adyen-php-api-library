@@ -1,0 +1,14 @@
+{
+  "company": "YOUR_TEST_COMPANY",
+  "merchantAccount": "YOUR_TEST_MERCHANT_ACCOUNT",
+  "balancePlatform": "YOUR_TEST_BALANCE_PLATFORM",
+  "apiKey": "YOUR_TEST_API_KEY",
+  "lemApiKey": "YOUR_TEST_LEM_API_KEY",
+  "bclApiKey": "YOUR_TEST_BCL_API_KEY",
+  "givingCampaignId": "YOUR_TEST_GIVING_CAMPAIGN_ID",
+  "legalEntityId": "YOUR_TEST_LEGAL_ENTITY_ID",
+  "businessLineId": "YOUR_TEST_BUSINESS_LINE_ID",
+  "documentId": "YOUR_TEST_DOCUMENT_ID",
+  "accountHolderId": "YOUR_TEST_ACCOUNT_HOLDER_ID",
+  "balanceAccountId": "YOUR_TEST_BALANCE_ACCOUNT_ID"
+}
