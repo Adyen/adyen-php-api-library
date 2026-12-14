@@ -368,10 +368,13 @@ class DocumentsApi extends BaseService
             $formParams['file'] = [];
             $paramFiles = is_array($file) ? $file : [$file];
             foreach ($paramFiles as $paramFile) {
-                $formParams['file'][] = \GuzzleHttp\Psr7\Utils::tryFopen(
-                    ObjectSerializer::toFormValue($paramFile),
-                    'rb'
-                );
+                $formParams['file'][] = [
+                    'contents' => \GuzzleHttp\Psr7\Utils::tryFopen(
+                        ObjectSerializer::toFormValue($paramFile),
+                        'rb'
+                    ),
+                    'filename' => $paramFile->getBasename(),
+                ];
             }
         }
         // form params
@@ -398,10 +401,10 @@ class DocumentsApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)

@@ -633,10 +633,13 @@ use {{modelPackage}}\ObjectSerializer;
             $formParams['{{baseName}}'] = [];
             $paramFiles = is_array(${{paramName}}) ? ${{paramName}} : [${{paramName}}];
             foreach ($paramFiles as $paramFile) {
-                $formParams['{{baseName}}'][] = \GuzzleHttp\Psr7\Utils::tryFopen(
-                    ObjectSerializer::toFormValue($paramFile),
-                    'rb'
-                );
+                $formParams['{{baseName}}'][] = [
+                    'contents' => \GuzzleHttp\Psr7\Utils::tryFopen(
+                        ObjectSerializer::toFormValue($paramFile),
+                        'rb'
+                    ),
+                    'filename' => $paramFile->getBasename(),
+                ];
             }
             {{/isFile}}
             {{^isFile}}
@@ -679,10 +682,10 @@ use {{modelPackage}}\ObjectSerializer;
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
