@@ -1,0 +1,8 @@
+{
+  "status": 403,
+  "title": "Forbidden",
+  "detail": "Insufficient permissions",
+  "errorCode": "010",
+  "type": "https://docs.adyen.com/errors/forbidden",
+  "requestId": "TEST_REQUEST_ID"
+}
