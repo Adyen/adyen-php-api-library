@@ -13,6 +13,9 @@ use Throwable;
  */
 class DonationsApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Verifies retrieving available EUR donation campaigns for the configured merchant account.
+     */
     public function testRetrieveDonationCampaigns(): void
     {
         $config = $this->getIntegrationConfig();

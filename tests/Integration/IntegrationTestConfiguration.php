@@ -160,14 +160,6 @@ final class IntegrationTestConfiguration
     /**
      * @return string
      */
-    public function getSource(): string
-    {
-        return $this->source;
-    }
-
-    /**
-     * @return string
-     */
     public function getApiKey(): string
     {
         return $this->value('apiKey');
@@ -195,46 +187,6 @@ final class IntegrationTestConfiguration
     public function getLegalEntityId(): string
     {
         return $this->value('legalEntityId');
-    }
-
-    public function getCompany(): string
-    {
-        return $this->value('company');
-    }
-
-    public function getBalancePlatform(): string
-    {
-        return $this->value('balancePlatform');
-    }
-
-    public function getBclApiKey(): string
-    {
-        return $this->value('bclApiKey');
-    }
-
-    public function getGivingCampaignId(): string
-    {
-        return $this->value('givingCampaignId');
-    }
-
-    public function getBusinessLineId(): string
-    {
-        return $this->value('businessLineId');
-    }
-
-    public function getDocumentId(): string
-    {
-        return $this->value('documentId');
-    }
-
-    public function getAccountHolderId(): string
-    {
-        return $this->value('accountHolderId');
-    }
-
-    public function getBalanceAccountId(): string
-    {
-        return $this->value('balanceAccountId');
     }
 
     private function value(string $field): string

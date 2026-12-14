@@ -1,6 +1,6 @@
 # Adyen PHP API Library Integration Tests (Guzzle)
 
-This directory contains unattended integration tests for Guzzle-based Adyen services (starting with Checkout and Legal Entity Management) targeting the Adyen **TEST** environment.
+This directory contains unattended integration tests for Guzzle-based Adyen services (Checkout, Document Collector, and Legal Entity Management) targeting the Adyen **TEST** environment.
 Default `phpunit.xml` execution runs offline unit tests only and never contacts Adyen.
 
 Legacy cURL-based services (such as Management, Balance Platform, and the Terminal API `PosPayment` service) are out of scope. The legacy POS integration test was removed as part of the move away from legacy client code; coverage returns once those services use Guzzle.
@@ -11,6 +11,7 @@ Legacy cURL-based services (such as Management, Balance Platform, and the Termin
 - Composer dependencies installed (`composer install`)
 - Adyen **TEST** credentials with the required roles:
   - **Checkout (`apiKey`, `merchantAccount`)**: Web service / API user with Checkout API permissions on TEST.
+  - **Document Collector (`apiKey`, `merchantAccount`)**: Reuses the Checkout credential; requires Document Collector API permissions on TEST.
   - **Legal Entity Management (`lemApiKey`, `legalEntityId`)**: LEM API credential with read/create/update permissions on TEST.
   - **Giving**: The Checkout merchant must have access to donation campaigns; no separate donation-account field is used.
 
@@ -35,9 +36,9 @@ Like the Java library, all twelve fields are required and validated once during 
 | Field | Used by |
 | --- | --- |
 | `company` | Reserved for future tests |
-| `merchantAccount` | Checkout |
+| `merchantAccount` | Checkout, Document Collector |
 | `balancePlatform` | Reserved for Balance Platform |
-| `apiKey` | Checkout |
+| `apiKey` | Checkout, Document Collector |
 | `lemApiKey` | Legal Entity Management |
 | `bclApiKey` | Reserved for Balance Platform |
 | `givingCampaignId` | Reserved for Giving |
@@ -57,7 +58,7 @@ vendor/bin/phpunit --testsuite unit
 vendor/bin/phpcs --exclude=Generic.Files.LineLength
 ```
 
-### Automated Guzzle TEST integration tests (Checkout & LEM)
+### Automated Guzzle TEST integration tests (Checkout, Document Collector & LEM)
 
 ```sh
 vendor/bin/phpunit -c phpunit.integration.xml --testsuite integration --no-coverage --log-junit build/integration.xml
@@ -84,6 +85,7 @@ Automated integration tests run in `.github/workflows/integration-tests.yml`:
 ## Side Effects and Cleanup Limits
 
 - Tests create synthetic TEST-environment transactions, payment links, orders, and legal entities using unique references and idempotency keys.
+- Document Collector tests upload invoice PDFs to the fixed TEST PSP reference `8816080397613514`, because Adyen TEST only accepts files named after an existing payment (`{pspReference}.pdf`). These uploads cannot be deleted via API and accumulate on that reference across runs.
 - Never use real personal data or LIVE credentials.
 - Some Adyen TEST resources (such as created legal entities or payment attempts) cannot be hard-deleted via API; tests isolate mutations to test-owned resources and avoid mutating shared fixtures across SDKs.
 
@@ -98,6 +100,7 @@ tests/Integration/
 ├── README.md
 ├── Service/
 │   ├── Checkout/*ApiTest.php
+│   ├── DocumentCollector/*ApiTest.php
 │   └── LegalEntityManagement/*ApiTest.php
 └── resources/
     ├── test-config.example.json

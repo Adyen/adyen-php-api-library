@@ -10,8 +10,14 @@ use Adyen\Tests\Integration\BaseIntegrationTestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use Throwable;
 
+/**
+ * Checkout PaymentLinksApi lifecycle tests (create, retrieve, and expire).
+ */
 class PaymentLinksApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Creates a TEST payment link, retrieves it by ID, and expires it in cleanup.
+     */
     public function testCreateRetrieveAndExpirePaymentLink(): void
     {
         $linksApi = $this->getPaymentLinksApi();

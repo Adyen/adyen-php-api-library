@@ -64,7 +64,7 @@ class IntegrationTestConfigurationTest extends TestCase
         $this->assertSame('EnvMerchant', $config->getMerchantAccount());
         $this->assertSame('env-lem-key', $config->getLemApiKey());
         $this->assertSame('LE_TEST_123', $config->getLegalEntityId());
-        $this->assertStringContainsString(IntegrationTestConfiguration::ENV_VAR, $config->getSource());
+        $this->assertStringContainsString(IntegrationTestConfiguration::ENV_VAR, $config->__debugInfo()['source']);
     }
 
     public function testFallsBackToLocalFileWhenEnvironmentVariableIsAbsentOrBlank(): void
@@ -183,9 +183,9 @@ class IntegrationTestConfigurationTest extends TestCase
         $config = IntegrationTestConfiguration::fromJsonString($this->configurationJson([
             'futureSdkField' => ['nested' => true],
         ]));
-        foreach ($values as $field => $value) {
+        foreach (['apiKey', 'merchantAccount', 'lemApiKey', 'legalEntityId'] as $field) {
             $getter = 'get' . ucfirst($field);
-            $this->assertSame($value, $config->$getter());
+            $this->assertSame($values[$field], $config->$getter());
         }
     }
 
@@ -226,9 +226,9 @@ class IntegrationTestConfigurationTest extends TestCase
         $values = $this->validValues();
         $padded = array_map(static fn(string $value): string => "  $value \t", $values);
         $config = IntegrationTestConfiguration::fromJsonString(json_encode($padded));
-        foreach ($values as $field => $value) {
+        foreach (['apiKey', 'merchantAccount', 'lemApiKey', 'legalEntityId'] as $field) {
             $getter = 'get' . ucfirst($field);
-            $this->assertSame($value, $config->$getter());
+            $this->assertSame($values[$field], $config->$getter());
         }
     }
 

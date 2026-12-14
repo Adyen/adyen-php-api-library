@@ -32,6 +32,6 @@
     }
   },
   "scripts": {
-    "fmt": "phpcbf src/Adyen/Service src/Adyen/Model tests/Unit tests/Integration/BaseIntegrationTestCase.php tests/Integration/IntegrationTestConfiguration.php tests/Integration/Service"
+    "fmt": "phpcbf src/Adyen/Service src/Adyen/Model tests/Unit tests/Integration"
   }
 }

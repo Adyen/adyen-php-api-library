@@ -22,6 +22,9 @@ use Throwable;
  */
 class LegalEntitiesApiTest extends BaseIntegrationTestCase
 {
+    /**
+     * Verifies retrieving the configured TEST legal entity returns its ID and a non-blank type.
+     */
     public function testGetConfiguredLegalEntity(): void
     {
         $config = $this->getIntegrationConfig();
@@ -41,6 +44,9 @@ class LegalEntitiesApiTest extends BaseIntegrationTestCase
         $this->assertNotSame('', trim($response->getType()));
     }
 
+    /**
+     * Verifies listing business lines under the configured TEST legal entity returns a BusinessLines response.
+     */
     public function testGetBusinessLinesUnderConfiguredLegalEntity(): void
     {
         $config = $this->getIntegrationConfig();
@@ -58,6 +64,9 @@ class LegalEntitiesApiTest extends BaseIntegrationTestCase
         $this->assertIsArray($response->getBusinessLines());
     }
 
+    /**
+     * Creates a synthetic individual legal entity on TEST, retrieves it, and verifies updating its name and reference.
+     */
     public function testCreateRetrieveAndUpdateSyntheticIndividualLegalEntity(): void
     {
         $service = new LegalEntitiesApi($this->getLegalEntityManagementConfiguration());
