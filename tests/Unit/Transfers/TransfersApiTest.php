@@ -13,13 +13,16 @@ use Adyen\Model\Transfers\CounterpartyV3;
 use Adyen\Model\Transfers\FindTransfersResponse;
 use Adyen\Model\Transfers\Link;
 use Adyen\Model\Transfers\Links;
+use Adyen\Model\Transfers\Modification;
 use Adyen\Model\Transfers\NumberAndBicAccountIdentification;
+use Adyen\Model\Transfers\ObjectSerializer;
 use Adyen\Model\Transfers\PartyIdentification;
 use Adyen\Model\Transfers\ResourceReference;
 use Adyen\Model\Transfers\ReturnTransferRequest;
 use Adyen\Model\Transfers\ReturnTransferResponse;
 use Adyen\Model\Transfers\Transfer;
 use Adyen\Model\Transfers\TransferData;
+use Adyen\Model\Transfers\TransferEvent;
 use Adyen\Model\Transfers\TransferInfo;
 use Adyen\RequestOptions;
 use Adyen\Service\Transfers\TransfersApi;
@@ -29,6 +32,89 @@ use GuzzleHttp\Promise\PromiseInterface;
 
 class TransfersApiTest extends BaseTest
 {
+    /**
+     * Status values from the Transfers OpenAPI spec, shared by Modification, Transfer, TransferData and
+     * TransferEvent. Kept as a fixed copy on purpose: when a regenerated model adds or removes a status,
+     * the tests fail until this list is updated, so removals (breaking changes) cannot slip through.
+     */
+    private const EXPECTED_STATUSES = [
+        'adviceAuthAdjustmentAuthorised',
+        'adviceAuthAdjustmentRefused',
+        'adviceAuthorised',
+        'adviceRefused',
+        'approvalPending',
+        'atmWithdrawal',
+        'atmWithdrawalReversalPending',
+        'atmWithdrawalReversed',
+        'authAdjustmentAuthorised',
+        'authAdjustmentError',
+        'authAdjustmentRefused',
+        'authorised',
+        'bankTransfer',
+        'bankTransferPending',
+        'booked',
+        'bookingPending',
+        'cancelled',
+        'capturePending',
+        'captureReversalPending',
+        'captureReversed',
+        'captured',
+        'capturedExternally',
+        'chargeback',
+        'chargebackExternally',
+        'chargebackPending',
+        'chargebackReversalPending',
+        'chargebackReversed',
+        'credited',
+        'depositCorrection',
+        'depositCorrectionPending',
+        'dispute',
+        'disputeClosed',
+        'disputeExpired',
+        'disputeNeedsReview',
+        'error',
+        'expired',
+        'failed',
+        'fee',
+        'feePending',
+        'interchangeAdjusted',
+        'internalTransfer',
+        'internalTransferPending',
+        'invoiceDeduction',
+        'invoiceDeductionPending',
+        'manualCorrectionPending',
+        'manuallyCorrected',
+        'matchedStatement',
+        'matchedStatementPending',
+        'merchantPayin',
+        'merchantPayinPending',
+        'merchantPayinReversed',
+        'merchantPayinReversedPending',
+        'miscCost',
+        'miscCostPending',
+        'paymentCost',
+        'paymentCostPending',
+        'pending',
+        'pendingApproval',
+        'pendingExecution',
+        'received',
+        'refundPending',
+        'refundReversalPending',
+        'refundReversed',
+        'refunded',
+        'refundedExternally',
+        'refused',
+        'rejected',
+        'reserveAdjustment',
+        'reserveAdjustmentPending',
+        'returned',
+        'reversalReceived',
+        'reversed',
+        'secondChargeback',
+        'secondChargebackPending',
+        'undefined',
+    ];
+
     public function testApproveInitiatedTransfersSuccessOnTest(): void
     {
         $container = [];
@@ -895,6 +981,64 @@ class TransfersApiTest extends BaseTest
         } catch (AdyenException $exception) {
             $this->assertForbiddenException($exception);
         }
+    }
+
+    /**
+     * @dataProvider statusModelProvider
+     */
+    public function testStatusValuesMatchExpectedList(string $modelClass): void
+    {
+        $expected = self::EXPECTED_STATUSES;
+        sort($expected);
+
+        $allowable = (new $modelClass())->getStatusAllowableValues();
+        sort($allowable);
+        self::assertSame($expected, $allowable, $modelClass . ' allowable status values changed');
+
+        $constants = array_values(array_filter(
+            (new \ReflectionClass($modelClass))->getConstants(),
+            static fn (string $name): bool => str_starts_with($name, 'STATUS_'),
+            ARRAY_FILTER_USE_KEY
+        ));
+        sort($constants);
+        self::assertSame($expected, $constants, $modelClass . ' STATUS_* constants changed');
+    }
+
+    /**
+     * @dataProvider statusProvider
+     */
+    public function testStatusSurvivesSerialization(string $modelClass, string $status): void
+    {
+        $model = (new $modelClass())->setStatus($status);
+        $json = json_encode($model, JSON_THROW_ON_ERROR);
+        self::assertSame($status, json_decode($json, true, 512, JSON_THROW_ON_ERROR)['status']);
+
+        $received = ObjectSerializer::deserialize(json_decode($json, false, 512, JSON_THROW_ON_ERROR), $modelClass);
+        self::assertInstanceOf($modelClass, $received);
+        self::assertSame($status, $received->getStatus());
+        self::assertSame($status, $received->toArray()['status']);
+    }
+
+    public static function statusModelProvider(): array
+    {
+        return [
+            'Modification' => [Modification::class],
+            'Transfer' => [Transfer::class],
+            'TransferData' => [TransferData::class],
+            'TransferEvent' => [TransferEvent::class],
+        ];
+    }
+
+    public static function statusProvider(): array
+    {
+        $cases = [];
+        foreach (self::statusModelProvider() as $name => [$modelClass]) {
+            foreach (self::EXPECTED_STATUSES as $status) {
+                $cases[$name . ' ' . $status] = [$modelClass, $status];
+            }
+        }
+
+        return $cases;
     }
 
     private function assertForbiddenException(AdyenException $exception): void
