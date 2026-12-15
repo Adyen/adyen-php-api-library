@@ -73,7 +73,7 @@ abstract class BaseIntegrationTestCase extends TestCase
     protected function createCardPaymentRequest(string $reference, ?Amount $amount = null): PaymentRequest
     {
         $cardDetails = (new CardDetails())
-            ->setType('scheme')
+            ->setType(CardDetails::TYPE_SCHEME)
             ->setEncryptedCardNumber('test_' . self::TEST_VISA_CARD_NUMBER)
             ->setEncryptedExpiryMonth('test_03')
             ->setEncryptedExpiryYear('test_2030')
@@ -108,6 +108,14 @@ abstract class BaseIntegrationTestCase extends TestCase
         return (new RequestOptions())->idempotencyKey($idempotencyKey ?? $this->uniqueIdempotencyKey());
     }
 
+    /**
+     * Fails the current test with a one-line summary of an API call failure.
+     *
+     * The summary only contains safe identifiers: operation, status, Adyen error code and type,
+     * PSP reference, and the curl failure category when the request got no HTTP response
+     * (DNS, connection, timeout, TLS). Raw exception messages and request data are never included,
+     * because they can contain API keys or card details.
+     */
     protected function failWithSanitizedException(string $operation, Throwable $exception): void
     {
         $details = [
@@ -125,7 +133,7 @@ abstract class BaseIntegrationTestCase extends TestCase
                     'pspReference' => $apiError->getPspReference(),
                 ] as $label => $value) {
                     if ($value !== null && $value !== '') {
-                        $details[] = $label . '=' . preg_replace('/[^a-zA-Z0-9_.-]/', '', $value);
+                        $details[] = $label . '=' . preg_replace('/[^a-zA-Z0-9_.:\/-]/', '', $value);
                     }
                 }
             }

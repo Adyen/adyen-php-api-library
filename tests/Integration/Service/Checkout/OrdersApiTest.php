@@ -23,7 +23,7 @@ class OrdersApiTest extends BaseIntegrationTestCase
     public function testCreateAndCancelOrder(): void
     {
         $config = $this->getIntegrationConfig();
-        $ordersApi = (new OrdersApi($this->getCheckoutConfiguration()));
+        $ordersApi = new OrdersApi($this->getCheckoutConfiguration());
 
         $reference = $this->uniqueReference('checkout-order');
         $amount = (new Amount())->setCurrency('EUR')->setValue(2000);
@@ -62,7 +62,7 @@ class OrdersApiTest extends BaseIntegrationTestCase
         }
 
         $this->assertInstanceOf(CancelOrderResponse::class, $cancelResponse);
-        $this->assertSame('Received', $cancelResponse->getResultCode());
+        $this->assertSame(CancelOrderResponse::RESULT_CODE_RECEIVED, $cancelResponse->getResultCode());
         $this->assertNotNull($cancelResponse->getPspReference());
         $this->assertNotSame('', trim($cancelResponse->getPspReference()));
     }

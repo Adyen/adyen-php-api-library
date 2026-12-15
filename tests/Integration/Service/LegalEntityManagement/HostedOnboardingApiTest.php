@@ -8,7 +8,7 @@ use Adyen\Tests\Integration\BaseIntegrationTestCase;
 use Throwable;
 
 /**
- * Unattended TEST-environment Legal Entity Management HostedOnboardingApi read-only tests.
+ * Legal Entity Management HostedOnboardingApi read-only tests.
  */
 class HostedOnboardingApiTest extends BaseIntegrationTestCase
 {

@@ -14,7 +14,7 @@ use Adyen\Service\LegalEntityManagement\LegalEntitiesApi;
 use Throwable;
 
 /**
- * Unattended TEST-environment Legal Entity Management (LEM) tests using the default Guzzle transport.
+ * Legal Entity Management LegalEntitiesApi tests.
  *
  * Read-only tests use the configured TEST legalEntityId without modifying it.
  * Mutation tests create and update a dedicated synthetic test-owned legal entity

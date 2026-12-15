@@ -20,8 +20,8 @@ use PHPUnit\Framework\AssertionFailedError;
 use Throwable;
 
 /**
- * Unattended TEST-environment Checkout smoke, idempotency, async, WithHttpInfo,
- * and server-side validation tests using the default Guzzle transport.
+ * Checkout PaymentsApi tests: smoke, idempotency, async, WithHttpInfo,
+ * and server-side validation.
  */
 class PaymentsApiTest extends BaseIntegrationTestCase
 {

@@ -12,6 +12,14 @@ use SebastianBergmann\Exporter\Exporter;
 
 class IntegrationTestConfigurationTest extends TestCase
 {
+    private const GETTERS = [
+        'apiKey' => 'getApiKey',
+        'merchantAccount' => 'getMerchantAccount',
+        'lemApiKey' => 'getLemApiKey',
+        'legalEntityId' => 'getLegalEntityId',
+        'pspReference' => 'getPspReference',
+    ];
+
     /** @var string[] */
     private array $tempFiles = [];
 
@@ -46,11 +54,8 @@ class IntegrationTestConfigurationTest extends TestCase
             'apiKey' => 'env-secret-key',
             'merchantAccount' => 'EnvMerchant',
             'lemApiKey' => 'env-lem-key',
-            'bclApiKey' => 'env-bcl-key',
             'legalEntityId' => 'LE_TEST_123',
-            'balancePlatformId' => 'BP_TEST_123',
-            'accountHolderId' => 'AH_TEST_123',
-            'donationAccount' => 'DonationMerchant',
+            'pspReference' => 'ENV_PSP_REFERENCE',
         ]);
 
         $config = IntegrationTestConfiguration::load(
@@ -64,6 +69,7 @@ class IntegrationTestConfigurationTest extends TestCase
         $this->assertSame('EnvMerchant', $config->getMerchantAccount());
         $this->assertSame('env-lem-key', $config->getLemApiKey());
         $this->assertSame('LE_TEST_123', $config->getLegalEntityId());
+        $this->assertSame('ENV_PSP_REFERENCE', $config->getPspReference());
         $this->assertStringContainsString(IntegrationTestConfiguration::ENV_VAR, $config->__debugInfo()['source']);
     }
 
@@ -183,8 +189,7 @@ class IntegrationTestConfigurationTest extends TestCase
         $config = IntegrationTestConfiguration::fromJsonString($this->configurationJson([
             'futureSdkField' => ['nested' => true],
         ]));
-        foreach (['apiKey', 'merchantAccount', 'lemApiKey', 'legalEntityId'] as $field) {
-            $getter = 'get' . ucfirst($field);
+        foreach (self::GETTERS as $field => $getter) {
             $this->assertSame($values[$field], $config->$getter());
         }
     }
@@ -192,7 +197,7 @@ class IntegrationTestConfigurationTest extends TestCase
     /**
      * @dataProvider invalidFieldProvider
      */
-    public function testRejectsEveryInvalidFieldAtLoadTime(string $field, $value, bool $missing): void
+    public function testEachGetterRejectsItsInvalidFieldOnlyWhenRead(string $field, $value, bool $missing): void
     {
         $values = $this->validValues();
         if ($missing) {
@@ -201,18 +206,22 @@ class IntegrationTestConfigurationTest extends TestCase
             $values[$field] = $value;
         }
 
+        $config = IntegrationTestConfiguration::fromJsonString(json_encode($values));
+        foreach (self::GETTERS as $otherField => $getter) {
+            if ($otherField !== $field) {
+                $this->assertSame($values[$otherField], $config->$getter());
+            }
+        }
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage($field);
-        IntegrationTestConfiguration::fromJsonString(json_encode($values));
+        $config->{self::GETTERS[$field]}();
     }
 
     public function invalidFieldProvider(): array
     {
         $cases = [];
-        foreach ([
-            'company', 'merchantAccount', 'balancePlatform', 'apiKey', 'lemApiKey', 'bclApiKey',
-            'givingCampaignId', 'legalEntityId', 'businessLineId', 'documentId', 'accountHolderId', 'balanceAccountId',
-        ] as $field) {
+        foreach (array_keys(self::GETTERS) as $field) {
             foreach ([null, '   ', 12345, false, ['not', 'a', 'string']] as $index => $value) {
                 $cases[$field . '-' . $index] = [$field, $value, false];
             }
@@ -220,38 +229,36 @@ class IntegrationTestConfigurationTest extends TestCase
         }
         return $cases;
     }
-
     public function testTrimsEveryTypedField(): void
     {
         $values = $this->validValues();
         $padded = array_map(static fn(string $value): string => "  $value \t", $values);
         $config = IntegrationTestConfiguration::fromJsonString(json_encode($padded));
-        foreach (['apiKey', 'merchantAccount', 'lemApiKey', 'legalEntityId'] as $field) {
-            $getter = 'get' . ucfirst($field);
+        foreach (self::GETTERS as $field => $getter) {
             $this->assertSame($values[$field], $config->$getter());
         }
     }
 
-    public function testListsAllInvalidFieldsWithoutSecretValues(): void
+    public function testMissingFieldErrorNamesOnlyThatFieldWithoutValues(): void
     {
         $secret = 'SENSITIVE_API_KEY_9999';
+        $config = IntegrationTestConfiguration::fromJsonString($this->configurationJson([
+            'apiKey' => $secret,
+            'lemApiKey' => 12345,
+        ]));
+
+        $this->assertSame($secret, $config->getApiKey());
         try {
-            IntegrationTestConfiguration::fromJsonString($this->configurationJson([
-                'apiKey' => $secret,
-                'merchantAccount' => '   ',
-                'lemApiKey' => 12345,
-                'legalEntityId' => null,
-            ]));
-            $this->fail('Expected eager configuration validation to fail.');
+            $config->getLemApiKey();
+            $this->fail('Expected the invalid lemApiKey to be rejected when read.');
         } catch (RuntimeException $exception) {
-            foreach (['merchantAccount', 'lemApiKey', 'legalEntityId'] as $field) {
-                $this->assertStringContainsString($field, $exception->getMessage());
-            }
+            $this->assertStringContainsString('lemApiKey', $exception->getMessage());
+            $this->assertStringContainsString(IntegrationTestConfiguration::ENV_VAR, $exception->getMessage());
+            $this->assertStringNotContainsString('apiKey must', $exception->getMessage());
             $this->assertStringNotContainsString($secret, $exception->getMessage());
             $this->assertStringNotContainsString('12345', $exception->getMessage());
         }
     }
-
     public function testValuesAreHiddenFromDumpsExportsAndSerialization(): void
     {
         $secret = 'TOP_SECRET_VALUE_ABC123';
@@ -333,18 +340,19 @@ class IntegrationTestConfigurationTest extends TestCase
         $this->assertSame('checkout-key', $config->getApiKey());
     }
 
-    public function testRejectsEmptyObjectsWithAllRequiredFieldNames(): void
+    public function testEmptyObjectLoadsAndEveryGetterFails(): void
     {
-        try {
-            IntegrationTestConfiguration::fromJsonString('{}');
-            $this->fail('Expected an empty configuration to fail.');
-        } catch (RuntimeException $exception) {
-            foreach (array_keys($this->validValues()) as $field) {
+        $config = IntegrationTestConfiguration::fromJsonString('{}');
+
+        foreach (self::GETTERS as $field => $getter) {
+            try {
+                $config->$getter();
+                $this->fail('Expected ' . $getter . ' to fail for an empty configuration.');
+            } catch (RuntimeException $exception) {
                 $this->assertStringContainsString($field, $exception->getMessage());
             }
         }
     }
-
     private function validValues(): array
     {
         return [
@@ -360,6 +368,7 @@ class IntegrationTestConfigurationTest extends TestCase
             'documentId' => 'TestDocumentId',
             'accountHolderId' => 'TestAccountHolderId',
             'balanceAccountId' => 'TestBalanceAccountId',
+            'pspReference' => 'TestPspReference',
         ];
     }
 
