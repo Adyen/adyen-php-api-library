@@ -365,10 +365,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
@@ -634,10 +634,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
@@ -908,10 +908,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
@@ -1177,10 +1177,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
@@ -1446,10 +1446,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
@@ -1715,10 +1715,10 @@ class RecurringApi extends BaseService
                 foreach ($formParams as $formParamName => $formParamValue) {
                     $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
                     foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
                     }
                 }
                 // for HTTP post (form)
