@@ -1,8 +1,8 @@
 {
   "service": "balancecontrol",
   "project": "php",
-  "generatedAt": "2026-11-05T13:53:14Z",
-  "openapiCommitSha": "638b69a7b3757c5f823f5fbd08a4d7074b968a74",
-  "automationCommitSha": "ae7e57613c3a29391a4adb4ff02e9ddda4611b16",
-  "libraryCommitSha": "693fcd44cdc687c93a9ce048cd0e70f62c5e6e28"
+  "generatedAt": "2026-12-15T14:08:08Z",
+  "openapiCommitSha": "ed4694bce0337dc7a9b175d8b640a17ceb7fbfd4",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "8d0ca1f4c607900eb23f815ef45496a75ed4b951"
 }
