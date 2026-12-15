@@ -32,6 +32,8 @@ class RateType
 
     public const SPLIT_REFUND = 'splitRefund';
 
+    public const MCP_DIRECT = 'mcpDirect';
+
     /**
      * Gets allowable values of the enum
      * @return string[]
@@ -42,7 +44,8 @@ class RateType
             self::SPLIT_PAYMENT,
             self::BALANCE_CONVERSION,
             self::TRANSFER,
-            self::SPLIT_REFUND
+            self::SPLIT_REFUND,
+            self::MCP_DIRECT
         ];
     }
 }
