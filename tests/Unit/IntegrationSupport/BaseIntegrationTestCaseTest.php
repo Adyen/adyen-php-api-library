@@ -2,6 +2,7 @@
 
 namespace Adyen\Tests\Unit\IntegrationSupport;
 
+use Adyen\Configuration;
 use Adyen\Environment;
 use Adyen\Exception\AdyenException;
 use Adyen\Tests\Integration\BaseIntegrationTestCase;
@@ -34,9 +35,12 @@ class BaseIntegrationTestCaseTest extends TestCase
 
     public function testMissingServiceCredentialFailsBeforeNetworkAccess(): void
     {
+        $harness = $this->createHarness(['lemApiKey' => null]);
+        $this->assertInstanceOf(Configuration::class, $this->invoke($harness, 'getCheckoutConfiguration'));
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('lemApiKey');
-        $this->createHarness(['lemApiKey' => null]);
+        $this->invoke($harness, 'getLegalEntityManagementConfiguration');
     }
 
     public function testReferencesAndRequestOptionsAreUnique(): void
@@ -57,8 +61,10 @@ class BaseIntegrationTestCaseTest extends TestCase
     /**
      * @dataProvider transportErrorProvider
      */
-    public function testTransportDiagnosticsExcludeRawRequestData(int $errno, string $category): void
-    {
+    public function testFailWithSanitizedExceptionReportsTransportCategoryWithoutSecrets(
+        int $errno,
+        string $category
+    ): void {
         $secret = 'SYNTHETIC_SECRET_DO_NOT_PRINT';
         $cause = new ConnectException(
             $secret,
@@ -90,7 +96,7 @@ class BaseIntegrationTestCaseTest extends TestCase
         ];
     }
 
-    public function testValidationDiagnosticsKeepSafeParameterNames(): void
+    public function testFailWithSanitizedExceptionReportsMissingParameterName(): void
     {
         $exception = new InvalidArgumentException(
             'Missing the required parameter $paymentPspReference when calling captureAuthorisedPayment'
@@ -105,7 +111,7 @@ class BaseIntegrationTestCaseTest extends TestCase
         }
     }
 
-    public function testArbitraryValidationMessagesAreNotPrinted(): void
+    public function testFailWithSanitizedExceptionHidesOtherValidationMessages(): void
     {
         try {
             $this->invoke(
@@ -120,6 +126,36 @@ class BaseIntegrationTestCaseTest extends TestCase
             $this->assertStringNotContainsString('SYNTHETIC_SECRET_DO_NOT_PRINT', $failure->getMessage());
         }
     }
+
+    public function testFailWithSanitizedExceptionKeepsErrorTypeUrlReadable(): void
+    {
+        $exception = AdyenException::fromResponse(
+            422,
+            [],
+            json_encode([
+                'type' => 'https://docs.adyen.com/errors/validation',
+                'title' => 'Invalid file name',
+                'status' => 422,
+                'detail' => 'SYNTHETIC_SECRET_DO_NOT_PRINT',
+                'errorCode' => '29_001',
+            ])
+        );
+
+        try {
+            $this->invoke($this->createHarness(), 'failWithSanitizedException', 'DocumentCollector.upload', $exception);
+            $this->fail('Expected a sanitized failure.');
+        } catch (AssertionFailedError $failure) {
+            $this->assertStringContainsString('status=422', $failure->getMessage());
+            $this->assertStringContainsString('errorCode=29_001', $failure->getMessage());
+            $this->assertStringContainsString(
+                'errorType=https://docs.adyen.com/errors/validation',
+                $failure->getMessage()
+            );
+            $this->assertStringNotContainsString('cause=', $failure->getMessage());
+            $this->assertStringNotContainsString('SYNTHETIC_SECRET_DO_NOT_PRINT', $failure->getMessage());
+        }
+    }
+
 
     public function testSharedCheckoutFixtureKeepsManualCaptureExplicit(): void
     {
@@ -159,11 +195,11 @@ class BaseIntegrationTestCaseTest extends TestCase
         $config = $this->invoke($harness, 'getIntegrationConfig');
         $this->assertSame('checkout-key', $config->getApiKey());
 
-        putenv(IntegrationTestConfiguration::ENV_VAR . '={}');
+        putenv(IntegrationTestConfiguration::ENV_VAR . '={invalid json');
         $this->assertSame($config, $this->invoke($harness, 'getIntegrationConfig'));
         BaseIntegrationTestCase::tearDownAfterClass();
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('lemApiKey');
+        $this->expectExceptionMessage('malformed JSON');
         BaseIntegrationTestCase::setUpBeforeClass();
     }
 

@@ -19,7 +19,7 @@ class DonationsApiTest extends BaseIntegrationTestCase
     public function testRetrieveDonationCampaigns(): void
     {
         $config = $this->getIntegrationConfig();
-        $service = (new DonationsApi($this->getCheckoutConfiguration()));
+        $service = new DonationsApi($this->getCheckoutConfiguration());
 
         $request = (new DonationCampaignsRequest())
             ->setMerchantAccount($config->getMerchantAccount())

@@ -10,5 +10,6 @@
   "businessLineId": "YOUR_TEST_BUSINESS_LINE_ID",
   "documentId": "YOUR_TEST_DOCUMENT_ID",
   "accountHolderId": "YOUR_TEST_ACCOUNT_HOLDER_ID",
-  "balanceAccountId": "YOUR_TEST_BALANCE_ACCOUNT_ID"
+  "balanceAccountId": "YOUR_TEST_BALANCE_ACCOUNT_ID",
+  "pspReference": "YOUR_TEST_PAYMENT_PSP_REFERENCE"
 }

@@ -7,7 +7,8 @@ use RuntimeException;
 
 /**
  * Typed loader for the shared Adyen SDK integration-test JSON configuration.
- * All twelve Java configuration fields are validated while loading.
+ * Each field is validated when a test reads it, so a run only needs the fields its tests use.
+ * Malformed JSON and LIVE environment settings are rejected while loading.
  *
  * Precedence:
  * 1. ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG environment variable (if non-blank).
@@ -19,19 +20,12 @@ final class IntegrationTestConfiguration
     public const ENV_VAR = 'ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG';
     public const DEFAULT_LOCAL_CONFIG_RELATIVE_PATH = 'tests/Integration/resources/test-config.json';
 
-    private const REQUIRED_FIELDS = [
-        'company',
-        'merchantAccount',
-        'balancePlatform',
+    private const FIELDS = [
         'apiKey',
+        'merchantAccount',
         'lemApiKey',
-        'bclApiKey',
-        'givingCampaignId',
         'legalEntityId',
-        'businessLineId',
-        'documentId',
-        'accountHolderId',
-        'balanceAccountId',
+        'pspReference',
     ];
 
     /**
@@ -53,23 +47,11 @@ final class IntegrationTestConfiguration
         $this->source = $source;
         $this->validateSafetyConstraints($data);
         $values = [];
-        $invalidFields = [];
-        foreach (self::REQUIRED_FIELDS as $field) {
+        foreach (self::FIELDS as $field) {
             $value = $data[$field] ?? null;
-            if (!is_string($value) || trim($value) === '') {
-                $invalidFields[] = $field;
-            } else {
+            if (is_string($value) && trim($value) !== '') {
                 $values[$field] = trim($value);
             }
-        }
-        if ($invalidFields !== []) {
-            throw new RuntimeException(sprintf(
-                'Invalid integration test configuration in %s: %s must be non-blank JSON strings. Set %s or create %s.',
-                $source,
-                implode(', ', $invalidFields),
-                self::ENV_VAR,
-                self::DEFAULT_LOCAL_CONFIG_RELATIVE_PATH
-            ));
         }
         self::$values ??= new \WeakMap();
         self::$values[$this] = $values;
@@ -162,7 +144,7 @@ final class IntegrationTestConfiguration
      */
     public function getApiKey(): string
     {
-        return $this->value('apiKey');
+        return $this->requiredValue('apiKey');
     }
 
     /**
@@ -170,7 +152,7 @@ final class IntegrationTestConfiguration
      */
     public function getMerchantAccount(): string
     {
-        return $this->value('merchantAccount');
+        return $this->requiredValue('merchantAccount');
     }
 
     /**
@@ -178,7 +160,7 @@ final class IntegrationTestConfiguration
      */
     public function getLemApiKey(): string
     {
-        return $this->value('lemApiKey');
+        return $this->requiredValue('lemApiKey');
     }
 
     /**
@@ -186,12 +168,33 @@ final class IntegrationTestConfiguration
      */
     public function getLegalEntityId(): string
     {
-        return $this->value('legalEntityId');
+        return $this->requiredValue('legalEntityId');
     }
 
-    private function value(string $field): string
+    /**
+     * PSP reference of an existing TEST payment that Document Collector invoices are uploaded for.
+     *
+     * @return string
+     */
+    public function getPspReference(): string
     {
-        return self::$values[$this][$field];
+        return $this->requiredValue('pspReference');
+    }
+
+    private function requiredValue(string $field): string
+    {
+        $value = self::$values[$this][$field] ?? null;
+        if ($value === null) {
+            throw new RuntimeException(sprintf(
+                'Invalid integration test configuration in %s: %s must be a non-blank JSON string. Set it in %s or %s.',
+                $this->source,
+                $field,
+                self::ENV_VAR,
+                self::DEFAULT_LOCAL_CONFIG_RELATIVE_PATH
+            ));
+        }
+
+        return $value;
     }
 
     public function __serialize(): array
@@ -208,7 +211,7 @@ final class IntegrationTestConfiguration
     {
         return [
             'source' => $this->source,
-            'configuredFields' => self::REQUIRED_FIELDS,
+            'configuredFields' => array_keys(self::$values[$this] ?? []),
         ];
     }
 

@@ -12,11 +12,10 @@ use SplFileObject;
 use Throwable;
 
 /**
- * Unattended TEST-environment Document Collector tests using the default Guzzle transport.
+ * Document Collector DocumentsApi tests.
  */
 class DocumentsApiTest extends BaseIntegrationTestCase
 {
-    private const TEST_PSP_REFERENCE = '8816080397613514';
     private const INVOICE_FIXTURE = __DIR__ . '/../../../Resources/DocumentCollector/test-invoice.pdf';
 
     /**
@@ -25,7 +24,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     public function testUploadCrossBorderInvoice(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
-        $pspReference = self::TEST_PSP_REFERENCE;
+        $pspReference = $this->getIntegrationConfig()->getPspReference();
         $fileName = $pspReference . '.pdf';
         $service = $this->getDocumentsApi();
 
@@ -57,7 +56,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     public function testUploadCrossBorderInvoiceWithHttpInfoReturnsModelStatusAndHeaders(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
-        $pspReference = self::TEST_PSP_REFERENCE;
+        $pspReference = $this->getIntegrationConfig()->getPspReference();
         $fileName = $pspReference . '.pdf';
         $service = $this->getDocumentsApi();
 
@@ -102,7 +101,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     public function testUploadCrossBorderInvoiceAsyncAwaitedWithWait(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
-        $pspReference = self::TEST_PSP_REFERENCE;
+        $pspReference = $this->getIntegrationConfig()->getPspReference();
         $fileName = $pspReference . '.pdf';
         $service = $this->getDocumentsApi();
 
@@ -134,7 +133,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     public function testUploadCrossBorderInvoiceAsyncWithHttpInfoReturnsModelStatusAndHeaders(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
-        $pspReference = self::TEST_PSP_REFERENCE;
+        $pspReference = $this->getIntegrationConfig()->getPspReference();
         $fileName = $pspReference . '.pdf';
         $service = $this->getDocumentsApi();
 
@@ -179,7 +178,7 @@ class DocumentsApiTest extends BaseIntegrationTestCase
     public function testRepeatedUploadWithSameIdempotencyKeySucceeds(): void
     {
         $merchantAccount = $this->getIntegrationConfig()->getMerchantAccount();
-        $pspReference = self::TEST_PSP_REFERENCE;
+        $pspReference = $this->getIntegrationConfig()->getPspReference();
         $fileName = $pspReference . '.pdf';
         $service = $this->getDocumentsApi();
         $options = $this->createRequestOptions($this->uniqueIdempotencyKey('doc-collector-idem'));
