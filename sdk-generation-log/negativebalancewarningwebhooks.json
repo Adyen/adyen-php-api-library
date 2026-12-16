@@ -1,0 +1,8 @@
+{
+  "service": "negativebalancewarningwebhooks",
+  "project": "php",
+  "generatedAt": "2026-12-16T16:16:58Z",
+  "openapiCommitSha": "b67c8184f98d9379a2ba7d9aec180cc56e946249",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "20cb78eb1a6c6359fa8bf90773c45fefa9fa8371"
+}
