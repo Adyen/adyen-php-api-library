@@ -306,7 +306,7 @@ class ConfigurationTest extends TestCase
 
     public function testInvalidEnvironment()
     {
-        $this->expectException(\Adyen\Exception\AdyenException::class);
+        $this->expectException(\Adyen\AdyenException::class);
         $this->expectExceptionMessage(
             'This environment does not exist, use test or live'
         );
