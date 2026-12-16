@@ -45,6 +45,7 @@ class RegionTest extends TestCase
             "us",
             "in",
             "apse",
+            "nea",
         ];
 
         $this->assertEquals(
@@ -67,6 +68,7 @@ class RegionTest extends TestCase
             "au" => "https://terminal-api-live-au.adyen.com",
             "us" => "https://terminal-api-live-us.adyen.com",
             "apse" => "https://terminal-api-live-apse.adyen.com",
+            "nea" => "https://terminal-api-live-nea.adyen.com",
         ];
 
         $this->assertEquals(

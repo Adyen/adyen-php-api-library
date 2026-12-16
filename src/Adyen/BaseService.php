@@ -9,6 +9,11 @@ use Adyen\Exception\AdyenException;
  */
 class BaseService
 {
+    /**
+     * Host names of APIs whose live environment has one host per region.
+     */
+    private const REGIONAL_API_HOST_NAMES = ['softposconfig'];
+
     private Configuration $configuration;
 
     /**
@@ -43,6 +48,11 @@ class BaseService
      */
     public function createBaseUrl(string $url): string
     {
+        $regionalUrl = $this->createRegionalUrl($url);
+        if ($regionalUrl !== null) {
+            return $regionalUrl;
+        }
+
         if ($this->configuration->getEnvironment() == Environment::TEST) {
             // A specification may list its live server first, which makes the generated
             // base URL point at live even though the client is configured for test.
@@ -94,6 +104,45 @@ class BaseService
 
         // Replace 'test' in string with 'live' for the other endpoints
         return str_replace('-test', '-live', $url);
+    }
+
+    /**
+     * Rewrites the host of an API with one live host per region: to its test host in the test
+     * environment, or to the live host of the configured region in the live environment.
+     * Returns null when the URL does not start with a test or live host of such an API.
+     *
+     * @param string $url
+     * @return string|null
+     * @throws AdyenException
+     */
+    private function createRegionalUrl(string $url): ?string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host) || !str_starts_with($url, 'https://' . $host)) {
+            return null;
+        }
+
+        $origin = 'https://' . $host;
+        foreach (self::REGIONAL_API_HOST_NAMES as $apiHostName) {
+            $testOrigin = 'https://' . $apiHostName . '-test.adyen.com';
+            $knownOrigins = array_map(
+                static fn (string $template): string => sprintf($template, $apiHostName),
+                Region::REGIONAL_LIVE_URL_TEMPLATES
+            );
+            $knownOrigins[] = $testOrigin;
+
+            if (!in_array($origin, $knownOrigins, true)) {
+                continue;
+            }
+
+            $targetOrigin = $this->configuration->getEnvironment() === Environment::TEST
+                ? $testOrigin
+                : Region::regionalLiveUrl($apiHostName, $this->configuration->getRegion());
+
+            return $targetOrigin . substr($url, strlen($origin));
+        }
+
+        return null;
     }
 
     /**

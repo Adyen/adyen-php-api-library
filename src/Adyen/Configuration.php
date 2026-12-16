@@ -2,6 +2,8 @@
 
 namespace Adyen;
 
+use Adyen\Exception\AdyenException;
+
 /**
  * Configuration Class
  *
@@ -132,6 +134,12 @@ class Configuration
      * @var string|null
      */
     protected ?string $liveEndpointUrlPrefix = null;
+
+    /**
+     * Region used to select the live host of APIs that have regional live endpoints
+     * @var string|null
+     */
+    protected ?string $region = null;
 
     /**
      * Adyen library name, sent with every request as the adyen-library-name header
@@ -595,6 +603,37 @@ class Configuration
     {
         $this->liveEndpointUrlPrefix = $liveEndpointUrlPrefix;
         return $this;
+    }
+
+    /**
+     * Sets the region used to select the live host of APIs that have regional live endpoints,
+     * such as the SoftPOS configuration API. Null selects the EU host.
+     *
+     * @param string|null $region One of the Region constants with a regional live host
+     * @return $this
+     * @throws AdyenException when the region has no regional live host
+     */
+    public function setRegion(?string $region): self
+    {
+        if ($region !== null && !array_key_exists($region, Region::REGIONAL_LIVE_URL_TEMPLATES)) {
+            throw new AdyenException(
+                "Unsupported region: $region. Use one of: " .
+                implode(', ', array_keys(Region::REGIONAL_LIVE_URL_TEMPLATES))
+            );
+        }
+
+        $this->region = $region;
+        return $this;
+    }
+
+    /**
+     * Gets the region used to select regional live hosts
+     *
+     * @return string|null
+     */
+    public function getRegion(): ?string
+    {
+        return $this->region;
     }
 
     /**
