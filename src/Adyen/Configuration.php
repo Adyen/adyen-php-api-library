@@ -2,8 +2,6 @@
 
 namespace Adyen;
 
-use Adyen\Exception\AdyenException;
-
 /**
  * Configuration Class
  *
@@ -611,12 +609,12 @@ class Configuration
      *
      * @param string|null $region One of the Region constants with a regional live host
      * @return $this
-     * @throws AdyenException when the region has no regional live host
+     * @throws \Adyen\Exception\AdyenException when the region has no regional live host
      */
     public function setRegion(?string $region): self
     {
         if ($region !== null && !array_key_exists($region, Region::REGIONAL_LIVE_URL_TEMPLATES)) {
-            throw new AdyenException(
+            throw new \Adyen\Exception\AdyenException(
                 "Unsupported region: $region. Use one of: " .
                 implode(', ', array_keys(Region::REGIONAL_LIVE_URL_TEMPLATES))
             );
