@@ -206,6 +206,31 @@ class RatesApiTest extends BaseTest
         self::assertEmpty($headers);
     }
 
+    public function testCalculateSendsMcpDirectRateType(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/ForeignExchange/calculate-rate-success.json',
+            200,
+            $container
+        );
+        $service = new RatesApi($this->createConfiguration(), $client);
+
+        $service->calculate(new CalculateRateRequest([
+            'exchangeCalculations' => [
+                [
+                    'type' => RateType::MCP_DIRECT,
+                    'sourceAmount' => ['currency' => 'EUR', 'value' => 100],
+                    'targetCurrency' => 'USD',
+                    'exchangeSide' => ExchangeSide::BUY,
+                ],
+            ],
+        ]));
+
+        $body = json_decode((string) $container[0]['request']->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('mcpDirect', $body['exchangeCalculations'][0]['type']);
+    }
+
     public function testCalculateOnErrorResponseThrows(): void
     {
         $client = $this->createMockSerializerClient(
