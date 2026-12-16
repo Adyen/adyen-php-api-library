@@ -130,6 +130,17 @@ $client->setTimeout(30);
 ...
 ~~~~
 
+### Regional live endpoints
+
+Some APIs, such as the SoftPOS configuration API, have a separate live host per region. Set the region on the configuration to send live requests to the host closest to you. If no region is set, the EU host is used. The test environment always uses a single host.
+
+~~~~ php
+$config = new \Adyen\Configuration();
+$config->setAdyenApiKey("YOUR API KEY");
+$config->setEnvironment(\Adyen\Environment::LIVE);
+$config->setRegion(\Adyen\Region::AU); // EU, AU, US, APSE or NEA
+~~~~
+
 ### General use with basic auth
 ~~~~ php
 $client = new \Adyen\Client();
