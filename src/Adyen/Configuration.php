@@ -2,6 +2,8 @@
 
 namespace Adyen;
 
+use Adyen\Exception\AdyenException;
+
 /**
  * Configuration Class
  *
