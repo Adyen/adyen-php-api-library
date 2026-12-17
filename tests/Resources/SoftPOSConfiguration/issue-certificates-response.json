@@ -1,0 +1,7 @@
+{
+  "store": "Store001",
+  "sdkData": "mock-sdk-data",
+  "merchantAccount": "TestMerchant",
+  "installationId": "Installation001",
+  "id": "Session001"
+}
