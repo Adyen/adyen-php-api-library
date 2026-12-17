@@ -6,6 +6,7 @@ use Adyen\Exception\AdyenException;
 use Adyen\Model\SoftPOSConfiguration\CertificateLoadingRequest;
 use Adyen\Model\SoftPOSConfiguration\CertificateLoadingResponse;
 use Adyen\Model\SoftPOSConfiguration\SubMerchantData;
+use Adyen\Region;
 use Adyen\Service\SoftPOSConfiguration\SessionAuthenticationApi;
 use Adyen\Tests\Unit\BaseTest;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -51,6 +52,27 @@ class SessionAuthenticationApiTest extends BaseTest
     }
 
     /**
+     * @dataProvider liveRegionProvider
+     */
+    public function testIssueCertificatesSendsExpectedUrlOnLiveRegion(string $region, string $expectedUrl): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/SoftPOSConfiguration/issue-certificates-response.json',
+            201,
+            $container
+        );
+        $config = $this->createLiveConfiguration()->setRegion($region);
+        $service = new SessionAuthenticationApi($config, $client);
+
+        $service->issueCertificates(new CertificateLoadingRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame($expectedUrl, (string) $request->getUri());
+    }
+
+    /**
      * @dataProvider successIssueCertificatesProvider
      */
     public function testIssueCertificatesSuccess(string $jsonFile, int $httpStatus): void
@@ -61,7 +83,7 @@ class SessionAuthenticationApiTest extends BaseTest
 
         $subMerchantData = (new SubMerchantData())
             ->setCity('Amsterdam')
-            ->setCountry('NL')
+            ->setCountry('NLD')
             ->setDisplayName('Test Shop')
             ->setEmail('shop@example.com')
             ->setId('SubMerchant001')
@@ -234,6 +256,28 @@ class SessionAuthenticationApiTest extends BaseTest
         ];
     }
 
+    public static function liveRegionProvider(): array
+    {
+        return [
+            'AU' => [
+                Region::AU,
+                'https://softposconfig-live-au.adyen.com/softposconfig/v3/auth/certificate',
+            ],
+            'US' => [
+                Region::US,
+                'https://softposconfig-live-us.adyen.com/softposconfig/v3/auth/certificate',
+            ],
+            'APSE' => [
+                Region::APSE,
+                'https://softposconfig-live-apse.adyen.com/softposconfig/v3/auth/certificate',
+            ],
+            'NEA' => [
+                Region::NEA,
+                'https://softposconfig-live-nea.adyen.com/softposconfig/v3/auth/certificate',
+            ],
+        ];
+    }
+
     private function issueCertificatesRequestData(): array
     {
         return [
@@ -251,7 +295,7 @@ class SessionAuthenticationApiTest extends BaseTest
                 'id' => 'SubMerchant001',
                 'email' => 'shop@example.com',
                 'displayName' => 'Test Shop',
-                'country' => 'NL',
+                'country' => 'NLD',
                 'city' => 'Amsterdam',
             ],
         ];
