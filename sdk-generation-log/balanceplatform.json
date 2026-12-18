@@ -1,0 +1,8 @@
+{
+  "service": "balanceplatform",
+  "project": "php",
+  "generatedAt": "2026-12-18T14:51:16Z",
+  "openapiCommitSha": "08f2ebeb2ef2f459c7c2e1a5a6d61d8f11cb16ec",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "188ff968013c0e68ff79bd907f15ea25e9907db8"
+}
