@@ -26,6 +26,24 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CHECK_IN_DATE = 'checkInDate';
+    public const JSON_PROPERTY_CHECK_OUT_DATE = 'checkOutDate';
+    public const JSON_PROPERTY_CUSTOMER_SERVICE_PHONE_NUMBER = 'customerServicePhoneNumber';
+    public const JSON_PROPERTY_FIRE_SAFETY_COMPLIANCE = 'fireSafetyCompliance';
+    public const JSON_PROPERTY_FOLIO = 'folio';
+    public const JSON_PROPERTY_FOOD_BEVERAGE_CHARGES = 'foodBeverageCharges';
+    public const JSON_PROPERTY_LODGING_CHARGE_TYPE = 'lodgingChargeType';
+    public const JSON_PROPERTY_NO_SHOW = 'noShow';
+    public const JSON_PROPERTY_PREPAID_EXPENSES = 'prepaidExpenses';
+    public const JSON_PROPERTY_PROPERTY_PHONE_NUMBER = 'propertyPhoneNumber';
+    public const JSON_PROPERTY_RENTER_NAME = 'renterName';
+    public const JSON_PROPERTY_ROOMS = 'rooms';
+    public const JSON_PROPERTY_TOTAL_ROOM_TAX = 'totalRoomTax';
+    public const JSON_PROPERTY_TOTAL_TAX = 'totalTax';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -436,7 +454,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets customerServicePhoneNumber
      *
-     * @param string|null $customerServicePhoneNumber The toll-free phone number for the lodging customer service. * Format: Alphanumeric * For US and CA numbers must be 10 characters in length * Must not start with a space * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.customerServiceTollFreeNumber`
+     * @param string|null $customerServicePhoneNumber The toll-free phone number for the lodging customer service. * Format: Alphanumeric * Max length: 17 characters * For US and CA numbers must be 10 characters in length * Must not start or end with a space, or be all spaces * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.customerServiceTollFreeNumber`
      *
      * @return self
      */
@@ -508,7 +526,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets foodBeverageCharges
      *
-     * @param int|null $foodBeverageCharges Any charges for food and beverages associated with the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.foodBeverageCharges`
+     * @param int|null $foodBeverageCharges Any charges for food and beverages associated with the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.foodBeverageCharges`
      *
      * @return self
      */
@@ -593,7 +611,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets prepaidExpenses
      *
-     * @param int|null $prepaidExpenses The prepaid expenses for the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.prepaidExpenses`
+     * @param int|null $prepaidExpenses The prepaid expenses for the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.prepaidExpenses`
      *
      * @return self
      */
@@ -617,7 +635,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets propertyPhoneNumber
      *
-     * @param string|null $propertyPhoneNumber The lodging property location's phone number. * Format: Alphanumeric * Min length: 10 characters * For US and CA numbers must be 10 characters in length * Must not start with a space * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.propertyPhoneNumber`
+     * @param string|null $propertyPhoneNumber The lodging property location's phone number. * Format: Alphanumeric * Min length: 10 characters * Max length: 17 characters * For US and CA numbers must be 10 characters in length * Must not start or end with a space, or be all spaces * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.propertyPhoneNumber`
      *
      * @return self
      */
@@ -641,7 +659,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets renterName
      *
-     * @param string|null $renterName The name of the person renting the room. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `lodging.renterName`
+     * @param string|null $renterName The name of the person renting the room. * Format: ASCII * Min length: 1 character * Max length: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `lodging.renterName`
      *
      * @return self
      */
@@ -665,7 +683,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rooms
      *
-     * @param \Adyen\Model\Checkout\Room[]|null $rooms The list of rooms booked.
+     * @param \Adyen\Model\Checkout\Room[]|null $rooms The list of rooms booked. * Maximum number of rooms: 100
      *
      * @return self
      */
@@ -689,7 +707,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets totalRoomTax
      *
-     * @param int|null $totalRoomTax The total room tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.totalRoomTax`
+     * @param int|null $totalRoomTax The total room tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.totalRoomTax`
      *
      * @return self
      */
@@ -713,7 +731,7 @@ class Lodging implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets totalTax
      *
-     * @param int|null $totalTax The total tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.totalTax`
+     * @param int|null $totalTax The total tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.totalTax`
      *
      * @return self
      */

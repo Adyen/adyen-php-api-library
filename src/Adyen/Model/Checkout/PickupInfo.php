@@ -26,6 +26,14 @@ class PickupInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CITY = 'city';
+    public const JSON_PROPERTY_COUNTRY_CODE = 'countryCode';
+    public const JSON_PROPERTY_DATE = 'date';
+    public const JSON_PROPERTY_STATE_OR_PROVINCE = 'stateOrProvince';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -301,7 +309,7 @@ class PickupInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets city
      *
-     * @param string|null $city The city where the car is rented. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationCity`
+     * @param string|null $city The city where the car is rented. * Format: ASCII * maxLength: 18 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationCity`
      *
      * @return self
      */
@@ -325,7 +333,7 @@ class PickupInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets countryCode
      *
-     * @param string|null $countryCode The country where the car is rented, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * maxLength: 2 characters * **additionalData key:** `carRental.locationCountry`
+     * @param string|null $countryCode The country where the car is rented, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * minLength: 2 characters * maxLength: 2 characters * Must contain only letters (A-Z, a-z). * **additionalData key:** `carRental.locationCountry`
      *
      * @return self
      */
@@ -373,7 +381,7 @@ class PickupInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets stateOrProvince
      *
-     * @param string|null $stateOrProvince The state or province where the car is rented. * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationStateProvince`
+     * @param string|null $stateOrProvince The state or province where the car is rented. * maxLength: 3 characters * Must contain only letters (A-Z, a-z). * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationStateProvince`
      *
      * @return self
      */

@@ -26,6 +26,30 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_BANK_ACCOUNT_NUMBER = 'bankAccountNumber';
+    public const JSON_PROPERTY_BANK_LOCATION_ID = 'bankLocationId';
+    public const JSON_PROPERTY_BRAND = 'brand';
+    public const JSON_PROPERTY_CASHTAG = 'cashtag';
+    public const JSON_PROPERTY_EXPIRY_MONTH = 'expiryMonth';
+    public const JSON_PROPERTY_EXPIRY_YEAR = 'expiryYear';
+    public const JSON_PROPERTY_EXTERNAL_TOKEN = 'externalToken';
+    public const JSON_PROPERTY_HOLDER_NAME = 'holderName';
+    public const JSON_PROPERTY_IBAN = 'iban';
+    public const JSON_PROPERTY_ID = 'id';
+    public const JSON_PROPERTY_LABEL = 'label';
+    public const JSON_PROPERTY_LAST_FOUR = 'lastFour';
+    public const JSON_PROPERTY_NAME = 'name';
+    public const JSON_PROPERTY_NETWORK_TX_REFERENCE = 'networkTxReference';
+    public const JSON_PROPERTY_OWNER_NAME = 'ownerName';
+    public const JSON_PROPERTY_SHOPPER_EMAIL = 'shopperEmail';
+    public const JSON_PROPERTY_SUPPORTED_RECURRING_PROCESSING_MODELS = 'supportedRecurringProcessingModels';
+    public const JSON_PROPERTY_SUPPORTED_SHOPPER_INTERACTIONS = 'supportedShopperInteractions';
+    public const JSON_PROPERTY_TRANSACTION_LINK_ID = 'transactionLinkId';
+    public const JSON_PROPERTY_TYPE = 'type';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -56,6 +80,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => 'string',
         'supportedRecurringProcessingModels' => 'string[]',
         'supportedShopperInteractions' => 'string[]',
+        'transactionLinkId' => 'string',
         'type' => 'string'
     ];
 
@@ -85,6 +110,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => null,
         'supportedRecurringProcessingModels' => null,
         'supportedShopperInteractions' => null,
+        'transactionLinkId' => null,
         'type' => null
     ];
 
@@ -112,6 +138,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => false,
         'supportedRecurringProcessingModels' => false,
         'supportedShopperInteractions' => false,
+        'transactionLinkId' => false,
         'type' => false
     ];
 
@@ -234,6 +261,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => 'shopperEmail',
         'supportedRecurringProcessingModels' => 'supportedRecurringProcessingModels',
         'supportedShopperInteractions' => 'supportedShopperInteractions',
+        'transactionLinkId' => 'transactionLinkId',
         'type' => 'type'
     ];
 
@@ -261,6 +289,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => 'setShopperEmail',
         'supportedRecurringProcessingModels' => 'setSupportedRecurringProcessingModels',
         'supportedShopperInteractions' => 'setSupportedShopperInteractions',
+        'transactionLinkId' => 'setTransactionLinkId',
         'type' => 'setType'
     ];
 
@@ -288,6 +317,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         'shopperEmail' => 'getShopperEmail',
         'supportedRecurringProcessingModels' => 'getSupportedRecurringProcessingModels',
         'supportedShopperInteractions' => 'getSupportedShopperInteractions',
+        'transactionLinkId' => 'getTransactionLinkId',
         'type' => 'getType'
     ];
 
@@ -366,6 +396,7 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
         $this->setIfExists('shopperEmail', $data ?? [], null);
         $this->setIfExists('supportedRecurringProcessingModels', $data ?? [], null);
         $this->setIfExists('supportedShopperInteractions', $data ?? [], null);
+        $this->setIfExists('transactionLinkId', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
     }
 
@@ -821,6 +852,30 @@ class StoredPaymentMethod implements ModelInterface, ArrayAccess, \JsonSerializa
     public function setSupportedShopperInteractions($supportedShopperInteractions): self
     {
         $this->container['supportedShopperInteractions'] = $supportedShopperInteractions;
+
+        return $this;
+    }
+
+    /**
+     * Gets transactionLinkId
+     *
+     * @return string|null
+     */
+    public function getTransactionLinkId()
+    {
+        return $this->container['transactionLinkId'] ?? null;
+    }
+
+    /**
+     * Sets transactionLinkId
+     *
+     * @param string|null $transactionLinkId The Mastercard transaction link ID associated with the stored payment method. Treat this value as an opaque identifier.
+     *
+     * @return self
+     */
+    public function setTransactionLinkId($transactionLinkId): self
+    {
+        $this->container['transactionLinkId'] = $transactionLinkId;
 
         return $this;
     }

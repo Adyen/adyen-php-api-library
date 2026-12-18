@@ -26,6 +26,16 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_AMOUNT = 'amount';
+    public const JSON_PROPERTY_LINE_ITEMS = 'lineItems';
+    public const JSON_PROPERTY_PAYABLE = 'payable';
+    public const JSON_PROPERTY_RETURN_URL = 'returnUrl';
+    public const JSON_PROPERTY_SESSION_DATA = 'sessionData';
+    public const JSON_PROPERTY_SPLITS = 'splits';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -39,8 +49,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
       */
     protected static array $openAPITypes = [
         'amount' => '\Adyen\Model\Checkout\SessionAmountUpdate',
+        'lineItems' => '\Adyen\Model\Checkout\SessionPatchLineItem[]',
         'payable' => 'bool',
-        'sessionData' => 'string'
+        'returnUrl' => 'string',
+        'sessionData' => 'string',
+        'splits' => '\Adyen\Model\Checkout\SessionPatchSplit[]'
     ];
 
     /**
@@ -52,8 +65,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
       */
     protected static array $openAPIFormats = [
         'amount' => null,
+        'lineItems' => null,
         'payable' => null,
-        'sessionData' => null
+        'returnUrl' => null,
+        'sessionData' => null,
+        'splits' => null
     ];
 
     /**
@@ -63,8 +79,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
       */
     protected static array $openAPINullables = [
         'amount' => false,
+        'lineItems' => false,
         'payable' => false,
-        'sessionData' => false
+        'returnUrl' => false,
+        'sessionData' => false,
+        'splits' => false
     ];
 
     /**
@@ -169,8 +188,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
      */
     protected static array $attributeMap = [
         'amount' => 'amount',
+        'lineItems' => 'lineItems',
         'payable' => 'payable',
-        'sessionData' => 'sessionData'
+        'returnUrl' => 'returnUrl',
+        'sessionData' => 'sessionData',
+        'splits' => 'splits'
     ];
 
     /**
@@ -180,8 +202,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
      */
     protected static array $setters = [
         'amount' => 'setAmount',
+        'lineItems' => 'setLineItems',
         'payable' => 'setPayable',
-        'sessionData' => 'setSessionData'
+        'returnUrl' => 'setReturnUrl',
+        'sessionData' => 'setSessionData',
+        'splits' => 'setSplits'
     ];
 
     /**
@@ -191,8 +216,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
      */
     protected static array $getters = [
         'amount' => 'getAmount',
+        'lineItems' => 'getLineItems',
         'payable' => 'getPayable',
-        'sessionData' => 'getSessionData'
+        'returnUrl' => 'getReturnUrl',
+        'sessionData' => 'getSessionData',
+        'splits' => 'getSplits'
     ];
 
     /**
@@ -253,8 +281,11 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     public function __construct(?array $data = null)
     {
         $this->setIfExists('amount', $data ?? [], null);
+        $this->setIfExists('lineItems', $data ?? [], null);
         $this->setIfExists('payable', $data ?? [], null);
+        $this->setIfExists('returnUrl', $data ?? [], null);
         $this->setIfExists('sessionData', $data ?? [], null);
+        $this->setIfExists('splits', $data ?? [], null);
     }
 
     /**
@@ -284,7 +315,7 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     /**
      * Gets amount
      *
-     * @return \Adyen\Model\Checkout\SessionAmountUpdate
+     * @return \Adyen\Model\Checkout\SessionAmountUpdate|null
      */
     public function getAmount()
     {
@@ -294,13 +325,37 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     /**
      * Sets amount
      *
-     * @param \Adyen\Model\Checkout\SessionAmountUpdate $amount amount
+     * @param \Adyen\Model\Checkout\SessionAmountUpdate|null $amount amount
      *
      * @return self
      */
     public function setAmount($amount): self
     {
         $this->container['amount'] = $amount;
+
+        return $this;
+    }
+
+    /**
+     * Gets lineItems
+     *
+     * @return \Adyen\Model\Checkout\SessionPatchLineItem[]|null
+     */
+    public function getLineItems()
+    {
+        return $this->container['lineItems'] ?? null;
+    }
+
+    /**
+     * Sets lineItems
+     *
+     * @param \Adyen\Model\Checkout\SessionPatchLineItem[]|null $lineItems The price and product information about the purchased items. Replaces all line items of the session.  * If you do not include this field, or send `null`, the session keeps its current line items. * If you send an empty array, the session's line items are removed. * Otherwise, the total of the line items must equal the session amount after the update.
+     *
+     * @return self
+     */
+    public function setLineItems($lineItems): self
+    {
+        $this->container['lineItems'] = $lineItems;
 
         return $this;
     }
@@ -330,6 +385,30 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     }
 
     /**
+     * Gets returnUrl
+     *
+     * @return string|null
+     */
+    public function getReturnUrl()
+    {
+        return $this->container['returnUrl'] ?? null;
+    }
+
+    /**
+     * Sets returnUrl
+     *
+     * @param string|null $returnUrl The URL to return to in case of a redirection. Replaces the session's `returnUrl`. If you do not include this field, or send `null`, the session keeps its current `returnUrl`. It cannot be removed.  The format depends on the channel.  * For web, include the protocol `http://` or `https://`. You can also include your own additional query parameters, for example, shopper ID or order reference number. Example: `https://your-company.example.com/checkout?shopperOrder=12xy` * For iOS, use the custom URL for your app. To know more about setting custom URL schemes, refer to the [Apple Developer documentation](https://developer.apple.com/documentation/uikit/inter-process_communication/allowing_apps_and_websites_to_link_to_your_content/defining_a_custom_url_scheme_for_your_app). Example: `my-app://` * For Android, use a custom URL handled by an Activity on your app. You can configure it with an [intent filter](https://developer.android.com/guide/components/intents-filters). Example: `my-app://your.package.name`  If the URL to return to includes non-ASCII characters, like spaces or special letters, URL encode the value. > The URL must not include personally identifiable information (PII), for example name or email address.
+     *
+     * @return self
+     */
+    public function setReturnUrl($returnUrl): self
+    {
+        $this->container['returnUrl'] = $returnUrl;
+
+        return $this;
+    }
+
+    /**
      * Gets sessionData
      *
      * @return string
@@ -342,13 +421,37 @@ class CheckoutSessionPatchSessionRequest implements ModelInterface, ArrayAccess,
     /**
      * Sets sessionData
      *
-     * @param string $sessionData The encoded payment session data from the `beforeSubmit` callback from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).
+     * @param string $sessionData For a session that you have not updated: The encoded payment session data from the `beforeSubmit` callback from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).  If you have already updated the session: The `sessionData` returned by your previous update of this session.  Each successful update returns a new `sessionData` value. Use it for further updates to the session, and pass it to Drop-in or the Component. Previous `sessionData` can no longer be used to update the session.
      *
      * @return self
      */
     public function setSessionData($sessionData): self
     {
         $this->container['sessionData'] = $sessionData;
+
+        return $this;
+    }
+
+    /**
+     * Gets splits
+     *
+     * @return \Adyen\Model\Checkout\SessionPatchSplit[]|null
+     */
+    public function getSplits()
+    {
+        return $this->container['splits'] ?? null;
+    }
+
+    /**
+     * Sets splits
+     *
+     * @param \Adyen\Model\Checkout\SessionPatchSplit[]|null $splits An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). Replaces all splits of the session.  * If you do not include this field, or send `null`, the session keeps its current splits. * If you send an empty array, the session's splits are removed. * Otherwise, the splits are validated against the session amount after the update.
+     *
+     * @return self
+     */
+    public function setSplits($splits): self
+    {
+        $this->container['splits'] = $splits;
 
         return $this;
     }

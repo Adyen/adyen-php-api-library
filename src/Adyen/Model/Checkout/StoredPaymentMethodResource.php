@@ -26,6 +26,36 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_ALIAS = 'alias';
+    public const JSON_PROPERTY_ALIAS_TYPE = 'aliasType';
+    public const JSON_PROPERTY_BILLING_ADDRESS = 'billingAddress';
+    public const JSON_PROPERTY_BRAND = 'brand';
+    public const JSON_PROPERTY_CARD_BIN = 'cardBin';
+    public const JSON_PROPERTY_CREATED_AT = 'createdAt';
+    public const JSON_PROPERTY_EXPIRY_MONTH = 'expiryMonth';
+    public const JSON_PROPERTY_EXPIRY_YEAR = 'expiryYear';
+    public const JSON_PROPERTY_EXTERNAL_RESPONSE_CODE = 'externalResponseCode';
+    public const JSON_PROPERTY_EXTERNAL_TOKEN_REFERENCE = 'externalTokenReference';
+    public const JSON_PROPERTY_FIRST_PSP_REFERENCE = 'firstPspReference';
+    public const JSON_PROPERTY_HOLDER_NAME = 'holderName';
+    public const JSON_PROPERTY_IBAN = 'iban';
+    public const JSON_PROPERTY_ID = 'id';
+    public const JSON_PROPERTY_ISSUER_NAME = 'issuerName';
+    public const JSON_PROPERTY_LAST_FOUR = 'lastFour';
+    public const JSON_PROPERTY_MANDATE = 'mandate';
+    public const JSON_PROPERTY_NAME = 'name';
+    public const JSON_PROPERTY_NETWORK_TX_REFERENCE = 'networkTxReference';
+    public const JSON_PROPERTY_OPI = 'opi';
+    public const JSON_PROPERTY_OWNER_NAME = 'ownerName';
+    public const JSON_PROPERTY_SHOPPER_EMAIL = 'shopperEmail';
+    public const JSON_PROPERTY_SHOPPER_REFERENCE = 'shopperReference';
+    public const JSON_PROPERTY_SUPPORTED_RECURRING_PROCESSING_MODELS = 'supportedRecurringProcessingModels';
+    public const JSON_PROPERTY_TRANSACTION_LINK_ID = 'transactionLinkId';
+    public const JSON_PROPERTY_TYPE = 'type';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -62,6 +92,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => 'string',
         'shopperReference' => 'string',
         'supportedRecurringProcessingModels' => 'string[]',
+        'transactionLinkId' => 'string',
         'type' => 'string'
     ];
 
@@ -97,6 +128,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => null,
         'shopperReference' => null,
         'supportedRecurringProcessingModels' => null,
+        'transactionLinkId' => null,
         'type' => null
     ];
 
@@ -130,6 +162,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => false,
         'shopperReference' => false,
         'supportedRecurringProcessingModels' => false,
+        'transactionLinkId' => false,
         'type' => false
     ];
 
@@ -258,6 +291,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => 'shopperEmail',
         'shopperReference' => 'shopperReference',
         'supportedRecurringProcessingModels' => 'supportedRecurringProcessingModels',
+        'transactionLinkId' => 'transactionLinkId',
         'type' => 'type'
     ];
 
@@ -291,6 +325,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => 'setShopperEmail',
         'shopperReference' => 'setShopperReference',
         'supportedRecurringProcessingModels' => 'setSupportedRecurringProcessingModels',
+        'transactionLinkId' => 'setTransactionLinkId',
         'type' => 'setType'
     ];
 
@@ -324,6 +359,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         'shopperEmail' => 'getShopperEmail',
         'shopperReference' => 'getShopperReference',
         'supportedRecurringProcessingModels' => 'getSupportedRecurringProcessingModels',
+        'transactionLinkId' => 'getTransactionLinkId',
         'type' => 'getType'
     ];
 
@@ -408,6 +444,7 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
         $this->setIfExists('shopperEmail', $data ?? [], null);
         $this->setIfExists('shopperReference', $data ?? [], null);
         $this->setIfExists('supportedRecurringProcessingModels', $data ?? [], null);
+        $this->setIfExists('transactionLinkId', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
     }
 
@@ -1007,6 +1044,30 @@ class StoredPaymentMethodResource implements ModelInterface, ArrayAccess, \JsonS
     public function setSupportedRecurringProcessingModels($supportedRecurringProcessingModels): self
     {
         $this->container['supportedRecurringProcessingModels'] = $supportedRecurringProcessingModels;
+
+        return $this;
+    }
+
+    /**
+     * Gets transactionLinkId
+     *
+     * @return string|null
+     */
+    public function getTransactionLinkId()
+    {
+        return $this->container['transactionLinkId'] ?? null;
+    }
+
+    /**
+     * Sets transactionLinkId
+     *
+     * @param string|null $transactionLinkId The Mastercard transaction link ID associated with the stored card details, from the original transaction.  Send the value exactly as you received it.  You must also include a valid value in `networkTxReference`.
+     *
+     * @return self
+     */
+    public function setTransactionLinkId($transactionLinkId): self
+    {
+        $this->container['transactionLinkId'] = $transactionLinkId;
 
         return $this;
     }
