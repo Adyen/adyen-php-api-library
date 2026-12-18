@@ -1,8 +1,8 @@
 {
   "service": "configurationwebhooks",
   "project": "php",
-  "generatedAt": "2026-06-19T10:31:32Z",
-  "openapiCommitSha": "02d10c0110523a6a85ae331d2de5ab402c291095",
-  "automationCommitSha": "6f06b47d0661f0891defe6b85461d2c367fbd284",
-  "libraryCommitSha": "87893df3a51b64de2b2ae9ef229d05548a99d010"
+  "generatedAt": "2026-12-18T14:50:54Z",
+  "openapiCommitSha": "08f2ebeb2ef2f459c7c2e1a5a6d61d8f11cb16ec",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "188ff968013c0e68ff79bd907f15ea25e9907db8"
 }
