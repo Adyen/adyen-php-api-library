@@ -26,6 +26,12 @@ class TravelAgency implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CODE = 'code';
+    public const JSON_PROPERTY_NAME = 'name';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -287,7 +293,7 @@ class TravelAgency implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets code
      *
-     * @param string|null $code The unique identifier from IATA or ARC for the travel agency that issues the ticket. * Encoding: ASCII * minLength: 1 character * maxLength: 8 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.travel_agency_code`
+     * @param string|null $code The unique identifier from IATA or ARC for the travel agency that issues the ticket. * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 1 character * maxLength: 8 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.travel_agency_code`
      *
      * @return self
      */
@@ -311,7 +317,7 @@ class TravelAgency implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets name
      *
-     * @param string|null $name The name of the travel agency.  * Encoding: ASCII * minLength: 1 character * maxLength: 25 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.travel_agency_name`
+     * @param string|null $name The name of the travel agency.  * Encoding: UTF-8 * minLength: 1 character * maxLength: 25 characters * Allowed characters: letters, digits, spaces, and `' ’ . _ * / \\ , : & -` * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.travel_agency_name`
      *
      * @return self
      */
