@@ -1,8 +1,8 @@
 {
   "service": "relayedauthorizationwebhooks",
   "project": "php",
-  "generatedAt": "2026-06-04T13:35:32Z",
-  "openapiCommitSha": "3f48042f04c36da58b87bb0f8bc10ffefba74ead",
-  "automationCommitSha": "6f06b47d0661f0891defe6b85461d2c367fbd284",
-  "libraryCommitSha": "543a990aa9c3dc0c5899292b33c6762d153edca7"
+  "generatedAt": "2026-12-18T14:51:04Z",
+  "openapiCommitSha": "08f2ebeb2ef2f459c7c2e1a5a6d61d8f11cb16ec",
+  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
+  "libraryCommitSha": "188ff968013c0e68ff79bd907f15ea25e9907db8"
 }
