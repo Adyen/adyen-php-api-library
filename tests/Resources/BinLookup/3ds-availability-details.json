@@ -1,0 +1,26 @@
+{
+  "threeDS2supported": true,
+  "threeDS1Supported": true,
+  "binDetails": {
+    "issuerCountry": "NL"
+  },
+  "dsPublicKeys": [
+    {
+      "brand": "visa",
+      "directoryServerId": "A000000003",
+      "fromSDKVersion": "2.2.0",
+      "publicKey": "bW9jay1wdWJsaWMta2V5",
+      "rootCertificates": "mock-root-certificates"
+    }
+  ],
+  "threeDS2CardRangeDetails": [
+    {
+      "threeDSMethodURL": "https://example.com/3ds-method",
+      "threeDS2Versions": ["2.2.0"],
+      "startRange": "4111110000000000",
+      "endRange": "4111119999999999",
+      "brandCode": "visa",
+      "acsInfoInd": ["01", "02"]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "resultCode": "CostEstimated",
+  "costEstimateReference": "Estimate001",
+  "costEstimateAmount": {
+    "value": 42,
+    "currency": "EUR"
+  },
+  "cardBin": {
+    "summary": "1111",
+    "paymentMethod": "visa",
+    "issuingCountry": "NL",
+    "issuingCurrency": "EUR",
+    "issuingBank": "Test Bank",
+    "issuerBin": "411111",
+    "fundsAvailability": "I",
+    "fundingSource": "CREDIT",
+    "commercial": false,
+    "bin": "411111",
+    "payoutEligible": "Y"
+  }
+}
