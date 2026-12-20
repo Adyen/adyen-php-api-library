@@ -1,0 +1,26 @@
+{
+    "dynamicOffers": [
+        {
+            "accountHolderId": "AH_01",
+            "contractType": "loan",
+            "expiresAt": "2026-02-01T12:00:00+01:00",
+            "financingType": "businessFinancing",
+            "id": "DO_01",
+            "maximumAmount": {
+                "currency": "EUR",
+                "value": 50000
+            },
+            "minimumAmount": {
+                "currency": "EUR",
+                "value": 1000
+            },
+            "repayment": {
+                "term": {
+                    "estimatedDays": 90,
+                    "maximumDays": 180
+                }
+            },
+            "startsAt": "2026-01-01T12:00:00+01:00"
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "balances": {
+        "currency": "EUR",
+        "fee": 500,
+        "principal": 10000,
+        "total": 10500
+    },
+    "counterparty": {
+        "accountHolderId": "AH_01",
+        "balanceAccountId": "BA_01",
+        "transferInstrumentId": "TI_01"
+    },
+    "grantAccountId": "GA_01",
+    "grantOfferId": "GO_01",
+    "id": "GR_01",
+    "status": {
+        "actions": [
+            {
+                "actionCode": "signContract",
+                "resolved": true
+            }
+        ],
+        "code": "Active"
+    }
+}
