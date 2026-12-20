@@ -5,7 +5,7 @@
     "merchantId": "YOUR_MERCHANT_ID",
     "storeId": "ST322LJ00000000000",
     "terminalId": "P400-374560621",
-    "updateSource": "adyen",
+    "updateSource": "Customer Area",
     "user": "YOUR_USER"
   },
   "environment": "test",
