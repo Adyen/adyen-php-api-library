@@ -1,0 +1,21 @@
+{
+    "status": 422,
+    "errorCode": "422",
+    "title": "Unprocessable Entity",
+    "detail": "The grant request contains invalid fields",
+    "type": "https://docs.adyen.com/errors/validation",
+    "instance": "/capital/v1/grants",
+    "requestId": "REQUEST_422",
+    "invalidFields": [
+        {
+            "name": "grantAccountId",
+            "value": "GA_INVALID",
+            "message": "The grant account does not exist"
+        },
+        {
+            "name": "grantOfferId",
+            "value": "GO_INVALID",
+            "message": "The grant offer does not exist"
+        }
+    ]
+}

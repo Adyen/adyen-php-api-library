@@ -1,0 +1,9 @@
+{
+    "status": 404,
+    "errorCode": "404",
+    "title": "Not Found",
+    "detail": "Grant GR_MISSING was not found",
+    "type": "https://docs.adyen.com/errors/not-found",
+    "instance": "/capital/v1/grants/GR_MISSING",
+    "requestId": "REQUEST_404"
+}
