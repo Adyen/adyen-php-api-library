@@ -953,6 +953,106 @@ class GrantsApiTest extends BaseTest
         ];
     }
 
+    public function testGetGrantOnNotFoundResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Capital/capital-404-error.json', 404);
+        $service = new GrantsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->getGrant('GR_MISSING');
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertNotFoundException($exception);
+        }
+    }
+
+    public function testRequestGrantOnValidationErrorThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Capital/capital-422-error.json', 422);
+        $service = new GrantsApi($this->createConfiguration(), $client);
+        $params = $this->requestGrantRequestData();
+        $params['grantAccountId'] = 'GA_INVALID';
+        $params['grantOfferId'] = 'GO_INVALID';
+
+        try {
+            $service->requestGrant(new GrantInfo($params));
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertValidationException($exception);
+        }
+    }
+
+    public function testGetGrantAsyncOnNotFoundResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Capital/capital-404-error.json', 404);
+        $service = new GrantsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->getGrantAsync('GR_MISSING')->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertNotFoundException($exception);
+        }
+    }
+
+    public function testRequestGrantAsyncOnValidationErrorThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Capital/capital-422-error.json', 422);
+        $service = new GrantsApi($this->createConfiguration(), $client);
+        $params = $this->requestGrantRequestData();
+        $params['grantAccountId'] = 'GA_INVALID';
+        $params['grantOfferId'] = 'GO_INVALID';
+
+        try {
+            $service->requestGrantAsync(new GrantInfo($params))->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertValidationException($exception);
+        }
+    }
+    private function assertNotFoundException(AdyenException $exception): void
+    {
+        self::assertSame(404, $exception->getStatusCode());
+        self::assertSame('Not Found: Grant GR_MISSING was not found', $exception->getMessage());
+        $error = $exception->getError();
+        self::assertNotNull($error);
+        self::assertSame(404, $error->getStatus());
+        self::assertSame('404', $error->getErrorCode());
+        self::assertSame('Not Found', $error->getTitle());
+        self::assertSame('Grant GR_MISSING was not found', $error->getDetail());
+        self::assertSame('https://docs.adyen.com/errors/not-found', $error->getErrorType());
+        self::assertSame('/capital/v1/grants/GR_MISSING', $error->getInstance());
+        self::assertSame('REQUEST_404', $error->getRequestId());
+        self::assertNull($error->getInvalidFields());
+    }
+
+    private function assertValidationException(AdyenException $exception): void
+    {
+        self::assertSame(422, $exception->getStatusCode());
+        self::assertSame(
+            'Unprocessable Entity: The grant request contains invalid fields',
+            $exception->getMessage()
+        );
+        $error = $exception->getError();
+        self::assertNotNull($error);
+        self::assertSame(422, $error->getStatus());
+        self::assertSame('422', $error->getErrorCode());
+        self::assertSame('Unprocessable Entity', $error->getTitle());
+        self::assertSame('The grant request contains invalid fields', $error->getDetail());
+        self::assertSame('https://docs.adyen.com/errors/validation', $error->getErrorType());
+        self::assertSame('/capital/v1/grants', $error->getInstance());
+        self::assertSame('REQUEST_422', $error->getRequestId());
+        $invalidFields = $error->getInvalidFields();
+        self::assertIsArray($invalidFields);
+        self::assertCount(2, $invalidFields);
+        self::assertSame('grantAccountId', $invalidFields[0]['name']);
+        self::assertSame('GA_INVALID', $invalidFields[0]['value']);
+        self::assertSame('The grant account does not exist', $invalidFields[0]['message']);
+        self::assertSame('grantOfferId', $invalidFields[1]['name']);
+        self::assertSame('GO_INVALID', $invalidFields[1]['value']);
+        self::assertSame('The grant offer does not exist', $invalidFields[1]['message']);
+    }
+
     private function assertDisbursementsResponse(Disbursements $response): void
     {
         self::assertInstanceOf(Disbursements::class, $response);
