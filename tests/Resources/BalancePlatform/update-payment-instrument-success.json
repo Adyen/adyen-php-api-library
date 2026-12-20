@@ -1,0 +1,9 @@
+{
+    "balanceAccountId": "BA_01",
+    "description": "Virtual card",
+    "id": "PI_01",
+    "status": "suspended",
+    "statusComment": "Temporarily suspended",
+    "statusReason": "other",
+    "type": "card"
+}

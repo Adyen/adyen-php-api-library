@@ -1,0 +1,21 @@
+{
+    "link": {
+        "next": {
+            "href": "https://example.test/next"
+        },
+        "previous": {
+            "href": "https://example.test/previous"
+        }
+    },
+    "sweepExecutions": [
+        {
+            "id": "EXECUTION_01",
+            "result": "succeeded",
+            "resultDetails": {
+                "sweepConfigurationDisabled": false,
+                "transferId": "TRANSFER_01"
+            },
+            "triggeredAt": "2026-01-24T14:59:11+01:00"
+        }
+    ]
+}

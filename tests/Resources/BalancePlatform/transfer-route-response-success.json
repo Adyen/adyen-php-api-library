@@ -1,0 +1,11 @@
+{
+    "transferRoutes": [
+        {
+            "category": "bank",
+            "country": "NL",
+            "currency": "EUR",
+            "priority": "regular",
+            "requirements": []
+        }
+    ]
+}

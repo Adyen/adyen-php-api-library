@@ -1,0 +1,20 @@
+{
+    "balances": [
+        {
+            "currency": "EUR",
+            "fee": 500,
+            "principal": 10000,
+            "total": 10500
+        }
+    ],
+    "fundingBalanceAccountId": "BA_FUNDING_01",
+    "id": "GA_01",
+    "limits": [
+        {
+            "amount": {
+                "currency": "EUR",
+                "value": 50000
+            }
+        }
+    ]
+}

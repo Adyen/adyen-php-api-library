@@ -1,0 +1,7 @@
+{
+    "deviceId": "DEVICE_01",
+    "ids": [
+        "PI_01"
+    ],
+    "type": "PAYMENT_INSTRUMENT"
+}

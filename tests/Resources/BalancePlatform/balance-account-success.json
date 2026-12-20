@@ -1,0 +1,22 @@
+{
+    "accountHolderId": "AH_01",
+    "balances": [
+        {
+            "available": 9000,
+            "balance": 10000,
+            "currency": "EUR",
+            "pending": 1000,
+            "pendingAvailable": 500,
+            "reserved": 0
+        }
+    ],
+    "defaultCurrencyCode": "EUR",
+    "description": "Primary balance account",
+    "id": "BA_01",
+    "reference": "BA_REF_01",
+    "status": "active",
+    "timeZone": "Europe/Amsterdam",
+    "metadata": {
+        "program": "cards"
+    }
+}

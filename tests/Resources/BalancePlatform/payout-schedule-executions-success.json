@@ -1,0 +1,12 @@
+{
+    "payoutScheduleExecutions": [
+        {
+            "id": "EXECUTION_01",
+            "result": "succeeded",
+            "resultDetails": {
+                "transferId": "TRANSFER_01"
+            },
+            "triggeredAt": "2026-01-24T14:59:11+01:00"
+        }
+    ]
+}

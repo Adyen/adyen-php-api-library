@@ -1,0 +1,27 @@
+{
+    "hasNext": false,
+    "hasPrevious": false,
+    "paymentInstruments": [
+        {
+            "balanceAccountId": "BA_01",
+            "card": {
+                "brand": "visa",
+                "brandVariant": "visa",
+                "cardholderName": "Test Cardholder",
+                "expiration": {
+                    "month": "12",
+                    "year": "2028"
+                },
+                "formFactor": "virtual",
+                "lastFour": "1111",
+                "usage": "singleUse"
+            },
+            "description": "Virtual card",
+            "id": "PI_01",
+            "issuingCountryCode": "NL",
+            "reference": "PI_REF_01",
+            "status": "active",
+            "type": "card"
+        }
+    ]
+}

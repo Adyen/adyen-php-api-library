@@ -1,0 +1,20 @@
+{
+    "data": [
+        {
+            "id": "DEVICE_01",
+            "name": "Browser device",
+            "paymentInstrumentId": "PI_01",
+            "type": "browser"
+        }
+    ],
+    "itemsTotal": 100,
+    "link": {
+        "next": {
+            "href": "https://example.test/next"
+        },
+        "previous": {
+            "href": "https://example.test/previous"
+        }
+    },
+    "pagesTotal": 100
+}

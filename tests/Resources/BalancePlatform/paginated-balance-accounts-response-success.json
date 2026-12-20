@@ -1,0 +1,18 @@
+{
+    "balanceAccounts": [
+        {
+            "accountHolderId": "AH_01",
+            "defaultCurrencyCode": "EUR",
+            "description": "Primary balance account",
+            "id": "BA_01",
+            "reference": "BA_REF_01",
+            "status": "active",
+            "timeZone": "Europe/Amsterdam",
+            "metadata": {
+                "program": "cards"
+            }
+        }
+    ],
+    "hasNext": false,
+    "hasPrevious": false
+}
