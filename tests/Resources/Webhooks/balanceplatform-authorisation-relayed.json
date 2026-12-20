@@ -1,0 +1,103 @@
+{
+  "accountHolder": {
+    "description": "Account holder description",
+    "id": "AH123ABCDEFGHIJKLMN456789"
+  },
+  "amount": {
+    "currency": "EUR",
+    "value": -2700
+  },
+  "authCode": "123456",
+  "authorisationDecision": {
+    "reasonCode": "APPROVED",
+    "status": "Authorised",
+    "statusCode": "APPROVED"
+  },
+  "authorisationType": "finalAuthorisation",
+  "balanceAccount": {
+    "description": "Balance Account Description",
+    "id": "BA123ABCDEFGHIJKLMN456789"
+  },
+  "balanceMutations": [
+    {
+      "balanceAfter": {
+        "currency": "EUR",
+        "value": 221163
+      },
+      "balanceBefore": {
+        "currency": "EUR",
+        "value": 221190
+      },
+      "currency": "EUR",
+      "mutationAmount": {
+        "currency": "EUR",
+        "value": -2700
+      },
+      "type": "AuthorisedOutgoing"
+    }
+  ],
+  "balancePlatform": "TestBalancePlatform",
+  "entryMode": "contactless",
+  "id": "2ABCBA13456ABCDE",
+  "merchantData": {
+    "acquirerId": "012345",
+    "mcc": "5813",
+    "merchantId": "000123450000123",
+    "nameLocation": {
+      "city": "Amsterdam",
+      "country": "NLD",
+      "name": "Tea Shop NLD",
+      "rawData": "TeaShop_NLD"
+    },
+    "postalCode": "3333AB"
+  },
+  "originalAmount": {
+    "currency": "EUR",
+    "value": -2700
+  },
+  "paymentInstrument": {
+    "balanceAccountId": "BA123ABCDEFGHIJKLMN456789",
+    "card": {
+      "authentication": {
+        "email": "john.doe@provider.com"
+      },
+      "bin": "555555",
+      "brand": "mc",
+      "brandVariant": "mc_debit_bpd",
+      "cardholderName": "John Doe",
+      "expiration": {
+        "month": "09",
+        "year": "2027"
+      },
+      "formFactor": "virtual",
+      "lastFour": "0000",
+      "number": "12345ABCDE"
+    },
+    "description": "PaymentInstrument Description",
+    "id": "PI123ABCDEFGHIJKLMN456789",
+    "issuingCountryCode": "NL",
+    "paymentInstrumentGroupId": "PG3123ABCDEFGHIJKLMN456789",
+    "reference": "123456789",
+    "status": "active",
+    "type": "card"
+  },
+  "processingType": "token",
+  "reference": "ABCDEFGHIJ",
+  "schemeUniqueTransactionId": "ABCDEFU2B1305",
+  "transactionRulesResult": {
+    "allHardBlockRulesPassed": true,
+    "score": 80
+  },
+  "validationResult": [
+    {
+      "result": "valid",
+      "type": "TransactionValidation"
+    },
+    {
+      "result": "notValidated",
+      "type": "MITAllowedMerchant"
+    }
+  ],
+  "environment": "test",
+  "type": "balancePlatform.authorisation.relayed"
+}
