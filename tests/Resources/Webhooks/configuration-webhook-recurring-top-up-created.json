@@ -8,7 +8,7 @@
       "description": "Your description of the top-up configuration",
       "id": "TC00000000000000000000001",
       "referenceForBeneficiary": "Your reference for the beneficiary of the top-up",
-      "status": "Active"
+      "status": "active"
     }
   },
   "environment": "test",

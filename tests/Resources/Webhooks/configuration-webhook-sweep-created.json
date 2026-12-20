@@ -8,12 +8,12 @@
       "description": "Your description of the sweep",
       "id": "SW00000000000000000000001",
       "priorities": [
-        "queue"
+        "regular"
       ],
       "reference": "Your reference of the sweep",
       "referenceForBeneficiary": "Your reference for the beneficiary of the sweep",
-      "status": "Active",
-      "type": "scheduled"
+      "status": "active",
+      "type": "push"
     }
   },
   "environment": "test",

@@ -1,0 +1,18 @@
+{
+  "data": {
+    "balanceAccountId": "BA00000000000000000000001",
+    "balanceAccountSweepId": "SW00000000000000000000001",
+    "balancePlatform": "YOUR_BALANCE_PLATFORM",
+    "id": "SE00000000000000000000001",
+    "result": "failed",
+    "resultDetails": {
+      "sweepConfigurationDisabled": true,
+      "reason": "Counterparty account closed",
+      "reasonCode": "counterpartyAccountClosed"
+    },
+    "triggeredAt": "2023-02-28T13:30:05+02:00"
+  },
+  "environment": "test",
+  "timestamp": "2023-02-28T13:30:05+02:00",
+  "type": "balancePlatform.balanceAccountSweepExecution.failed"
+}

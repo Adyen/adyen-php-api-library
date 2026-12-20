@@ -7,7 +7,7 @@
       "id": "PI00000000000000000000001",
       "issuingCountryCode": "NL",
       "reference": "Your reference of the payment instrument",
-      "status": "Active",
+      "status": "active",
       "type": "bankAccount"
     }
   },

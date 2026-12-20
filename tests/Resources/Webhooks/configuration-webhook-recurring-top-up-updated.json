@@ -10,7 +10,7 @@
       "id": "TC00000000000000000000003",
       "reasonDetail": "The mandate was suspended",
       "referenceForBeneficiary": "Your reference for the beneficiary of the top-up",
-      "status": "Disabled"
+      "status": "inactive"
     }
   },
   "environment": "test",
