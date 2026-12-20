@@ -6,7 +6,7 @@
       "description": "Your description of the balance account",
       "id": "BA00000000000000000000001",
       "reference": "Your reference of the balance account",
-      "status": "Active",
+      "status": "active",
       "timeZone": "Europe/Amsterdam"
     },
     "balancePlatform": "YOUR_BALANCE_PLATFORM"

@@ -7,7 +7,7 @@
       "legalEntityId": "LE00000000000000000000001",
       "primaryBalanceAccount": "BA00000000000000000000001",
       "reference": "Your reference of the account holder",
-      "status": "Active",
+      "status": "active",
       "timeZone": "Europe/Amsterdam"
     },
     "balancePlatform": "YOUR_BALANCE_PLATFORM"
