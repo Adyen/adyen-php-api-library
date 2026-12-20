@@ -6,6 +6,19 @@
             "currency": "EUR",
             "priority": "regular",
             "requirements": []
+        },
+        {
+            "category": "bank",
+            "country": "NL",
+            "currency": "EUR",
+            "priority": "instant",
+            "requirements": [
+                {
+                    "type": "ibanAccountIdentificationRequirement",
+                    "description": "An IBAN with a supported prefix is required",
+                    "ibanPrefixes": ["NL", "BE"]
+                }
+            ]
         }
     ]
 }

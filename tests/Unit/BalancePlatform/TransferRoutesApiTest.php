@@ -4,6 +4,7 @@ namespace Adyen\Tests\Unit\BalancePlatform;
 
 use Adyen\Exception\AdyenException;
 use Adyen\Model\BalancePlatform\Counterparty;
+use Adyen\Model\BalancePlatform\IbanAccountIdentificationRequirement;
 use Adyen\Model\BalancePlatform\TransferRoute;
 use Adyen\Model\BalancePlatform\TransferRouteRequest;
 use Adyen\Model\BalancePlatform\TransferRouteResponse;
@@ -261,7 +262,7 @@ class TransferRoutesApiTest extends BaseTest
     {
         self::assertInstanceOf(TransferRouteResponse::class, $response);
         $transferRoutes = $response->getTransferRoutes();
-        self::assertCount(1, $transferRoutes);
+        self::assertCount(2, $transferRoutes);
         $transferRoute = $transferRoutes[0];
         self::assertInstanceOf(TransferRoute::class, $transferRoute);
         self::assertSame(TransferRoute::CATEGORY_BANK, $transferRoute->getCategory());
@@ -270,12 +271,28 @@ class TransferRoutesApiTest extends BaseTest
         self::assertSame(TransferRoute::PRIORITY_REGULAR, $transferRoute->getPriority());
         $requirements = $transferRoute->getRequirements();
         self::assertCount(0, $requirements);
+        $instantRoute = $transferRoutes[1];
+        self::assertInstanceOf(TransferRoute::class, $instantRoute);
+        self::assertSame(TransferRoute::CATEGORY_BANK, $instantRoute->getCategory());
+        self::assertSame('NL', $instantRoute->getCountry());
+        self::assertSame('EUR', $instantRoute->getCurrency());
+        self::assertSame(TransferRoute::PRIORITY_INSTANT, $instantRoute->getPriority());
+        $requirements = $instantRoute->getRequirements();
+        self::assertCount(1, $requirements);
+        $requirement = $requirements[0];
+        self::assertInstanceOf(IbanAccountIdentificationRequirement::class, $requirement);
+        self::assertSame(
+            IbanAccountIdentificationRequirement::TYPE_IBAN_ACCOUNT_IDENTIFICATION_REQUIREMENT,
+            $requirement->getType()
+        );
+        self::assertSame('An IBAN with a supported prefix is required', $requirement->getDescription());
+        self::assertSame(['NL', 'BE'], $requirement->getIbanPrefixes());
     }
 
     private function assertTransferRouteArray(array|TransferRouteResponse $response): void
     {
         $transferRoutes = $response['transferRoutes'];
-        self::assertCount(1, $transferRoutes);
+        self::assertCount(2, $transferRoutes);
         $transferRoute = $transferRoutes[0];
         self::assertSame(TransferRoute::CATEGORY_BANK, $transferRoute['category']);
         self::assertSame('NL', $transferRoute['country']);
@@ -283,6 +300,20 @@ class TransferRoutesApiTest extends BaseTest
         self::assertSame(TransferRoute::PRIORITY_REGULAR, $transferRoute['priority']);
         $requirements = $transferRoute['requirements'];
         self::assertCount(0, $requirements);
+        $instantRoute = $transferRoutes[1];
+        self::assertSame(TransferRoute::CATEGORY_BANK, $instantRoute['category']);
+        self::assertSame('NL', $instantRoute['country']);
+        self::assertSame('EUR', $instantRoute['currency']);
+        self::assertSame(TransferRoute::PRIORITY_INSTANT, $instantRoute['priority']);
+        $requirements = $instantRoute['requirements'];
+        self::assertCount(1, $requirements);
+        $requirement = $requirements[0];
+        self::assertSame(
+            IbanAccountIdentificationRequirement::TYPE_IBAN_ACCOUNT_IDENTIFICATION_REQUIREMENT,
+            $requirement['type']
+        );
+        self::assertSame('An IBAN with a supported prefix is required', $requirement['description']);
+        self::assertSame(['NL', 'BE'], $requirement['ibanPrefixes']);
     }
 
     private function assertForbiddenException(AdyenException $exception): void

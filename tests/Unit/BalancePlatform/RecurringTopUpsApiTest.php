@@ -812,6 +812,42 @@ class RecurringTopUpsApiTest extends BaseTest
         }
     }
 
+    /**
+     * @dataProvider nullableUpdateConstructionProvider
+     */
+    public function testUpdateRecurringTopUpsPreservesExplicitNulls(bool $fromArray): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/BalancePlatform/recurring-top-up-success.json',
+            200,
+            $container
+        );
+        $service = new RecurringTopUpsApi($this->createConfiguration(), $client);
+        $topUpAmount = $fromArray
+            ? new TopUpAmountUpdate(['fixed' => null])
+            : (new TopUpAmountUpdate())->setFixed(null);
+        $trigger = $fromArray
+            ? new TriggerUpdate(['schedule' => null])
+            : (new TriggerUpdate())->setSchedule(null);
+        $request = (new RecurringTopUpUpdate())->setTopUpAmount($topUpAmount)->setTrigger($trigger);
+
+        $service->updateRecurringTopUps('balanceAccountId', 'topUpId', $request);
+
+        self::assertJsonStringEqualsJsonString(
+            '{"topUpAmount":{"fixed":null},"trigger":{"schedule":null}}',
+            (string) $container[0]['request']->getBody()
+        );
+    }
+
+    public static function nullableUpdateConstructionProvider(): array
+    {
+        return [
+            'fluent setters' => [false],
+            'array constructors' => [true],
+        ];
+    }
+
     public static function successUpdateRecurringTopUpsProvider(): array
     {
         return [
