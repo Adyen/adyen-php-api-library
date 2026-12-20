@@ -1,0 +1,6 @@
+{
+    "id": "DEVICE_01",
+    "paymentInstrumentId": "PI_01",
+    "sdkInput": "mock-sdk-input",
+    "success": true
+}

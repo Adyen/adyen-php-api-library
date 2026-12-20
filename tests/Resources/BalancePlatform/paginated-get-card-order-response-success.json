@@ -1,0 +1,13 @@
+{
+    "cardOrders": [
+        {
+            "id": "ORDER_01",
+            "status": "open",
+            "beginDate": "2026-01-01T10:00:00+01:00",
+            "cardManufacturingProfileId": "PROFILE_01",
+            "serviceCenter": "SERVICE_01"
+        }
+    ],
+    "hasNext": false,
+    "hasPrevious": false
+}

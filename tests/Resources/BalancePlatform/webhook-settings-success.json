@@ -1,0 +1,21 @@
+{
+    "webhookSettings": [
+        {
+            "conditions": [
+                {
+                    "balanceType": "available",
+                    "conditionType": "lessThan",
+                    "value": 1000
+                }
+            ],
+            "currency": "EUR",
+            "id": "SETTING_01",
+            "status": "active",
+            "target": {
+                "id": "BA_01",
+                "type": "balanceAccount"
+            },
+            "type": "balance"
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "data": [
+        {
+            "id": "ITEM_01",
+            "cardOrderItemId": "ITEM_01",
+            "balancePlatform": "BP_01",
+            "creationDate": "2026-01-01T10:00:00+01:00",
+            "paymentInstrumentId": "PI_01",
+            "shippingMethod": "standard"
+        }
+    ],
+    "hasNext": false,
+    "hasPrevious": false
+}

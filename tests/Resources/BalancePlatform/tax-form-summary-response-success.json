@@ -1,0 +1,11 @@
+{
+    "data": [
+        {
+            "legalEntityId": "LE_01",
+            "taxYears": [
+                2024,
+                2025
+            ]
+        }
+    ]
+}

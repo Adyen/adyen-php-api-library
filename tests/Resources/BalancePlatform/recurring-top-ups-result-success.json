@@ -1,0 +1,32 @@
+{
+    "link": {
+        "next": {
+            "href": "https://example.test/next"
+        },
+        "previous": {
+            "href": "https://example.test/previous"
+        }
+    },
+    "recurringTopUps": [
+        {
+            "counterparty": {
+                "transferInstrumentId": "TI_01"
+            },
+            "description": "Daily top-up",
+            "id": "TOPUP_01",
+            "referenceForBeneficiary": "TOPUP_REF_01",
+            "status": "active",
+            "topUpAmount": {
+                "fixed": {
+                    "currency": "EUR",
+                    "value": 10000
+                }
+            },
+            "trigger": {
+                "schedule": {
+                    "type": "weekly"
+                }
+            }
+        }
+    ]
+}

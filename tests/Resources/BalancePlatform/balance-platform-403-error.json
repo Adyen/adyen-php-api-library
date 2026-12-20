@@ -1,0 +1,8 @@
+{
+    "status": 403,
+    "errorCode": "901",
+    "title": "Forbidden",
+    "detail": "Insufficient permissions",
+    "type": "https://docs.adyen.com/errors/forbidden",
+    "requestId": "REQUEST_01"
+}

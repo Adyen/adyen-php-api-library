@@ -1,0 +1,9 @@
+{
+    "balanceAccountId": "BA_01",
+    "createdAt": "2026-01-24T14:59:11+01:00",
+    "id": "MANDATE_01",
+    "paymentInstrumentId": "PI_01",
+    "status": "approved",
+    "type": "bacs",
+    "updatedAt": "2026-01-24T14:59:11+01:00"
+}
