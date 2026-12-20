@@ -3,8 +3,12 @@
     "authentication": {
       "acsTransId": "6a4c1709-a42e-4c7f-96c7-1043adacfc97",
       "challenge": {
+        "challengeCancel": "00",
         "flow": "OOB_TRIGGER_FL",
-        "lastInteraction": "2022-12-22T15:49:03+01:00"
+        "lastInteraction": "2022-12-22T15:49:03+01:00",
+        "phoneNumber": "1234",
+        "resends": 1,
+        "retries": 2
       },
       "challengeIndicator": "01",
       "createdAt": "2022-12-22T15:45:03+01:00",
@@ -17,6 +21,7 @@
       "riskScore": 0,
       "threeDSServerTransID": "6edcc246-23ee-4e94-ac5d-8ae620bea7d9",
       "transStatus": "Y",
+      "transStatusReason": "01",
       "type": "challenge"
     },
     "balancePlatform": "YOUR_BALANCE_PLATFORM",
