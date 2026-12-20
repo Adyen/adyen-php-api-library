@@ -1,0 +1,15 @@
+{
+  "type": "https://docs.adyen.com/errors/validation",
+  "title": "The request is missing required fields or contains invalid data.",
+  "status": 422,
+  "detail": "It is mandatory to specify a legalEntityId when creating a session for onboarding.",
+  "invalidFields": [
+    {
+      "name": "policy.resources",
+      "value": "[]",
+      "message": "Must not be empty"
+    }
+  ],
+  "errorCode": "30_112",
+  "requestId": "1234567890"
+}
