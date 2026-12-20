@@ -6,7 +6,7 @@
     "id": "PM1234567890000000",
     "merchantId": "MERCHANT_ACCOUNT",
     "reference": "YOUR_REFERENCE",
-    "status": "pendingRemoval",
+    "status": "success",
     "storeId": "ST322LJ00000000000",
     "type": "visa",
     "verificationStatus": "valid"
