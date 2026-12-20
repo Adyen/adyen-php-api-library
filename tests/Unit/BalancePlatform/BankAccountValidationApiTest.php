@@ -7,7 +7,6 @@ use Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequest;
 use Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequestAccountIdentification;
 use Adyen\Service\BalancePlatform\BankAccountValidationApi;
 use Adyen\Tests\Unit\BaseTest;
-use GuzzleHttp\Promise\PromiseInterface;
 
 class BankAccountValidationApiTest extends BaseTest
 {

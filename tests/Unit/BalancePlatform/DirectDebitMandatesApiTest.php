@@ -556,6 +556,41 @@ class DirectDebitMandatesApiTest extends BaseTest
         }
     }
 
+    /**
+     * @dataProvider nullableMandateUpdateProvider
+     */
+    public function testUpdateMandateDistinguishesNullFromOmitted(
+        bool $fromArray,
+        bool $explicitNull
+    ): void {
+        $container = [];
+        $client = $this->createMockSerializerClient(null, 204, $container);
+        $service = new DirectDebitMandatesApi($this->createConfiguration(), $client);
+        $request = $fromArray
+            ? new MandateUpdate($explicitNull ? ['paymentInstrumentId' => null] : [])
+            : new MandateUpdate();
+        if (!$fromArray && $explicitNull) {
+            $request->setPaymentInstrumentId(null);
+        }
+
+        $service->updateMandate('mandateId', $request);
+
+        self::assertJsonStringEqualsJsonString(
+            $explicitNull ? '{"paymentInstrumentId":null}' : '{}',
+            (string) $container[0]['request']->getBody()
+        );
+    }
+
+    public static function nullableMandateUpdateProvider(): array
+    {
+        return [
+            'setter null' => [false, true],
+            'setter omitted' => [false, false],
+            'array null' => [true, true],
+            'array omitted' => [true, false],
+        ];
+    }
+
     private function updateMandateRequestData(): array
     {
         return [

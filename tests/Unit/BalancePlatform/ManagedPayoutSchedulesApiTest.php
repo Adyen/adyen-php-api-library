@@ -1466,6 +1466,38 @@ class ManagedPayoutSchedulesApiTest extends BaseTest
         }
     }
 
+    /**
+     * @dataProvider nullableUpdateConstructionProvider
+     */
+    public function testUpdateBalanceAccountManagedSchedulePreservesExplicitNulls(bool $fromArray): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/BalancePlatform/balance-account-configuration-success.json',
+            200,
+            $container
+        );
+        $service = new ManagedPayoutSchedulesApi($this->createConfiguration(), $client);
+        $request = $fromArray
+            ? new BalanceAccountConfigurationUpdate(['description' => null, 'retainedAmount' => null])
+            : (new BalanceAccountConfigurationUpdate())->setDescription(null)->setRetainedAmount(null);
+
+        $service->updateBalanceAccountManagedSchedule('balanceAccountId', 'id', $request);
+
+        self::assertJsonStringEqualsJsonString(
+            '{"description":null,"retainedAmount":null}',
+            (string) $container[0]['request']->getBody()
+        );
+    }
+
+    public static function nullableUpdateConstructionProvider(): array
+    {
+        return [
+            'fluent setters' => [false],
+            'array constructors' => [true],
+        ];
+    }
+
     public static function successUpdateBalanceAccountManagedScheduleProvider(): array
     {
         return [
