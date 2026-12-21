@@ -1,0 +1,12 @@
+{
+    "data": [
+        {
+            "acceptedBy": "LE_SIGNER_01",
+            "acceptedFor": "LE123",
+            "id": "ACCEPTANCE_01",
+            "type": "adyenIssuing",
+            "createdAt": "2026-01-24T14:59:11+01:00",
+            "validTo": "2027-01-24T14:59:11+01:00"
+        }
+    ]
+}

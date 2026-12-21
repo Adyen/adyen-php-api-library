@@ -1,0 +1,8 @@
+{
+    "acceptedBy": "LE_SIGNER_01",
+    "id": "ACCEPTANCE_01",
+    "ipAddress": "192.0.2.1",
+    "language": "en",
+    "termsOfServiceDocumentId": "TOS_01",
+    "type": "adyenIssuing"
+}
