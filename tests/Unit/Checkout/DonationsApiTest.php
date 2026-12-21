@@ -200,7 +200,7 @@ class DonationsApiTest extends BaseTest
         $expectedParams = array(
             'amount' => array('currency' => "BRL", 'value' => 1250),
             'reference' => '12345',
-            'merchantAccount' => "YourMerchantAccount",
+            'merchantAccount' => 'YOUR_MERCHANT_ACCOUNT',
             'paymentMethod' => array(
                 'type' => "scheme",
                 'encryptedCardNumber' => 'test_4111111111111111',
@@ -215,7 +215,6 @@ class DonationsApiTest extends BaseTest
             'returnUrl' => self::RETURN_URL,
             'shopperInteraction' => "Ecommerce"
         );
-        $expectedParams['merchantAccount'] = 'YOUR_MERCHANT_ACCOUNT';
         $expectedParams['applicationInfo'] = [
             'adyenLibrary' => [
                 'name' => \Adyen\Configuration::LIB_NAME,
