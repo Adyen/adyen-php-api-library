@@ -2,12 +2,24 @@
 
 namespace Adyen\Tests\Unit;
 
+use Adyen\Client;
 use Adyen\Configuration;
 use Adyen\Environment;
 use Adyen\Tests\TestCase;
 
 class ConfigurationTest extends TestCase
 {
+    public function testLibraryIdentityMatchesClient(): void
+    {
+        $configuration = new Configuration();
+
+        self::assertSame(Client::LIB_NAME, Configuration::LIB_NAME);
+        self::assertSame(Client::LIB_VERSION, Configuration::LIB_VERSION);
+        self::assertSame(Client::LIB_NAME, $configuration->getLibraryName());
+        self::assertSame(Client::LIB_VERSION, $configuration->getLibraryVersion());
+        self::assertSame(Client::LIB_NAME . '/' . Client::LIB_VERSION, $configuration->getUserAgent());
+    }
+
     /**
      * @covers \Adyen\Configuration::__construct
      */
@@ -306,12 +318,30 @@ class ConfigurationTest extends TestCase
 
     public function testInvalidEnvironment()
     {
-        $this->expectException(\Adyen\AdyenException::class);
+        $this->expectException(\Adyen\Exception\AdyenException::class);
         $this->expectExceptionMessage(
             'This environment does not exist, use test or live'
         );
 
         (new Configuration())->setEnvironment('staging');
+    }
+
+    public function testInvalidEnvironmentInConstructor()
+    {
+        $this->expectException(\Adyen\Exception\AdyenException::class);
+        $this->expectExceptionMessage(
+            'This environment does not exist, use test or live'
+        );
+
+        new Configuration(['environment' => 'staging']);
+    }
+
+    public function testUnsupportedRegionInConstructor()
+    {
+        $this->expectException(\Adyen\Exception\AdyenException::class);
+        $this->expectExceptionMessage('Unsupported region: mars.');
+
+        new Configuration(['region' => 'mars']);
     }
 
     /**
@@ -392,5 +422,163 @@ class ConfigurationTest extends TestCase
             ['name' => 'merchant-test', 'version' => '3.4.5'],
             $configuration->getMerchantApplication()
         );
+    }
+
+    /**
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testInitialisationWithEveryOption()
+    {
+        $configuration = new Configuration([
+            'adyenApiKey' => 'adyen-key',
+            'apiKey' => ['Other-Key' => 'other-key'],
+            'apiKeyPrefix' => ['Other-Key' => 'Bearer'],
+            'accessToken' => 'token',
+            'booleanFormatForQueryString' => Configuration::BOOLEAN_FORMAT_STRING,
+            'username' => 'user',
+            'password' => 'pass',
+            'timeout' => 12.5,
+            'connectionTimeout' => 3.5,
+            'debug' => true,
+            'debugFile' => '/tmp/adyen-debug.log',
+            'tempFolderPath' => '/tmp/adyen',
+            'certFile' => '/tmp/cert.pem',
+            'keyFile' => '/tmp/key.pem',
+            'environment' => Environment::LIVE,
+            'applicationName' => 'my-app',
+            'liveEndpointUrlPrefix' => 'prefix',
+            'region' => \Adyen\Region::AU,
+            'adyenPaymentSource' => ['name' => 'source', 'version' => '1'],
+            'externalPlatform' => ['name' => 'platform', 'version' => '2', 'integrator' => 'integrator'],
+            'merchantApplication' => ['name' => 'merchant', 'version' => '3'],
+        ]);
+
+        $this->assertSame('adyen-key', $configuration->getAdyenApiKey());
+        $this->assertSame('other-key', $configuration->getApiKey('Other-Key'));
+        $this->assertSame('Bearer', $configuration->getApiKeyPrefix('Other-Key'));
+        $this->assertSame('token', $configuration->getAccessToken());
+        $this->assertSame(Configuration::BOOLEAN_FORMAT_STRING, $configuration->getBooleanFormatForQueryString());
+        $this->assertSame('user', $configuration->getUsername());
+        $this->assertSame('pass', $configuration->getPassword());
+        $this->assertSame(12.5, $configuration->getTimeout());
+        $this->assertSame(3.5, $configuration->getConnectionTimeout());
+        $this->assertTrue($configuration->getDebug());
+        $this->assertSame('/tmp/adyen-debug.log', $configuration->getDebugFile());
+        $this->assertSame('/tmp/adyen', $configuration->getTempFolderPath());
+        $this->assertSame('/tmp/cert.pem', $configuration->getCertFile());
+        $this->assertSame('/tmp/key.pem', $configuration->getKeyFile());
+        $this->assertSame(Environment::LIVE, $configuration->getEnvironment());
+        $this->assertSame('my-app', $configuration->getApplicationName());
+        $this->assertSame('prefix', $configuration->getLiveEndpointUrlPrefix());
+        $this->assertSame(\Adyen\Region::AU, $configuration->getRegion());
+        $this->assertSame(['name' => 'source', 'version' => '1'], $configuration->getAdyenPaymentSource());
+        $this->assertSame(
+            ['name' => 'platform', 'version' => '2', 'integrator' => 'integrator'],
+            $configuration->getExternalPlatform()
+        );
+        $this->assertSame(['name' => 'merchant', 'version' => '3'], $configuration->getMerchantApplication());
+    }
+
+    /**
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testApiKeyOptionAsStringSetsAdyenApiKey()
+    {
+        $configuration = new Configuration(['apiKey' => 'my-api-key']);
+
+        $this->assertSame('my-api-key', $configuration->getAdyenApiKey());
+    }
+
+    /**
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testApiKeyOptionsAsMaps()
+    {
+        $configuration = new Configuration([
+            'apiKey' => ['X-API-Key' => 'adyen-key', 'Other-Key' => 'other-key'],
+            'apiKeyPrefix' => ['Other-Key' => 'Bearer'],
+        ]);
+
+        $this->assertSame('adyen-key', $configuration->getAdyenApiKey());
+        $this->assertSame('other-key', $configuration->getApiKey('Other-Key'));
+        $this->assertSame('Bearer other-key', $configuration->getApiKeyWithPrefix('Other-Key'));
+        $this->assertSame('adyen-key', $configuration->getApiKeyWithPrefix('X-API-Key'));
+    }
+
+    /**
+     * @dataProvider malformedApiKeyOptionProvider
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testMalformedApiKeyOptionIsRejectedWithoutLeakingIt(string $option, $value)
+    {
+        try {
+            new Configuration([$option => $value]);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString("The \"$option\" option must be", $e->getMessage());
+            $this->assertStringNotContainsString('secret', $e->getMessage());
+        }
+    }
+
+    public static function malformedApiKeyOptionProvider(): array
+    {
+        return [
+            'apiKey list' => ['apiKey', ['secret']],
+            'apiKey integer value' => ['apiKey', ['secret' => 123]],
+            'apiKey nested value' => ['apiKey', ['X-API-Key' => ['secret']]],
+            'apiKey empty map' => ['apiKey', []],
+            'apiKey integer' => ['apiKey', 123],
+            'apiKey null' => ['apiKey', null],
+            'apiKeyPrefix string' => ['apiKeyPrefix', 'secret'],
+            'apiKeyPrefix list' => ['apiKeyPrefix', ['secret']],
+            'apiKeyPrefix integer value' => ['apiKeyPrefix', ['secret' => 123]],
+            'apiKeyPrefix empty map' => ['apiKeyPrefix', []],
+        ];
+    }
+
+    /**
+     * @dataProvider unknownOptionProvider
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testUnknownOptionIsRejected(array $params, string $expectedName)
+    {
+        try {
+            new Configuration($params);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringStartsWith(
+                "Unknown configuration option \"$expectedName\". Supported options: adyenApiKey, apiKey,",
+                $e->getMessage()
+            );
+            $this->assertStringNotContainsString('secret', $e->getMessage());
+        }
+    }
+
+    public static function unknownOptionProvider(): array
+    {
+        return [
+            'typo' => [['adyenApiKy' => 'secret'], 'adyenApiKy'],
+            'legacy Config key' => [['x-api-key' => 'secret'], 'x-api-key'],
+            'list' => [['secret'], '0'],
+        ];
+    }
+
+    /**
+     * The static default configuration must not be replaceable through an instance constructor.
+     *
+     * @covers \Adyen\Configuration::__construct
+     */
+    public function testDefaultConfigurationIsNotAConstructorOption()
+    {
+        $default = Configuration::getDefaultConfiguration();
+
+        try {
+            new Configuration(['defaultConfiguration' => new Configuration()]);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringStartsWith('Unknown configuration option "defaultConfiguration".', $e->getMessage());
+        }
+
+        $this->assertSame($default, Configuration::getDefaultConfiguration());
     }
 }

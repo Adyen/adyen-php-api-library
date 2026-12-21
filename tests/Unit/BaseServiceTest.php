@@ -3,20 +3,65 @@
 namespace Adyen\Tests\Unit;
 
 use Adyen\BaseService;
+use Adyen\Client;
 use Adyen\Configuration;
 use Adyen\Environment;
 use Adyen\Exception\AdyenException;
 use Adyen\Model\BinLookup\ThreeDSAvailabilityRequest;
 use Adyen\Model\Checkout\ApplicationInfo;
+use Adyen\Model\Checkout\Amount;
+use Adyen\Model\Checkout\CardDetails;
 use Adyen\Model\Checkout\CommonField;
 use Adyen\Model\Checkout\ExternalPlatform;
 use Adyen\Model\Checkout\PaymentCancelRequest;
 use Adyen\Model\Checkout\PaymentRequest;
 use Adyen\Service\BinLookup\BinLookupApi;
+use Adyen\Service\Checkout\PaymentsApi;
 use Adyen\Tests\TestCase;
 
 class BaseServiceTest extends TestCase
 {
+
+    /**
+     * @dataProvider libraryIdentityApplicationNames
+     */
+    public function testRequestsUseClientLibraryIdentity(string $applicationName): void
+    {
+        $config = new Configuration([
+            'adyenApiKey' => 'my-api-key',
+            'environment' => Environment::TEST,
+            'applicationName' => $applicationName,
+        ]);
+        $service = new PaymentsApi($config);
+        $payment = new PaymentRequest([
+            'amount' => new Amount(['currency' => 'EUR', 'value' => 100]),
+            'merchantAccount' => 'test-merchant',
+            'paymentMethod' => new CardDetails(['type' => 'scheme']),
+            'reference' => 'library-identity-test',
+            'returnUrl' => 'https://example.com',
+            'applicationInfo' => new ApplicationInfo([
+                'adyenLibrary' => new CommonField(['name' => 'merchant-value', 'version' => '0.0.0']),
+            ]),
+        ]);
+
+        $request = $service->paymentsRequest($payment);
+        $body = json_decode((string) $request->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $userAgent = ($applicationName !== '' ? $applicationName . ' ' : '')
+            . Client::LIB_NAME . '/' . Client::LIB_VERSION;
+
+        self::assertSame(Client::LIB_NAME, $request->getHeaderLine('adyen-library-name'));
+        self::assertSame(Client::LIB_VERSION, $request->getHeaderLine('adyen-library-version'));
+        self::assertSame($userAgent, $request->getHeaderLine('User-Agent'));
+        self::assertSame(
+            ['name' => Client::LIB_NAME, 'version' => Client::LIB_VERSION],
+            $body['applicationInfo']['adyenLibrary']
+        );
+    }
+
+    public function libraryIdentityApplicationNames(): array
+    {
+        return [[''], ['MyShopApp']];
+    }
 
     /**
      * @covers \Adyen\BaseService::__construct

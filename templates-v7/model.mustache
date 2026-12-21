@@ -5,6 +5,10 @@
 {{>partial_header}}
 namespace {{modelPackage}};
 
+{{#vendorExtensions.x-adyen-oneof-interface}}
+{{>model_oneof_interface}}
+{{/vendorExtensions.x-adyen-oneof-interface}}
+{{^vendorExtensions.x-adyen-oneof-interface}}
 {{^isEnum}}
 {{^parentSchema}}
 use \ArrayAccess;
@@ -29,4 +33,5 @@ use \{{modelPackage}}\ObjectSerializer;
 {{^isEnum}}
 {{>model_generic}}
 {{/isEnum}}
+{{/vendorExtensions.x-adyen-oneof-interface}}
 {{/model}}{{/models}}
