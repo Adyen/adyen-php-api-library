@@ -1,0 +1,10 @@
+{
+    "id": "THEME_01",
+    "description": "Merchant onboarding",
+    "createdAt": "2026-01-24T14:59:11+01:00",
+    "updatedAt": "2026-01-25T14:59:11+01:00",
+    "properties": {
+        "backgroundColor": "#ffffff",
+        "textColor": "#000000"
+    }
+}
