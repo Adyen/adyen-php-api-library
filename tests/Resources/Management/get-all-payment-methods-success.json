@@ -1,0 +1,53 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "data": [
+        {
+            "accel": {
+                "networkProcessingMode": "auth",
+                "processingType": "billpay",
+                "transactionDescription": {
+                    "doingBusinessAsName": "doingBusinessAsName value",
+                    "type": "dynamic"
+                }
+            },
+            "affirm": {
+                "publicApiKey": "publicApiKey value"
+            },
+            "afterpayTouch": {
+                "supportEmail": "supportEmail value",
+                "supportUrl": "supportUrl value"
+            },
+            "alipayPlus": {
+                "settlementCurrencyCode": "settlementCurrencyCode value"
+            },
+            "allowed": true,
+            "amex": {
+                "midNumber": "midNumber value",
+                "reuseMidNumber": true,
+                "serviceLevel": "serviceLevel value"
+            },
+            "id": "ID_01"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100,
+    "typesWithErrors": [
+        "VALUE_01"
+    ]
+}

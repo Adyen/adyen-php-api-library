@@ -1,0 +1,31 @@
+{
+    "description": "Unit test configuration",
+    "rules": [
+        {
+            "cardRegion": "international",
+            "cardUsageType": "commercial",
+            "currency": "EUR",
+            "fundingSource": "charged",
+            "paymentMethod": "paymentMethod value",
+            "ruleId": "ruleId value",
+            "shopperInteraction": "Ecommerce",
+            "splitLogic": {
+                "acquiringFees": "deductFromLiableAccount",
+                "additionalCommission": {
+                    "balanceAccountId": "BA_01",
+                    "fixedAmount": 100,
+                    "variablePercentage": 100
+                },
+                "adyenCommission": "deductFromLiableAccount",
+                "adyenFees": "deductFromLiableAccount",
+                "adyenMarkup": "deductFromLiableAccount",
+                "chargeback": "deductFromLiableAccount",
+                "commission": {
+                    "fixedAmount": 100,
+                    "variablePercentage": 100
+                }
+            }
+        }
+    ],
+    "splitConfigurationId": "splitConfigurationId value"
+}

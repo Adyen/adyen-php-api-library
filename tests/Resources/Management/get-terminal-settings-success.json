@@ -1,0 +1,60 @@
+{
+    "cardholderReceipt": {
+        "headerForAuthorizedReceipt": "headerForAuthorizedReceipt value"
+    },
+    "connectivity": {
+        "sim2Apn": "example.apn",
+        "simcardStatus": "ACTIVATED",
+        "terminalIPAddressURL": {
+            "eventLocalUrls": [
+                {
+                    "encrypted": true,
+                    "password": "password value",
+                    "url": "url value",
+                    "username": "username value"
+                }
+            ],
+            "eventPublicUrls": [
+                {
+                    "encrypted": true,
+                    "password": "password value",
+                    "url": "url value",
+                    "username": "username value"
+                }
+            ]
+        }
+    },
+    "dcc": {
+        "enableDcc": true
+    },
+    "gratuities": [
+        {
+            "allowCustomAmount": true,
+            "currency": "EUR",
+            "predefinedTipEntries": [
+                "VALUE_01"
+            ],
+            "usePredefinedTipEntries": true
+        }
+    ],
+    "hardware": {
+        "accessibility": {
+            "showAccessibilityButton": true,
+            "supportAccessibility": true
+        },
+        "displayMaximumBackLight": 100,
+        "maintenanceInterval": 100,
+        "resetTotalsHour": 100,
+        "restartHour": 100,
+        "volume": {
+            "contactless": 100,
+            "error": 100,
+            "normal": 100
+        }
+    },
+    "homeScreen": {
+        "hideNavigationBar": true,
+        "showPaymentsMenu": true,
+        "showSettingsMenu": true
+    }
+}

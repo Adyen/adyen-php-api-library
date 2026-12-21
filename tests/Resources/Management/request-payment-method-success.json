@@ -1,0 +1,27 @@
+{
+    "accel": {
+        "networkProcessingMode": "auth",
+        "processingType": "billpay",
+        "transactionDescription": {
+            "doingBusinessAsName": "doingBusinessAsName value",
+            "type": "dynamic"
+        }
+    },
+    "affirm": {
+        "publicApiKey": "publicApiKey value"
+    },
+    "afterpayTouch": {
+        "supportEmail": "supportEmail value",
+        "supportUrl": "supportUrl value"
+    },
+    "alipayPlus": {
+        "settlementCurrencyCode": "settlementCurrencyCode value"
+    },
+    "allowed": true,
+    "amex": {
+        "midNumber": "midNumber value",
+        "reuseMidNumber": true,
+        "serviceLevel": "serviceLevel value"
+    },
+    "id": "ID_01"
+}

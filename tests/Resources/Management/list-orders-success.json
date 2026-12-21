@@ -1,0 +1,50 @@
+{
+    "data": [
+        {
+            "billingEntity": {
+                "address": {
+                    "city": "city value",
+                    "companyName": "companyName value",
+                    "country": "NL",
+                    "postalCode": "postalCode value",
+                    "stateOrProvince": "stateOrProvince value",
+                    "streetAddress": "streetAddress value"
+                },
+                "email": "email value",
+                "id": "ID_01",
+                "name": "Test device",
+                "taxId": "taxId value"
+            },
+            "customerOrderReference": "customerOrderReference value",
+            "id": "ID_01",
+            "items": [
+                {
+                    "id": "ID_01",
+                    "installments": 100,
+                    "name": "Test device",
+                    "quantity": 100
+                }
+            ],
+            "orderDate": "orderDate value",
+            "shippingLocation": {
+                "address": {
+                    "city": "city value",
+                    "companyName": "companyName value",
+                    "country": "NL",
+                    "postalCode": "postalCode value",
+                    "stateOrProvince": "stateOrProvince value",
+                    "streetAddress": "streetAddress value"
+                },
+                "contact": {
+                    "email": "email value",
+                    "firstName": "firstName value",
+                    "infix": "infix value",
+                    "lastName": "lastName value",
+                    "phoneNumber": "phoneNumber value"
+                },
+                "id": "ID_01",
+                "name": "Test device"
+            }
+        }
+    ]
+}
