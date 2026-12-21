@@ -529,6 +529,39 @@ class TerminalSettingsTerminalLevelApiTest extends BaseTest
     }
 
     /**
+     * @dataProvider nullableHardwareRequestProvider
+     */
+    public function testUpdateTerminalSettingsDistinguishesNullFromOmittedFields(
+        TerminalSettings $settings,
+        string $expectedJson
+    ): void {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/Management/get-terminal-settings-success.json',
+            200,
+            $container
+        );
+        $service = new TerminalSettingsTerminalLevelApi($this->createConfiguration(), $client);
+
+        $service->updateTerminalSettings('S1F2-123456789', $settings);
+
+        self::assertJsonStringEqualsJsonString($expectedJson, (string) $container[0]['request']->getBody());
+    }
+
+    public static function nullableHardwareRequestProvider(): array
+    {
+        return [
+            'explicit null hardware' => [(new TerminalSettings())->setHardware(null), '{"hardware":null}'],
+            'omitted hardware' => [new TerminalSettings(), '{}'],
+            'explicit null hardware fields' => [
+                (new TerminalSettings())->setHardware((new Hardware())->setAccessibility(null)->setVolume(null)),
+                '{"hardware":{"accessibility":null,"volume":null}}',
+            ],
+            'omitted hardware fields' => [(new TerminalSettings())->setHardware(new Hardware()), '{"hardware":{}}'],
+        ];
+    }
+
+    /**
      * @dataProvider successUpdateTerminalSettingsProvider
      */
     public function testUpdateTerminalSettingsSuccess(string $jsonFile, int $httpStatus): void
