@@ -1188,7 +1188,7 @@ class PaymentMethodsMerchantLevelApiTest extends BaseTest
         self::assertSame(100, $response->getPagesTotal());
         $typesWithErrors = $response->getTypesWithErrors();
         self::assertCount(1, $typesWithErrors);
-        self::assertSame('VALUE_01', $typesWithErrors[0]);
+        self::assertSame(PaymentMethodResponse::TYPES_WITH_ERRORS_IDEAL, $typesWithErrors[0]);
     }
 
     private function assertPaymentMethodArray(array|PaymentMethodResponse $response): void
@@ -1230,7 +1230,7 @@ class PaymentMethodsMerchantLevelApiTest extends BaseTest
         self::assertSame(100, $response['pagesTotal']);
         $typesWithErrors = $response['typesWithErrors'];
         self::assertCount(1, $typesWithErrors);
-        self::assertSame('VALUE_01', $typesWithErrors[0]);
+        self::assertSame(PaymentMethodResponse::TYPES_WITH_ERRORS_IDEAL, $typesWithErrors[0]);
     }
 
     private function assertApplePayResponseInfoResponse(ApplePayResponseInfo $response): void
