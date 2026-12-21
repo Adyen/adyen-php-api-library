@@ -34,6 +34,7 @@ use Adyen\Model\Checkout\CreateCheckoutSessionRequest;
 use Adyen\Model\Checkout\FiscalDocument;
 use Adyen\Model\Checkout\PaymentMethodsRequest;
 use Adyen\Model\Checkout\PaymentRequest;
+use Adyen\Model\Checkout\PaymentRequestTaxCalculation;
 use Adyen\Model\Checkout\SessionPatchLineItem;
 use Adyen\Model\Checkout\SessionPatchSplit;
 use Adyen\Model\Checkout\SessionPatchSplitAmount;
@@ -575,7 +576,7 @@ class PaymentsApiTest extends BaseTest
                 'type' => "scheme",
                 'number' => "4111111111111111",
                 'expiryMonth' => "08",
-                'expiryYear' => "2018",
+                'expiryYear' => '2025',
                 'holderName' => self::HOLDER_NAME,
                 'cvc' => "737"
             ),
@@ -583,7 +584,6 @@ class PaymentsApiTest extends BaseTest
             'returnUrl' => self::RETURN_URL,
             'additionalData' => array('executeThreeD' => true)
         );
-        $expectedParams['paymentMethod']['expiryYear'] = '2025';
         $expectedParams['applicationInfo'] = [
             'adyenLibrary' => [
                 'name' => \Adyen\Configuration::LIB_NAME,
@@ -1540,6 +1540,14 @@ class PaymentsApiTest extends BaseTest
         $resultArray = $service->updateSession('CS12345678', $patchRequest)->toArray();
 
         self::assertEquals('Ab02b4c0!BQABAgBQvzTGGqRpQ0M...', $resultArray['sessionData']);
+    }
+
+    public function testPaymentRequestTaxCalculationAllowsBrazilAndIndia(): void
+    {
+        $allowedCountryCodes = (new PaymentRequestTaxCalculation())->getTaxCountryCodeAllowableValues();
+
+        self::assertContains(PaymentRequestTaxCalculation::TAX_COUNTRY_CODE_BR, $allowedCountryCodes);
+        self::assertContains(PaymentRequestTaxCalculation::TAX_COUNTRY_CODE_IN, $allowedCountryCodes);
     }
 
     /**
