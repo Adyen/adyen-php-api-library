@@ -26,6 +26,11 @@ class CheckoutSessionPatchSessionResponse implements ModelInterface, ArrayAccess
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_SESSION_DATA = 'sessionData';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -280,7 +285,7 @@ class CheckoutSessionPatchSessionResponse implements ModelInterface, ArrayAccess
     /**
      * Sets sessionData
      *
-     * @param string|null $sessionData sessionData
+     * @param string|null $sessionData The encoded payment session data after the update. Use this value for subsequent updates and pass it to [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).
      *
      * @return self
      */

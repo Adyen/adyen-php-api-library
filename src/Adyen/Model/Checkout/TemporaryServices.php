@@ -26,6 +26,17 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_EMPLOYEE_NAME = 'employeeName';
+    public const JSON_PROPERTY_END_DATE = 'endDate';
+    public const JSON_PROPERTY_HOUR_RATE = 'hourRate';
+    public const JSON_PROPERTY_HOURS_WORKED = 'hoursWorked';
+    public const JSON_PROPERTY_JOB_DESCRIPTION = 'jobDescription';
+    public const JSON_PROPERTY_SERVICE_REQUESTOR = 'serviceRequestor';
+    public const JSON_PROPERTY_START_DATE = 'startDate';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -322,7 +333,7 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets employeeName
      *
-     * @param string|null $employeeName The name or ID of the person working in a temporary capacity. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.employeeName`
+     * @param string|null $employeeName The name or ID of the person working in a temporary capacity. * Format: ASCII * Max length: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.employeeName`
      *
      * @return self
      */
@@ -370,7 +381,7 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets hourRate
      *
-     * @param int|null $hourRate The hourly rate for the temporary services, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `enhancedSchemeData.regularHoursRate`
+     * @param int|null $hourRate The hourly rate for the temporary services, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Min value: 1 * Max value: 9999999 * **additionalData key:** `enhancedSchemeData.regularHoursRate`
      *
      * @return self
      */
@@ -394,7 +405,7 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets hoursWorked
      *
-     * @param int|null $hoursWorked The number of hours worked during the billing period. * Format: Numeric * **additionalData key:** `enhancedSchemeData.regularHoursWorked`
+     * @param int|null $hoursWorked The number of hours worked during the billing period. * Format: Numeric * Min value: 1 * Max value: 99999 * **additionalData key:** `enhancedSchemeData.regularHoursWorked`
      *
      * @return self
      */
@@ -418,7 +429,7 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets jobDescription
      *
-     * @param string|null $jobDescription The job description of the person working in a temporary capacity. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.jobDescription`
+     * @param string|null $jobDescription The job description of the person working in a temporary capacity. * Format: ASCII * Max length: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.jobDescription`
      *
      * @return self
      */
@@ -442,7 +453,7 @@ class TemporaryServices implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets serviceRequestor
      *
-     * @param string|null $serviceRequestor The name of the person requesting the temporary services. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.requestName`
+     * @param string|null $serviceRequestor The name of the person requesting the temporary services. * Format: ASCII * Max length: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.requestName`
      *
      * @return self
      */

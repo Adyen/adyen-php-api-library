@@ -26,6 +26,19 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CHECKOUT_ATTEMPT_ID = 'checkoutAttemptId';
+    public const JSON_PROPERTY_FUNDING_SOURCE = 'fundingSource';
+    public const JSON_PROPERTY_GOOGLE_PAY_TOKEN = 'googlePayToken';
+    public const JSON_PROPERTY_RECURRING_DETAIL_REFERENCE = 'recurringDetailReference';
+    public const JSON_PROPERTY_SDK_DATA = 'sdkData';
+    public const JSON_PROPERTY_STORED_PAYMENT_METHOD_ID = 'storedPaymentMethodId';
+    public const JSON_PROPERTY_SUBTYPE = 'subtype';
+    public const JSON_PROPERTY_THREE_D_S2_SDK_VERSION = 'threeDS2SdkVersion';
+    public const JSON_PROPERTY_TYPE = 'type';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -44,6 +57,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => 'string',
         'sdkData' => 'string',
         'storedPaymentMethodId' => 'string',
+        'subtype' => 'string',
         'threeDS2SdkVersion' => 'string',
         'type' => 'string'
     ];
@@ -62,6 +76,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => null,
         'sdkData' => null,
         'storedPaymentMethodId' => null,
+        'subtype' => null,
         'threeDS2SdkVersion' => null,
         'type' => null
     ];
@@ -78,6 +93,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => false,
         'sdkData' => false,
         'storedPaymentMethodId' => false,
+        'subtype' => false,
         'threeDS2SdkVersion' => false,
         'type' => false
     ];
@@ -189,6 +205,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => 'recurringDetailReference',
         'sdkData' => 'sdkData',
         'storedPaymentMethodId' => 'storedPaymentMethodId',
+        'subtype' => 'subtype',
         'threeDS2SdkVersion' => 'threeDS2SdkVersion',
         'type' => 'type'
     ];
@@ -205,6 +222,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => 'setRecurringDetailReference',
         'sdkData' => 'setSdkData',
         'storedPaymentMethodId' => 'setStoredPaymentMethodId',
+        'subtype' => 'setSubtype',
         'threeDS2SdkVersion' => 'setThreeDS2SdkVersion',
         'type' => 'setType'
     ];
@@ -221,6 +239,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         'recurringDetailReference' => 'getRecurringDetailReference',
         'sdkData' => 'getSdkData',
         'storedPaymentMethodId' => 'getStoredPaymentMethodId',
+        'subtype' => 'getSubtype',
         'threeDS2SdkVersion' => 'getThreeDS2SdkVersion',
         'type' => 'getType'
     ];
@@ -269,6 +288,8 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
     public const FUNDING_SOURCE_CREDIT = 'credit';
     public const FUNDING_SOURCE_DEBIT = 'debit';
     public const FUNDING_SOURCE_PREPAID = 'prepaid';
+    public const SUBTYPE_EXPRESS = 'express';
+    public const SUBTYPE_SDK = 'sdk';
     public const TYPE_PAYWITHGOOGLE = 'paywithgoogle';
 
     /**
@@ -282,6 +303,19 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
             self::FUNDING_SOURCE_CREDIT,
             self::FUNDING_SOURCE_DEBIT,
             self::FUNDING_SOURCE_PREPAID,
+        ];
+    }
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getSubtypeAllowableValues()
+    {
+        return [
+            self::SUBTYPE_EXPRESS,
+            self::SUBTYPE_SDK,
         ];
     }
 
@@ -318,6 +352,7 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
         $this->setIfExists('recurringDetailReference', $data ?? [], null);
         $this->setIfExists('sdkData', $data ?? [], null);
         $this->setIfExists('storedPaymentMethodId', $data ?? [], null);
+        $this->setIfExists('subtype', $data ?? [], null);
         $this->setIfExists('threeDS2SdkVersion', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], 'paywithgoogle');
     }
@@ -501,6 +536,43 @@ class PayWithGoogleDonations implements ModelInterface, ArrayAccess, \JsonSerial
     public function setStoredPaymentMethodId($storedPaymentMethodId): self
     {
         $this->container['storedPaymentMethodId'] = $storedPaymentMethodId;
+
+        return $this;
+    }
+
+    /**
+     * Gets subtype
+     *
+     * @return string|null
+     */
+    public function getSubtype()
+    {
+        return $this->container['subtype'] ?? null;
+    }
+
+    /**
+     * Sets subtype
+     *
+     * @param string|null $subtype The type of flow to initiate. Set to **express** for the Google Pay express checkout flow.
+     *
+     * @return self
+     */
+    public function setSubtype($subtype): self
+    {
+        if ($subtype !== null) {
+            $allowedValues = $this->getSubtypeAllowableValues();
+            foreach ([$subtype] as $enumValue) {
+                if (!in_array($enumValue, $allowedValues, true)) {
+                    error_log(
+                        sprintf(
+                            "subtype: unexpected enum value - Supported values are [%s]",
+                            implode(', ', $allowedValues)
+                        )
+                    );
+                }
+            }
+        }
+        $this->container['subtype'] = $subtype;
 
         return $this;
     }

@@ -26,6 +26,14 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_DISPLAY_NAME = 'displayName';
+    public const JSON_PROPERTY_DOMAIN_NAME = 'domainName';
+    public const JSON_PROPERTY_MERCHANT_IDENTIFIER = 'merchantIdentifier';
+    public const JSON_PROPERTY_VALIDATION_U_R_L = 'validationURL';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -40,7 +48,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $openAPITypes = [
         'displayName' => 'string',
         'domainName' => 'string',
-        'merchantIdentifier' => 'string'
+        'merchantIdentifier' => 'string',
+        'validationURL' => 'string'
     ];
 
     /**
@@ -53,7 +62,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $openAPIFormats = [
         'displayName' => null,
         'domainName' => null,
-        'merchantIdentifier' => null
+        'merchantIdentifier' => null,
+        'validationURL' => null
     ];
 
     /**
@@ -64,7 +74,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $openAPINullables = [
         'displayName' => false,
         'domainName' => false,
-        'merchantIdentifier' => false
+        'merchantIdentifier' => false,
+        'validationURL' => false
     ];
 
     /**
@@ -170,7 +181,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $attributeMap = [
         'displayName' => 'displayName',
         'domainName' => 'domainName',
-        'merchantIdentifier' => 'merchantIdentifier'
+        'merchantIdentifier' => 'merchantIdentifier',
+        'validationURL' => 'validationURL'
     ];
 
     /**
@@ -181,7 +193,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $setters = [
         'displayName' => 'setDisplayName',
         'domainName' => 'setDomainName',
-        'merchantIdentifier' => 'setMerchantIdentifier'
+        'merchantIdentifier' => 'setMerchantIdentifier',
+        'validationURL' => 'setValidationURL'
     ];
 
     /**
@@ -192,7 +205,8 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     protected static array $getters = [
         'displayName' => 'getDisplayName',
         'domainName' => 'getDomainName',
-        'merchantIdentifier' => 'getMerchantIdentifier'
+        'merchantIdentifier' => 'getMerchantIdentifier',
+        'validationURL' => 'getValidationURL'
     ];
 
     /**
@@ -255,6 +269,7 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
         $this->setIfExists('displayName', $data ?? [], null);
         $this->setIfExists('domainName', $data ?? [], null);
         $this->setIfExists('merchantIdentifier', $data ?? [], null);
+        $this->setIfExists('validationURL', $data ?? [], null);
     }
 
     /**
@@ -349,6 +364,30 @@ class ApplePaySessionRequest implements ModelInterface, ArrayAccess, \JsonSerial
     public function setMerchantIdentifier($merchantIdentifier): self
     {
         $this->container['merchantIdentifier'] = $merchantIdentifier;
+
+        return $this;
+    }
+
+    /**
+     * Gets validationURL
+     *
+     * @return string|null
+     */
+    public function getValidationURL()
+    {
+        return $this->container['validationURL'] ?? null;
+    }
+
+    /**
+     * Sets validationURL
+     *
+     * @param string|null $validationURL The `validationURL` from the Apple Pay [`onvalidatemerchant`](https://developer.apple.com/documentation/applepayontheweb/applepaysession/onvalidatemerchant) event. Adyen uses it to select the Apple Pay gateway for the merchant session, for example the China gateway for China UnionPay (CUP) Apple Pay.  If omitted, the global Apple Pay gateway is used.
+     *
+     * @return self
+     */
+    public function setValidationURL($validationURL): self
+    {
+        $this->container['validationURL'] = $validationURL;
 
         return $this;
     }

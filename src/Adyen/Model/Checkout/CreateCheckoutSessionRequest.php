@@ -26,6 +26,76 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_ACCOUNT_INFO = 'accountInfo';
+    public const JSON_PROPERTY_ADDITIONAL_AMOUNT = 'additionalAmount';
+    public const JSON_PROPERTY_ADDITIONAL_DATA = 'additionalData';
+    public const JSON_PROPERTY_ALLOWED_PAYMENT_METHODS = 'allowedPaymentMethods';
+    public const JSON_PROPERTY_AMOUNT = 'amount';
+    public const JSON_PROPERTY_APPLICATION_INFO = 'applicationInfo';
+    public const JSON_PROPERTY_AUTHENTICATION_DATA = 'authenticationData';
+    public const JSON_PROPERTY_BILLING_ADDRESS = 'billingAddress';
+    public const JSON_PROPERTY_BLOCKED_PAYMENT_METHODS = 'blockedPaymentMethods';
+    public const JSON_PROPERTY_CAPTURE_DELAY_HOURS = 'captureDelayHours';
+    public const JSON_PROPERTY_CHANNEL = 'channel';
+    public const JSON_PROPERTY_COMPANY = 'company';
+    public const JSON_PROPERTY_COUNTRY_CODE = 'countryCode';
+    public const JSON_PROPERTY_DATE_OF_BIRTH = 'dateOfBirth';
+    public const JSON_PROPERTY_DELIVER_AT = 'deliverAt';
+    public const JSON_PROPERTY_DELIVERY_ADDRESS = 'deliveryAddress';
+    public const JSON_PROPERTY_ENABLE_ONE_CLICK = 'enableOneClick';
+    public const JSON_PROPERTY_ENABLE_PAY_OUT = 'enablePayOut';
+    public const JSON_PROPERTY_ENABLE_RECURRING = 'enableRecurring';
+    public const JSON_PROPERTY_ENHANCED_SCHEME_DATA = 'enhancedSchemeData';
+    public const JSON_PROPERTY_EXPIRES_AT = 'expiresAt';
+    public const JSON_PROPERTY_FUND_ORIGIN = 'fundOrigin';
+    public const JSON_PROPERTY_FUND_RECIPIENT = 'fundRecipient';
+    public const JSON_PROPERTY_INSTALLMENT_OPTIONS = 'installmentOptions';
+    public const JSON_PROPERTY_LINE_ITEMS = 'lineItems';
+    public const JSON_PROPERTY_MANDATE = 'mandate';
+    public const JSON_PROPERTY_MCC = 'mcc';
+    public const JSON_PROPERTY_MERCHANT_ACCOUNT = 'merchantAccount';
+    public const JSON_PROPERTY_MERCHANT_ORDER_REFERENCE = 'merchantOrderReference';
+    public const JSON_PROPERTY_METADATA = 'metadata';
+    public const JSON_PROPERTY_MODE = 'mode';
+    public const JSON_PROPERTY_MPI_DATA = 'mpiData';
+    public const JSON_PROPERTY_PAYABLE = 'payable';
+    public const JSON_PROPERTY_PLATFORM_CHARGEBACK_LOGIC = 'platformChargebackLogic';
+    public const JSON_PROPERTY_RECURRING_EXPIRY = 'recurringExpiry';
+    public const JSON_PROPERTY_RECURRING_FREQUENCY = 'recurringFrequency';
+    public const JSON_PROPERTY_RECURRING_PROCESSING_MODEL = 'recurringProcessingModel';
+    public const JSON_PROPERTY_REDIRECT_FROM_ISSUER_METHOD = 'redirectFromIssuerMethod';
+    public const JSON_PROPERTY_REDIRECT_TO_ISSUER_METHOD = 'redirectToIssuerMethod';
+    public const JSON_PROPERTY_REFERENCE = 'reference';
+    public const JSON_PROPERTY_RETURN_URL = 'returnUrl';
+    public const JSON_PROPERTY_RISK_DATA = 'riskData';
+    public const JSON_PROPERTY_SHOPPER_CONVERSION_ID = 'shopperConversionId';
+    public const JSON_PROPERTY_SHOPPER_EMAIL = 'shopperEmail';
+    public const JSON_PROPERTY_SHOPPER_I_P = 'shopperIP';
+    public const JSON_PROPERTY_SHOPPER_INTERACTION = 'shopperInteraction';
+    public const JSON_PROPERTY_SHOPPER_LOCALE = 'shopperLocale';
+    public const JSON_PROPERTY_SHOPPER_NAME = 'shopperName';
+    public const JSON_PROPERTY_SHOPPER_REFERENCE = 'shopperReference';
+    public const JSON_PROPERTY_SHOPPER_STATEMENT = 'shopperStatement';
+    public const JSON_PROPERTY_SHOW_INSTALLMENT_AMOUNT = 'showInstallmentAmount';
+    public const JSON_PROPERTY_SHOW_REMOVE_PAYMENT_METHOD_BUTTON = 'showRemovePaymentMethodButton';
+    public const JSON_PROPERTY_SOCIAL_SECURITY_NUMBER = 'socialSecurityNumber';
+    public const JSON_PROPERTY_SPLIT_CARD_FUNDING_SOURCES = 'splitCardFundingSources';
+    public const JSON_PROPERTY_SPLITS = 'splits';
+    public const JSON_PROPERTY_STORE = 'store';
+    public const JSON_PROPERTY_STORE_FILTRATION_MODE = 'storeFiltrationMode';
+    public const JSON_PROPERTY_STORE_PAYMENT_METHOD = 'storePaymentMethod';
+    public const JSON_PROPERTY_STORE_PAYMENT_METHOD_MODE = 'storePaymentMethodMode';
+    public const JSON_PROPERTY_TAX_CALCULATION = 'taxCalculation';
+    public const JSON_PROPERTY_TELEPHONE_NUMBER = 'telephoneNumber';
+    public const JSON_PROPERTY_THEME_ID = 'themeId';
+    public const JSON_PROPERTY_THIRD_PARTY_TOKEN_REDUNDANCY_INFO = 'thirdPartyTokenRedundancyInfo';
+    public const JSON_PROPERTY_THREE_D_S2_REQUEST_DATA = 'threeDS2RequestData';
+    public const JSON_PROPERTY_THREE_D_S_AUTHENTICATION_ONLY = 'threeDSAuthenticationOnly';
+    public const JSON_PROPERTY_TRUSTED_SHOPPER = 'trustedShopper';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -57,6 +127,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => 'bool',
         'enablePayOut' => 'bool',
         'enableRecurring' => 'bool',
+        'enhancedSchemeData' => '\Adyen\Model\Checkout\EnhancedSchemeData',
         'expiresAt' => '\DateTime',
         'fundOrigin' => '\Adyen\Model\Checkout\FundOrigin',
         'fundRecipient' => '\Adyen\Model\Checkout\FundRecipient',
@@ -96,6 +167,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => 'string',
         'storePaymentMethod' => 'bool',
         'storePaymentMethodMode' => 'string',
+        'taxCalculation' => '\Adyen\Model\Checkout\CreateCheckoutSessionRequestTaxCalculation',
         'telephoneNumber' => 'string',
         'themeId' => 'string',
         'thirdPartyTokenRedundancyInfo' => '\Adyen\Model\Checkout\ThirdPartyTokenRedundancyInfo',
@@ -131,6 +203,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => null,
         'enablePayOut' => null,
         'enableRecurring' => null,
+        'enhancedSchemeData' => null,
         'expiresAt' => 'date-time',
         'fundOrigin' => null,
         'fundRecipient' => null,
@@ -170,6 +243,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => null,
         'storePaymentMethod' => null,
         'storePaymentMethodMode' => null,
+        'taxCalculation' => null,
         'telephoneNumber' => null,
         'themeId' => null,
         'thirdPartyTokenRedundancyInfo' => null,
@@ -203,6 +277,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => false,
         'enablePayOut' => false,
         'enableRecurring' => false,
+        'enhancedSchemeData' => false,
         'expiresAt' => false,
         'fundOrigin' => false,
         'fundRecipient' => false,
@@ -242,6 +317,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => false,
         'storePaymentMethod' => false,
         'storePaymentMethodMode' => false,
+        'taxCalculation' => false,
         'telephoneNumber' => false,
         'themeId' => false,
         'thirdPartyTokenRedundancyInfo' => false,
@@ -370,6 +446,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => 'enableOneClick',
         'enablePayOut' => 'enablePayOut',
         'enableRecurring' => 'enableRecurring',
+        'enhancedSchemeData' => 'enhancedSchemeData',
         'expiresAt' => 'expiresAt',
         'fundOrigin' => 'fundOrigin',
         'fundRecipient' => 'fundRecipient',
@@ -409,6 +486,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => 'storeFiltrationMode',
         'storePaymentMethod' => 'storePaymentMethod',
         'storePaymentMethodMode' => 'storePaymentMethodMode',
+        'taxCalculation' => 'taxCalculation',
         'telephoneNumber' => 'telephoneNumber',
         'themeId' => 'themeId',
         'thirdPartyTokenRedundancyInfo' => 'thirdPartyTokenRedundancyInfo',
@@ -442,6 +520,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => 'setEnableOneClick',
         'enablePayOut' => 'setEnablePayOut',
         'enableRecurring' => 'setEnableRecurring',
+        'enhancedSchemeData' => 'setEnhancedSchemeData',
         'expiresAt' => 'setExpiresAt',
         'fundOrigin' => 'setFundOrigin',
         'fundRecipient' => 'setFundRecipient',
@@ -481,6 +560,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => 'setStoreFiltrationMode',
         'storePaymentMethod' => 'setStorePaymentMethod',
         'storePaymentMethodMode' => 'setStorePaymentMethodMode',
+        'taxCalculation' => 'setTaxCalculation',
         'telephoneNumber' => 'setTelephoneNumber',
         'themeId' => 'setThemeId',
         'thirdPartyTokenRedundancyInfo' => 'setThirdPartyTokenRedundancyInfo',
@@ -514,6 +594,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'enableOneClick' => 'getEnableOneClick',
         'enablePayOut' => 'getEnablePayOut',
         'enableRecurring' => 'getEnableRecurring',
+        'enhancedSchemeData' => 'getEnhancedSchemeData',
         'expiresAt' => 'getExpiresAt',
         'fundOrigin' => 'getFundOrigin',
         'fundRecipient' => 'getFundRecipient',
@@ -553,6 +634,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         'storeFiltrationMode' => 'getStoreFiltrationMode',
         'storePaymentMethod' => 'getStorePaymentMethod',
         'storePaymentMethodMode' => 'getStorePaymentMethodMode',
+        'taxCalculation' => 'getTaxCalculation',
         'telephoneNumber' => 'getTelephoneNumber',
         'themeId' => 'getThemeId',
         'thirdPartyTokenRedundancyInfo' => 'getThirdPartyTokenRedundancyInfo',
@@ -739,6 +821,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         $this->setIfExists('enableOneClick', $data ?? [], null);
         $this->setIfExists('enablePayOut', $data ?? [], null);
         $this->setIfExists('enableRecurring', $data ?? [], null);
+        $this->setIfExists('enhancedSchemeData', $data ?? [], null);
         $this->setIfExists('expiresAt', $data ?? [], null);
         $this->setIfExists('fundOrigin', $data ?? [], null);
         $this->setIfExists('fundRecipient', $data ?? [], null);
@@ -778,6 +861,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
         $this->setIfExists('storeFiltrationMode', $data ?? [], null);
         $this->setIfExists('storePaymentMethod', $data ?? [], null);
         $this->setIfExists('storePaymentMethodMode', $data ?? [], null);
+        $this->setIfExists('taxCalculation', $data ?? [], null);
         $this->setIfExists('telephoneNumber', $data ?? [], null);
         $this->setIfExists('themeId', $data ?? [], null);
         $this->setIfExists('thirdPartyTokenRedundancyInfo', $data ?? [], null);
@@ -1063,7 +1147,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets channel
      *
-     * @param string|null $channel The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.  Possible values: * **iOS** * **Android** * **Web**
+     * @param string|null $channel The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.  Possible values: * **iOS** * **Android** * **Web**  Not supported when `mode` is **hosted**.
      *
      * @return self
      */
@@ -1275,6 +1359,30 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     public function setEnableRecurring($enableRecurring): self
     {
         $this->container['enableRecurring'] = $enableRecurring;
+
+        return $this;
+    }
+
+    /**
+     * Gets enhancedSchemeData
+     *
+     * @return \Adyen\Model\Checkout\EnhancedSchemeData|null
+     */
+    public function getEnhancedSchemeData()
+    {
+        return $this->container['enhancedSchemeData'] ?? null;
+    }
+
+    /**
+     * Sets enhancedSchemeData
+     *
+     * @param \Adyen\Model\Checkout\EnhancedSchemeData|null $enhancedSchemeData enhancedSchemeData
+     *
+     * @return self
+     */
+    public function setEnhancedSchemeData($enhancedSchemeData): self
+    {
+        $this->container['enhancedSchemeData'] = $enhancedSchemeData;
 
         return $this;
     }
@@ -1532,7 +1640,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets mode
      *
-     * @param string|null $mode Indicates the type of front end integration. Possible values: * **embedded** (default): Drop-in or Components integration * **hosted**: Hosted Checkout integration
+     * @param string|null $mode Indicates the type of front end integration. Possible values: * **embedded** (default): Drop-in or Components integration * **hosted**: Hosted Checkout integration  The following fields are not supported when `mode` is **hosted**: `authenticationData`, `channel`, `fundOrigin`, `fundRecipient`, `platformChargebackLogic`, `redirectFromIssuerMethod`, `redirectToIssuerMethod`, `shopperIP`, `threeDSAuthenticationOnly`.
      *
      * @return self
      */
@@ -1726,7 +1834,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets redirectFromIssuerMethod
      *
-     * @param string|null $redirectFromIssuerMethod Specifies the redirect method (GET or POST) when redirecting back from the issuer.
+     * @param string|null $redirectFromIssuerMethod Specifies the redirect method (GET or POST) when redirecting back from the issuer.  Not supported when `mode` is **hosted**.
      *
      * @return self
      */
@@ -1750,7 +1858,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets redirectToIssuerMethod
      *
-     * @param string|null $redirectToIssuerMethod Specifies the redirect method (GET or POST) when redirecting to the issuer.
+     * @param string|null $redirectToIssuerMethod Specifies the redirect method (GET or POST) when redirecting to the issuer.  Not supported when `mode` is **hosted**.
      *
      * @return self
      */
@@ -1894,7 +2002,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets shopperIP
      *
-     * @param string|null $shopperIP The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks). > Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).
+     * @param string|null $shopperIP The shopper's IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks). > Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).  Not supported when `mode` is **hosted**.
      *
      * @return self
      */
@@ -2281,6 +2389,30 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     }
 
     /**
+     * Gets taxCalculation
+     *
+     * @return \Adyen\Model\Checkout\CreateCheckoutSessionRequestTaxCalculation|null
+     */
+    public function getTaxCalculation()
+    {
+        return $this->container['taxCalculation'] ?? null;
+    }
+
+    /**
+     * Sets taxCalculation
+     *
+     * @param \Adyen\Model\Checkout\CreateCheckoutSessionRequestTaxCalculation|null $taxCalculation taxCalculation
+     *
+     * @return self
+     */
+    public function setTaxCalculation($taxCalculation): self
+    {
+        $this->container['taxCalculation'] = $taxCalculation;
+
+        return $this;
+    }
+
+    /**
      * Gets telephoneNumber
      *
      * @return string|null
@@ -2390,7 +2522,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets threeDSAuthenticationOnly
      *
-     * @param bool|null $threeDSAuthenticationOnly Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.Default: **false**.
+     * @param bool|null $threeDSAuthenticationOnly Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.  Default: **false**.  Not supported when `mode` is **hosted**.
      *
      * @return self
      * @deprecated

@@ -26,6 +26,18 @@ class ItemDetailLine implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_COMMODITY_CODE = 'commodityCode';
+    public const JSON_PROPERTY_DESCRIPTION = 'description';
+    public const JSON_PROPERTY_DISCOUNT_AMOUNT = 'discountAmount';
+    public const JSON_PROPERTY_PRODUCT_CODE = 'productCode';
+    public const JSON_PROPERTY_QUANTITY = 'quantity';
+    public const JSON_PROPERTY_TOTAL_AMOUNT = 'totalAmount';
+    public const JSON_PROPERTY_UNIT_OF_MEASURE = 'unitOfMeasure';
+    public const JSON_PROPERTY_UNIT_PRICE = 'unitPrice';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -401,7 +413,7 @@ class ItemDetailLine implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets productCode
      *
-     * @param string|null $productCode The product code. Must be a unique product code associated with the item or service. This can be your unique code for the item, or the manufacturer's product code.  * Encoding: ASCII. * Max length: 12 characters * **additionalData key:** `enhancedSchemeData.itemDetailLine[N].productCode`
+     * @param string|null $productCode The product code. Must be a unique product code associated with the item or service. This can be your unique code for the item, or the manufacturer's product code.  * Encoding: ASCII. * Max length: 12 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.itemDetailLine[N].productCode`
      *
      * @return self
      */
@@ -473,7 +485,7 @@ class ItemDetailLine implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets unitOfMeasure
      *
-     * @param string|null $unitOfMeasure The unit of measurement for an item. * Encoding: ASCII * Max length: 3 characters * **additionalData key:** `enhancedSchemeData.itemDetailLine[N].unitOfMeasure`
+     * @param string|null $unitOfMeasure The unit of measurement for an item. * Encoding: ASCII * Max length: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `enhancedSchemeData.itemDetailLine[N].unitOfMeasure`
      *
      * @return self
      */

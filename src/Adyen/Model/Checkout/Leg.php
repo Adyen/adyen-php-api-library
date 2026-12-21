@@ -26,6 +26,19 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_CARRIER_CODE = 'carrierCode';
+    public const JSON_PROPERTY_CLASS_OF_TRAVEL = 'classOfTravel';
+    public const JSON_PROPERTY_DATE_OF_TRAVEL = 'dateOfTravel';
+    public const JSON_PROPERTY_DEPARTURE_AIRPORT_CODE = 'departureAirportCode';
+    public const JSON_PROPERTY_DEPARTURE_TAX = 'departureTax';
+    public const JSON_PROPERTY_DESTINATION_AIRPORT_CODE = 'destinationAirportCode';
+    public const JSON_PROPERTY_FARE_BASIS_CODE = 'fareBasisCode';
+    public const JSON_PROPERTY_FLIGHT_NUMBER = 'flightNumber';
+    public const JSON_PROPERTY_STOP_OVER_CODE = 'stopOverCode';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -336,7 +349,7 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets carrierCode
      *
-     * @param string|null $carrierCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. This field is required if the airline data includes leg details. * Example: KLM = KL * minLength: 2 characters * maxLength: 2 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].carrier_code`
+     * @param string|null $carrierCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. This field is required if the airline data includes leg details. * Example: KLM = KL * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 2 characters * maxLength: 2 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].carrier_code`
      *
      * @return self
      */
@@ -360,7 +373,7 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets classOfTravel
      *
-     * @param string|null $classOfTravel A one-letter travel class identifier.  The following are common:  * F: first class * J: business class * Y: economy class * W: premium economy  * Encoding: ASCII * minLength: 1 character * maxLength: 1 character * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].class_of_travel`
+     * @param string|null $classOfTravel A one-letter travel class identifier.  The following are common:  * F: first class * J: business class * Y: economy class * W: premium economy  * Encoding: ASCII * Must contain only letters (A-Z, a-z). * minLength: 1 character * maxLength: 1 character * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].class_of_travel`
      *
      * @return self
      */
@@ -408,7 +421,7 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets departureAirportCode
      *
-     * @param string|null $departureAirportCode The [IATA](https://www.iata.org/services/pages/codes.aspx) three-letter airport code of the departure airport. This field is required if the airline data includes leg details.  * Encoding: ASCII * Example: Amsterdam = AMS * minLength: 3 characters * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].depart_airport`
+     * @param string|null $departureAirportCode The [IATA](https://www.iata.org/services/pages/codes.aspx) three-letter airport code of the departure airport. This field is required if the airline data includes leg details.  * Encoding: ASCII * Example: Amsterdam = AMS * Must contain only letters (A-Z, a-z). * minLength: 3 characters * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].depart_airport`
      *
      * @return self
      */
@@ -456,7 +469,7 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets destinationAirportCode
      *
-     * @param string|null $destinationAirportCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 3-letter airport code of the destination airport. This field is required if the airline data includes leg details. * Example: Amsterdam = AMS * Encoding: ASCII * minLength: 3 characters * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].destination_code`
+     * @param string|null $destinationAirportCode The [IATA](https://www.iata.org/services/pages/codes.aspx) 3-letter airport code of the destination airport. This field is required if the airline data includes leg details. * Example: Amsterdam = AMS * Encoding: ASCII * Must contain only letters (A-Z, a-z). * minLength: 3 characters * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].destination_code`
      *
      * @return self
      */
@@ -504,7 +517,7 @@ class Leg implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets flightNumber
      *
-     * @param string|null $flightNumber The flight identifier. * minLength: 1 character * maxLength: 5 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].flight_number`
+     * @param string|null $flightNumber The flight identifier. * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 1 character * maxLength: 5 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.leg[N].flight_number`
      *
      * @return self
      */

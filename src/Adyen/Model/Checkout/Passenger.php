@@ -26,6 +26,15 @@ class Passenger implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_DATE_OF_BIRTH = 'dateOfBirth';
+    public const JSON_PROPERTY_FIRST_NAME = 'firstName';
+    public const JSON_PROPERTY_LAST_NAME = 'lastName';
+    public const JSON_PROPERTY_PHONE_NUMBER = 'phoneNumber';
+    public const JSON_PROPERTY_TRAVELLER_TYPE = 'travellerType';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -332,7 +341,7 @@ class Passenger implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets firstName
      *
-     * @param string|null $firstName The passenger's first name. > This field is required if the airline data includes passenger details or leg details. * Encoding: ASCII * **additionalData key:** `airline.passenger[N].first_name`
+     * @param string|null $firstName The passenger's first name. > This field is required if the airline data includes passenger details or leg details. * Encoding: UTF-8 * minLength: 1 character * maxLength: 49 characters * Allowed characters: letters, digits, spaces, and `' ’ . _ * / \\ , : & -` * **additionalData key:** `airline.passenger[N].first_name`
      *
      * @return self
      */
@@ -356,7 +365,7 @@ class Passenger implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets lastName
      *
-     * @param string|null $lastName The passenger's last name. > This field is required if the airline data includes passenger details or leg details. * Encoding: ASCII * **additionalData key:** `airline.passenger[N].last_name`
+     * @param string|null $lastName The passenger's last name. > This field is required if the airline data includes passenger details or leg details. * Encoding: UTF-8 * minLength: 1 character * maxLength: 49 characters * Allowed characters: letters, digits, spaces, and `' ’ . _ * / \\ , : & -` * **additionalData key:** `airline.passenger[N].last_name`
      *
      * @return self
      */
@@ -404,7 +413,7 @@ class Passenger implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets travellerType
      *
-     * @param string|null $travellerType The IATA passenger type code (PTC). * Encoding: ASCII * minLength: 3 characters * maxLength: 6 characters * **additionalData key:** `airline.passenger[N].traveller_type`
+     * @param string|null $travellerType The IATA passenger type code (PTC). * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 3 characters * maxLength: 6 characters * **additionalData key:** `airline.passenger[N].traveller_type`
      *
      * @return self
      */
