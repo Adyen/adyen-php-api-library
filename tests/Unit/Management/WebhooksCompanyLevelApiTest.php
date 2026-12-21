@@ -555,7 +555,7 @@ class WebhooksCompanyLevelApiTest extends BaseTest
             ->setFilterMerchantAccountType(CreateCompanyWebhookRequest::FILTER_MERCHANT_ACCOUNT_TYPE_ALL_ACCOUNTS)
             ->setFilterMerchantAccounts(['VALUE_01'])
             ->setType('test')
-            ->setUrl('http://www.adyen.com');
+            ->setUrl('https://www.adyen.com');
 
         $response = $service->setUpWebhook('COMPANY_01', $request);
 
@@ -716,7 +716,7 @@ class WebhooksCompanyLevelApiTest extends BaseTest
                 'VALUE_01',
             ],
             'type' => 'test',
-            'url' => 'http://www.adyen.com',
+            'url' => 'https://www.adyen.com',
         ];
     }
 
@@ -1241,7 +1241,7 @@ class WebhooksCompanyLevelApiTest extends BaseTest
         self::assertSame(true, $response->getActive());
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $response->getCommunicationFormat());
         self::assertSame('test', $response->getType());
-        self::assertSame('http://www.adyen.com', $response->getUrl());
+        self::assertSame('https://www.adyen.com', $response->getUrl());
     }
 
     private function assertWebhookArray(array|Webhook $response): void
@@ -1264,7 +1264,7 @@ class WebhooksCompanyLevelApiTest extends BaseTest
         self::assertSame(true, $response['active']);
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $response['communicationFormat']);
         self::assertSame('test', $response['type']);
-        self::assertSame('http://www.adyen.com', $response['url']);
+        self::assertSame('https://www.adyen.com', $response['url']);
     }
 
     private function assertListWebhooksResponse(ListWebhooksResponse $response): void
