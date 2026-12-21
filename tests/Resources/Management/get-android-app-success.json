@@ -1,0 +1,16 @@
+{
+    "description": "Unit test configuration",
+    "errorCode": "errorCode value",
+    "errors": [
+        {
+            "errorCode": "errorCode value",
+            "terminalModels": [
+                "VALUE_01"
+            ]
+        }
+    ],
+    "id": "ID_01",
+    "label": "label value",
+    "packageName": "packageName value",
+    "status": "archived"
+}

@@ -1,0 +1,8 @@
+{
+    "businessLineId": "businessLineId value",
+    "companyId": "companyId value",
+    "description": "Unit test configuration",
+    "id": "ID_01",
+    "legalEntityId": "LE_01",
+    "pricingPlan": "pricingPlan value"
+}

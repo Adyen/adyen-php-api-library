@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "description": "Unit test configuration",
+            "id": "ID_01",
+            "itemsIncluded": [
+                "VALUE_01"
+            ],
+            "name": "Test device",
+            "price": {
+                "currency": "EUR",
+                "value": 100
+            }
+        }
+    ]
+}

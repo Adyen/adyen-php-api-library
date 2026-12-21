@@ -1,0 +1,21 @@
+{
+    "_links": {
+        "self": {
+            "href": "href value"
+        }
+    },
+    "address": {
+        "city": "city value",
+        "country": "NL",
+        "line1": "line1 value",
+        "line2": "line2 value",
+        "line3": "line3 value",
+        "postalCode": "postalCode value"
+    },
+    "businessLineIds": [
+        "VALUE_01"
+    ],
+    "description": "Unit test configuration",
+    "externalReferenceId": "externalReferenceId value",
+    "id": "ID_01"
+}

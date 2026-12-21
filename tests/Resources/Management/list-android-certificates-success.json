@@ -1,0 +1,12 @@
+{
+    "data": [
+        {
+            "description": "Unit test configuration",
+            "extension": "extension value",
+            "id": "ID_01",
+            "name": "Test device",
+            "notAfter": "2026-01-24T14:59:11+01:00",
+            "notBefore": "2026-01-24T14:59:11+01:00"
+        }
+    ]
+}

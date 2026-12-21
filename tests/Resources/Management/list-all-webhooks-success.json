@@ -1,0 +1,51 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "accountReference": "accountReference value",
+    "data": [
+        {
+            "_links": {
+                "company": {
+                    "href": "href value"
+                },
+                "generateHmac": {
+                    "href": "href value"
+                },
+                "merchant": {
+                    "href": "href value"
+                },
+                "self": {
+                    "href": "href value"
+                },
+                "testWebhook": {
+                    "href": "href value"
+                }
+            },
+            "acceptsExpiredCertificate": true,
+            "acceptsSelfSignedCertificate": true,
+            "acceptsUntrustedRootCertificate": true,
+            "accountReference": "accountReference value",
+            "active": true,
+            "communicationFormat": "soap",
+            "type": "test",
+            "url": "http://www.adyen.com"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100
+}

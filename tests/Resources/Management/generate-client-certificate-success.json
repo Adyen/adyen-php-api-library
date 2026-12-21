@@ -1,0 +1,10 @@
+{
+    "caChain": [
+        "dW5pdC10ZXN0",
+        "dW5pdC10ZXN0"
+    ],
+    "id": "CC_28C8D8EA0BA0303D793FD392ECF9D09ED865C6E",
+    "leaf": "dW5pdC10ZXN0",
+    "serialNumber": "28C8D8EA0BA0303D793FD392ECF9D09ED865C6E",
+    "subjectDN": "UID=test,CN=test,O=Example"
+}

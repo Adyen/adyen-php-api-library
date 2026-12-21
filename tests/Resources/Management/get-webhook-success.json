@@ -1,0 +1,27 @@
+{
+    "_links": {
+        "company": {
+            "href": "href value"
+        },
+        "generateHmac": {
+            "href": "href value"
+        },
+        "merchant": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        },
+        "testWebhook": {
+            "href": "href value"
+        }
+    },
+    "acceptsExpiredCertificate": true,
+    "acceptsSelfSignedCertificate": true,
+    "acceptsUntrustedRootCertificate": true,
+    "accountReference": "accountReference value",
+    "active": true,
+    "communicationFormat": "soap",
+    "type": "test",
+    "url": "http://www.adyen.com"
+}

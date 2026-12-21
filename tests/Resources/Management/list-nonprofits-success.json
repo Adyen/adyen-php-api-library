@@ -1,0 +1,51 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "itemsTotal": 100,
+    "nonprofits": [
+        {
+            "causes": [
+                {
+                    "bannerUrl": "bannerUrl value",
+                    "description": "Unit test configuration",
+                    "id": "ID_01",
+                    "locales": [
+                        "VALUE_01"
+                    ],
+                    "name": "Test device"
+                }
+            ],
+            "description": "Unit test configuration",
+            "goals": [
+                "VALUE_01"
+            ],
+            "id": "ID_01",
+            "locales": [
+                "VALUE_01"
+            ],
+            "logoUrl": "logoUrl value",
+            "name": "Test device",
+            "regions": [
+                "VALUE_01"
+            ],
+            "termsAndConditionsUrl": "termsAndConditionsUrl value",
+            "website": "website value"
+        }
+    ],
+    "pagesTotal": 100
+}
