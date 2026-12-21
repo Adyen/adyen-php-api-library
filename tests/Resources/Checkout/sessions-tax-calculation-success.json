@@ -1,0 +1,35 @@
+{
+  "amount": {
+    "currency": "BRL",
+    "value": 10000
+  },
+  "countryCode": "BR",
+  "expiresAt": "2021-10-07T17:10:07+02:00",
+  "id": "CS16116100127511AF",
+  "merchantAccount": "YOUR_MERCHANT_ACCOUNT",
+  "reference": "YOUR_PAYMENT_REFERENCE",
+  "returnUrl": "https://your-company.com/checkout?shopperOrder=12xy..",
+  "sessionData": "Ab02b4c0!BQABAgCkkdoH3sSbxaKW4DJPeqCo4nZ0L...",
+  "taxCalculation": {
+    "fiscalDocument": {
+      "id": "FD0000000000000001"
+    },
+    "taxAmounts": [
+      {
+        "taxAmount": {
+          "currency": "BRL",
+          "value": 900
+        },
+        "type": "brCbs"
+      },
+      {
+        "taxAmount": {
+          "currency": "BRL",
+          "value": 100
+        },
+        "type": "brIbs"
+      }
+    ],
+    "taxCountryCode": "BR"
+  }
+}

@@ -26,14 +26,25 @@ namespace Adyen\Tests\Unit\Checkout;
 use Adyen\Configuration;
 use Adyen\Environment;
 use Adyen\Exception\AdyenException;
+use Adyen\Model\Checkout\Amount;
+use Adyen\Model\Checkout\BrTaxCalculation;
 use Adyen\Model\Checkout\CardDetailsRequest;
 use Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest;
 use Adyen\Model\Checkout\CreateCheckoutSessionRequest;
+use Adyen\Model\Checkout\FiscalDocument;
 use Adyen\Model\Checkout\PaymentMethodsRequest;
+use Adyen\Model\Checkout\PaymentRequest;
+use Adyen\Model\Checkout\SessionPatchLineItem;
+use Adyen\Model\Checkout\SessionPatchSplit;
+use Adyen\Model\Checkout\SessionPatchSplitAmount;
+use Adyen\Model\Checkout\TaxAmountEntry;
+use Adyen\Model\Checkout\TokenizedShopperTaxIdentification;
+use Adyen\Model\Checkout\TokenizedTaxCalculation;
 use Adyen\RequestOptions;
 use Adyen\Service\Checkout\PaymentsApi;
 use Adyen\Tests\Unit\ApiExceptionScenario;
 use Adyen\Tests\Unit\BaseTest;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -93,8 +104,8 @@ class PaymentsApiTest extends BaseTest
         $service->getResultOfPaymentSession('CS12345678', 'X123..');
 
         $request = $container[0]['request'];
-        $this->assertSame('GET', $request->getMethod());
-        $this->assertSame(
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame(
             'https://checkout-test.adyen.com/v72/sessions/CS12345678?sessionResult=X123..',
             (string) $request->getUri()
         );
@@ -113,8 +124,8 @@ class PaymentsApiTest extends BaseTest
         $service->getResultOfPaymentSession('CS12345678', 'X123..');
 
         $request = $container[0]['request'];
-        $this->assertSame('GET', $request->getMethod());
-        $this->assertSame(
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame(
             'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/sessions/CS12345678?sessionResult=X123..',
             (string) $request->getUri()
         );
@@ -140,12 +151,12 @@ class PaymentsApiTest extends BaseTest
         $service->getResultOfPaymentSession('CS12345678', $sessionResult);
 
         $uri = $container[0]['request']->getUri();
-        $this->assertSame($expectedQuery, $uri->getQuery());
+        self::assertSame($expectedQuery, $uri->getQuery());
         // parse_str decodes "+" as a space, like servers that use form decoding,
         // so an unencoded "+" in the token would fail this check.
         parse_str($uri->getQuery(), $query);
-        $this->assertSame(['sessionResult' => $sessionResult], $query);
-        $this->assertSame('/v72/sessions/CS12345678', $uri->getPath());
+        self::assertSame(['sessionResult' => $sessionResult], $query);
+        self::assertSame('/v72/sessions/CS12345678', $uri->getPath());
     }
 
     public static function sessionResultWithReservedCharactersProvider(): array
@@ -174,8 +185,8 @@ class PaymentsApiTest extends BaseTest
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
         $request = $container[0]['request'];
-        $this->assertSame('POST', $request->getMethod());
-        $this->assertSame('https://checkout-test.adyen.com/v72/payments', (string) $request->getUri());
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('https://checkout-test.adyen.com/v72/payments', (string) $request->getUri());
     }
 
     public function testPaymentsSendsExpectedUrlOnLive(): void
@@ -187,8 +198,8 @@ class PaymentsApiTest extends BaseTest
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
         $request = $container[0]['request'];
-        $this->assertSame('POST', $request->getMethod());
-        $this->assertSame(
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
             'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/payments',
             (string) $request->getUri()
         );
@@ -207,8 +218,8 @@ class PaymentsApiTest extends BaseTest
         $service->updateSession('CS12345678', new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest());
 
         $request = $container[0]['request'];
-        $this->assertSame('PATCH', $request->getMethod());
-        $this->assertSame('https://checkout-test.adyen.com/v72/sessions/CS12345678', (string) $request->getUri());
+        self::assertSame('PATCH', $request->getMethod());
+        self::assertSame('https://checkout-test.adyen.com/v72/sessions/CS12345678', (string) $request->getUri());
     }
 
     public function testUpdateSessionSendsExpectedUrlOnLive(): void
@@ -224,8 +235,8 @@ class PaymentsApiTest extends BaseTest
         $service->updateSession('CS12345678', new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest());
 
         $request = $container[0]['request'];
-        $this->assertSame('PATCH', $request->getMethod());
-        $this->assertSame(
+        self::assertSame('PATCH', $request->getMethod());
+        self::assertSame(
             'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/sessions/CS12345678',
             (string) $request->getUri()
         );
@@ -240,11 +251,11 @@ class PaymentsApiTest extends BaseTest
             $service->paymentMethods(new PaymentMethodsRequest());
             $this->fail('Expected an AdyenException for HTTP 403');
         } catch (AdyenException $exception) {
-            $this->assertSame(403, $exception->getStatusCode());
-            $this->assertSame('Forbidden', $exception->getMessage());
+            self::assertSame(403, $exception->getStatusCode());
+            self::assertSame('Forbidden', $exception->getMessage());
             $error = $exception->getError();
-            $this->assertNotNull($error);
-            $this->assertSame('010', $error->getErrorCode());
+            self::assertNotNull($error);
+            self::assertSame('010', $error->getErrorCode());
         }
     }
 
@@ -257,11 +268,11 @@ class PaymentsApiTest extends BaseTest
             $service->paymentMethodsAsync(new PaymentMethodsRequest())->wait();
             $this->fail('Expected an AdyenException for HTTP 403');
         } catch (AdyenException $exception) {
-            $this->assertSame(403, $exception->getStatusCode());
-            $this->assertSame('Forbidden', $exception->getMessage());
+            self::assertSame(403, $exception->getStatusCode());
+            self::assertSame('Forbidden', $exception->getMessage());
             $error = $exception->getError();
-            $this->assertNotNull($error);
-            $this->assertSame('010', $error->getErrorCode());
+            self::assertNotNull($error);
+            self::assertSame('010', $error->getErrorCode());
         }
     }
 
@@ -373,41 +384,60 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successPaymentMethodsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentMethodsSuccess($jsonFile, $httpStatus)
+    public function testPaymentMethodsSuccess(string $jsonFile, int $httpStatus): void
     {
 
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
         $service = new PaymentsApi($config, $client);
 
         $paymentMethodsRequest = new PaymentMethodsRequest();
         $paymentMethodsRequest->setMerchantAccount("YourMerchantAccount");
 
+        $expectedParams = array('merchantAccount' => "YourMerchantAccount");
+        $expectedParams['splitCardFundingSources'] = false;
+
         $result = $service->paymentMethods($paymentMethodsRequest);
-        $this->assertNotNull($result->getPaymentMethods());
+
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+        self::assertNotNull($result->getPaymentMethods());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentMethodsResponse::class, $result);
     }
 
     /**
      * @dataProvider successPaymentMethodsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentMethodsSuccessWithArray($jsonFile, $httpStatus)
+    public function testPaymentMethodsSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
         $service = new PaymentsApi($config, $client);
 
         $params = array('merchantAccount' => "YourMerchantAccount");
 
+        $expectedParams = $params;
+        $expectedParams['splitCardFundingSources'] = false;
+
         $result = $service->paymentMethods(new PaymentMethodsRequest($params));
-        $this->assertNotNull($result['paymentMethods']);
+
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+        self::assertNotNull($result['paymentMethods']);
     }
 
     /**
      * @dataProvider successPaymentMethodsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentMethodsSuccessArrayResponse($jsonFile, $httpStatus)
+    public function testPaymentMethodsSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -419,7 +449,7 @@ class PaymentsApiTest extends BaseTest
         $result = $service->paymentMethods($paymentMethodsRequest);
         $resultArray = $result->toArray();
 
-        $this->assertArrayHasKey('paymentMethods', $resultArray);
+        self::assertArrayHasKey('paymentMethods', $resultArray);
     }
 
     public static function successPaymentMethodsProvider(): array
@@ -429,7 +459,7 @@ class PaymentsApiTest extends BaseTest
         );
     }
 
-    public function testPaymentMethodsFailureMissingIdentifierOnLive()
+    public function testPaymentMethodsFailureMissingIdentifierOnLive(): void
     {
         $config = $this->createConfiguration();
         $config->setEnvironment(Environment::LIVE);
@@ -445,10 +475,10 @@ class PaymentsApiTest extends BaseTest
      * @throws \Adyen\Exception\AdyenException
      */
     public function testPaymentMethodsFailure(
-        $jsonFile,
-        $httpStatus,
-        $expectedExceptionMessage
-    ) {
+        string $jsonFile,
+        int $httpStatus,
+        string $expectedExceptionMessage
+    ): void {
         // create Checkout client
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -468,10 +498,10 @@ class PaymentsApiTest extends BaseTest
      * @throws \Adyen\Exception\AdyenException
      */
     public function testPaymentMethodsFailureWithArray(
-        $jsonFile,
-        $httpStatus,
-        $expectedExceptionMessage
-    ) {
+        string $jsonFile,
+        int $httpStatus,
+        string $expectedExceptionMessage
+    ): void {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
         $service = new PaymentsApi($config, $client);
@@ -483,7 +513,7 @@ class PaymentsApiTest extends BaseTest
         $service->paymentMethods(new PaymentMethodsRequest($params));
     }
 
-    public function testPaymentMethodsFailureMissingApiKey()
+    public function testPaymentMethodsFailureMissingApiKey(): void
     {
         $config = new Configuration();
         $config->setEnvironment(Environment::TEST);
@@ -506,10 +536,11 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successPaymentsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsSuccess($jsonFile, $httpStatus)
+    public function testPaymentsSuccess(string $jsonFile, int $httpStatus): void
     {
         // create Checkout client
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
 
         // initialize service
@@ -525,7 +556,7 @@ class PaymentsApiTest extends BaseTest
 
         $amount = new \Adyen\Model\Checkout\Amount();
         $amount->setCurrency("EUR");
-        $amount->setValue("1000");
+        $amount->setValue(1000);
 
         $paymentRequest = new \Adyen\Model\Checkout\PaymentRequest();
         $paymentRequest->setMerchantAccount("YourMerchantAccount");
@@ -537,9 +568,39 @@ class PaymentsApiTest extends BaseTest
             'executeThreeD' => true
         ));
 
+        $expectedParams = array(
+            'merchantAccount' => "YourMerchantAccount",
+            'amount' => array('currency' => "EUR", 'value' => 1000),
+            'paymentMethod' => array(
+                'type' => "scheme",
+                'number' => "4111111111111111",
+                'expiryMonth' => "08",
+                'expiryYear' => "2018",
+                'holderName' => self::HOLDER_NAME,
+                'cvc' => "737"
+            ),
+            'reference' => "Your order number",
+            'returnUrl' => self::RETURN_URL,
+            'additionalData' => array('executeThreeD' => true)
+        );
+        $expectedParams['paymentMethod']['expiryYear'] = '2025';
+        $expectedParams['applicationInfo'] = [
+            'adyenLibrary' => [
+                'name' => \Adyen\Configuration::LIB_NAME,
+                'version' => \Adyen\Configuration::LIB_VERSION,
+            ],
+        ];
+        $expectedParams['threeDSAuthenticationOnly'] = false;
+
         $result = $service->payments($paymentRequest);
 
-        $this->assertContainsEquals($result->getResultCode(), array('Authorised', 'RedirectShopper'));
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertContainsEquals($result->getResultCode(), array('Authorised', 'RedirectShopper'));
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
     }
 
     /**
@@ -548,7 +609,7 @@ class PaymentsApiTest extends BaseTest
      *
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testLibraryIdentificationHeaders()
+    public function testLibraryIdentificationHeaders(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -561,8 +622,8 @@ class PaymentsApiTest extends BaseTest
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
         $request = $container[0]['request'];
-        $this->assertEquals(\Adyen\Configuration::LIB_NAME, $request->getHeaderLine('adyen-library-name'));
-        $this->assertEquals(\Adyen\Configuration::LIB_VERSION, $request->getHeaderLine('adyen-library-version'));
+        self::assertEquals(\Adyen\Configuration::LIB_NAME, $request->getHeaderLine('adyen-library-name'));
+        self::assertEquals(\Adyen\Configuration::LIB_VERSION, $request->getHeaderLine('adyen-library-version'));
     }
 
     /**
@@ -571,7 +632,7 @@ class PaymentsApiTest extends BaseTest
      *
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testUserAgentHeader()
+    public function testUserAgentHeader(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -583,7 +644,7 @@ class PaymentsApiTest extends BaseTest
 
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
-        $this->assertEquals(
+        self::assertEquals(
             \Adyen\Configuration::LIB_NAME . '/' . \Adyen\Configuration::LIB_VERSION,
             $container[0]['request']->getHeaderLine('User-Agent')
         );
@@ -600,7 +661,7 @@ class PaymentsApiTest extends BaseTest
 
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
-        $this->assertEquals(
+        self::assertEquals(
             'MyShopApp ' . \Adyen\Configuration::LIB_NAME . '/' . \Adyen\Configuration::LIB_VERSION,
             $container[0]['request']->getHeaderLine('User-Agent')
         );
@@ -612,7 +673,7 @@ class PaymentsApiTest extends BaseTest
      *
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testApplicationInfoInjection()
+    public function testApplicationInfoInjection(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -625,17 +686,18 @@ class PaymentsApiTest extends BaseTest
         $service->payments(new \Adyen\Model\Checkout\PaymentRequest());
 
         $body = json_decode((string) $container[0]['request']->getBody(), true);
-        $this->assertEquals(\Adyen\Configuration::LIB_NAME, $body['applicationInfo']['adyenLibrary']['name']);
-        $this->assertEquals(\Adyen\Configuration::LIB_VERSION, $body['applicationInfo']['adyenLibrary']['version']);
+        self::assertEquals(\Adyen\Configuration::LIB_NAME, $body['applicationInfo']['adyenLibrary']['name']);
+        self::assertEquals(\Adyen\Configuration::LIB_VERSION, $body['applicationInfo']['adyenLibrary']['version']);
     }
 
     /**
      * @dataProvider successPaymentsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsSuccessWithArray($jsonFile, $httpStatus)
+    public function testPaymentsSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
         $service = new PaymentsApi($config, $client);
 
@@ -655,15 +717,29 @@ class PaymentsApiTest extends BaseTest
             'additionalData' => array('executeThreeD' => true)
         );
 
+        $expectedParams = $params;
+        $expectedParams['applicationInfo'] = [
+            'adyenLibrary' => [
+                'name' => \Adyen\Configuration::LIB_NAME,
+                'version' => \Adyen\Configuration::LIB_VERSION,
+            ],
+        ];
+        $expectedParams['threeDSAuthenticationOnly'] = false;
+
         $result = $service->payments(new \Adyen\Model\Checkout\PaymentRequest($params));
 
-        $this->assertContainsEquals($result['resultCode'], array('Authorised', 'RedirectShopper'),);
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertContainsEquals($result['resultCode'], array('Authorised', 'RedirectShopper'),);
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsSuccessArrayResponse()
+    public function testPaymentsSuccessArrayResponse(): void
     {
         $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-success.json', 200);
         $config = $this->createConfiguration();
@@ -680,11 +756,11 @@ class PaymentsApiTest extends BaseTest
 
         $resultArray = $service->payments($paymentRequest)->toArray();
 
-        $this->assertEquals('Authorised', $resultArray['resultCode']);
-        $this->assertIsArray($resultArray['fraudResult']);
-        $this->assertEquals(50, $resultArray['fraudResult']['accountScore']);
-        $this->assertCount(3, $resultArray['fraudResult']['results']);
-        $this->assertEquals(
+        self::assertEquals('Authorised', $resultArray['resultCode']);
+        self::assertIsArray($resultArray['fraudResult']);
+        self::assertEquals(50, $resultArray['fraudResult']['accountScore']);
+        self::assertCount(3, $resultArray['fraudResult']['results']);
+        self::assertEquals(
             array('accountScore' => 0, 'checkId' => 2, 'name' => 'CardChunkUsage'),
             $resultArray['fraudResult']['results'][0]
         );
@@ -693,7 +769,7 @@ class PaymentsApiTest extends BaseTest
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsWithRequestOptions()
+    public function testPaymentsWithRequestOptions(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -713,16 +789,16 @@ class PaymentsApiTest extends BaseTest
 
         $service->payments($paymentRequest, $requestOptions);
 
-        $this->assertCount(1, $container);
+        self::assertCount(1, $container);
         $request = $container[0]['request'];
-        $this->assertEquals('idempotencyKey', $request->getHeaderLine('Idempotency-Key'));
-        $this->assertEquals('CustomValue', $request->getHeaderLine('Custom-Header'));
+        self::assertEquals('idempotencyKey', $request->getHeaderLine('Idempotency-Key'));
+        self::assertEquals('CustomValue', $request->getHeaderLine('Custom-Header'));
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsWithZeroStringIdempotencyKey()
+    public function testPaymentsWithZeroStringIdempotencyKey(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -740,14 +816,14 @@ class PaymentsApiTest extends BaseTest
 
         $service->payments($paymentRequest, $requestOptions);
 
-        $this->assertCount(1, $container);
-        $this->assertSame('0', $container[0]['request']->getHeaderLine('Idempotency-Key'));
+        self::assertCount(1, $container);
+        self::assertSame('0', $container[0]['request']->getHeaderLine('Idempotency-Key'));
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsWithoutRequestOptionsSendsNoIdempotencyKey()
+    public function testPaymentsWithoutRequestOptionsSendsNoIdempotencyKey(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -763,14 +839,14 @@ class PaymentsApiTest extends BaseTest
 
         $service->payments($paymentRequest);
 
-        $this->assertCount(1, $container);
-        $this->assertFalse($container[0]['request']->hasHeader('Idempotency-Key'));
+        self::assertCount(1, $container);
+        self::assertFalse($container[0]['request']->hasHeader('Idempotency-Key'));
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsWithHttpInfo()
+    public function testPaymentsWithHttpInfo(): void
     {
         $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-success.json', 200);
         $config = $this->createConfiguration();
@@ -781,17 +857,17 @@ class PaymentsApiTest extends BaseTest
 
         list($result, $statusCode, $headers) = $service->paymentsWithHttpInfo($paymentRequest);
 
-        $this->assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
-        $this->assertSame(200, $statusCode);
-        $this->assertEquals('Authorised', $result->getResultCode());
-        $this->assertEquals('8535253563623704', $result->getPspReference());
-        $this->assertIsArray($headers);
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
+        self::assertSame(200, $statusCode);
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertEquals('8535253563623704', $result->getPspReference());
+        self::assertIsArray($headers);
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsAsync()
+    public function testPaymentsAsync(): void
     {
         $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-success.json', 200);
         $config = $this->createConfiguration();
@@ -802,14 +878,14 @@ class PaymentsApiTest extends BaseTest
 
         $result = $service->paymentsAsync($paymentRequest)->wait();
 
-        $this->assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
-        $this->assertEquals('Authorised', $result->getResultCode());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
+        self::assertEquals('Authorised', $result->getResultCode());
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsAsyncWithHttpInfo()
+    public function testPaymentsAsyncWithHttpInfo(): void
     {
         $container = [];
         $client = $this->createMockSerializerClient(
@@ -830,16 +906,16 @@ class PaymentsApiTest extends BaseTest
             ->paymentsAsyncWithHttpInfo($paymentRequest, $requestOptions)
             ->wait();
 
-        $this->assertCount(1, $container);
-        $this->assertEquals('idempotencyKeyAsync', $container[0]['request']->getHeaderLine('Idempotency-Key'));
+        self::assertCount(1, $container);
+        self::assertEquals('idempotencyKeyAsync', $container[0]['request']->getHeaderLine('Idempotency-Key'));
 
-        $this->assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
-        $this->assertSame(200, $statusCode);
-        $this->assertEquals('Authorised', $result->getResultCode());
-        $this->assertIsArray($headers);
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentResponse::class, $result);
+        self::assertSame(200, $statusCode);
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertIsArray($headers);
     }
 
-    public function testPaymentsAsyncOnErrorResponseThrows()
+    public function testPaymentsAsyncOnErrorResponseThrows(): void
     {
         $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
         $config = $this->createConfiguration();
@@ -852,11 +928,11 @@ class PaymentsApiTest extends BaseTest
             $service->paymentsAsync($paymentRequest)->wait();
             $this->fail('Expected an AdyenException for HTTP 403');
         } catch (AdyenException $exception) {
-            $this->assertSame(403, $exception->getStatusCode());
-            $this->assertSame('Forbidden', $exception->getMessage());
+            self::assertSame(403, $exception->getStatusCode());
+            self::assertSame('Forbidden', $exception->getMessage());
             $error = $exception->getError();
-            $this->assertNotNull($error);
-            $this->assertSame('010', $error->getErrorCode());
+            self::assertNotNull($error);
+            self::assertSame('010', $error->getErrorCode());
         }
     }
 
@@ -873,10 +949,10 @@ class PaymentsApiTest extends BaseTest
      * @throws \Adyen\Exception\AdyenException
      */
     public function testPaymentsFailure(
-        $jsonFile,
-        $httpStatus,
-        $expectedExceptionMessage
-    ) {
+        string $jsonFile,
+        int $httpStatus,
+        string $expectedExceptionMessage
+    ): void {
         // create Checkout client
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -912,10 +988,10 @@ class PaymentsApiTest extends BaseTest
      * @throws \Adyen\Exception\AdyenException
      */
     public function testPaymentsFailureWithArray(
-        $jsonFile,
-        $httpStatus,
-        $expectedExceptionMessage
-    ) {
+        string $jsonFile,
+        int $httpStatus,
+        string $expectedExceptionMessage
+    ): void {
         // create Checkout client
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -955,7 +1031,7 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successPaymentsDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsDetailsSuccessWithArray($jsonFile, $httpStatus)
+    public function testPaymentsDetailsSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -973,14 +1049,14 @@ class PaymentsApiTest extends BaseTest
 
         $result = $service->paymentsDetails(new \Adyen\Model\Checkout\PaymentDetailsRequest($params));
 
-        $this->assertEquals('Authorised', $result['resultCode']);
+        self::assertEquals('Authorised', $result['resultCode']);
     }
 
     /**
      * @dataProvider successPaymentsDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsDetailsSuccess($jsonFile, $httpStatus)
+    public function testPaymentsDetailsSuccess(string $jsonFile, int $httpStatus): void
     {
         // create Checkout client
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
@@ -997,14 +1073,15 @@ class PaymentsApiTest extends BaseTest
         $paymentDetailsRequest->setDetails($paymentCompletionDetails);
 
         $result = $service->paymentsDetails($paymentDetailsRequest);
-        $this->assertEquals('Authorised', $result->getResultCode());
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentDetailsResponse::class, $result);
     }
 
     /**
      * @dataProvider successPaymentsDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testPaymentsDetailsSuccessArrayResponse($jsonFile, $httpStatus)
+    public function testPaymentsDetailsSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -1016,8 +1093,8 @@ class PaymentsApiTest extends BaseTest
 
         $resultArray = $service->paymentsDetails($paymentDetailsRequest)->toArray();
 
-        $this->assertEquals('Authorised', $resultArray['resultCode']);
-        $this->assertEquals(
+        self::assertEquals('Authorised', $resultArray['resultCode']);
+        self::assertEquals(
             array('liabilityShift' => 'true', 'refusalReasonRaw' => 'AUTHORISED'),
             $resultArray['additionalData']
         );
@@ -1037,9 +1114,10 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successSessionsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testSessionsSuccessWithArray($jsonFile, $httpStatus)
+    public function testSessionsSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
 
         $service = new PaymentsApi($config, $client);
@@ -1056,9 +1134,25 @@ class PaymentsApiTest extends BaseTest
             'countryCode' => 'NL',
         );
 
+        $expectedParams = $params;
+        $expectedParams['applicationInfo'] = [
+            'adyenLibrary' => [
+                'name' => \Adyen\Configuration::LIB_NAME,
+                'version' => \Adyen\Configuration::LIB_VERSION,
+            ],
+        ];
+        $expectedParams['mode'] = 'embedded';
+        $expectedParams['splitCardFundingSources'] = false;
+        $expectedParams['threeDSAuthenticationOnly'] = false;
+
         $result = $service->sessions(new CreateCheckoutSessionRequest($params));
 
-        $this->assertNotNull($result['sessionData']);
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertNotNull($result['sessionData']);
     }
 
     /**
@@ -1068,9 +1162,10 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successSessionsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testSessionsSuccess($jsonFile, $httpStatus)
+    public function testSessionsSuccess(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
 
         $service = new PaymentsApi($config, $client);
@@ -1086,9 +1181,36 @@ class PaymentsApiTest extends BaseTest
         $createCheckoutSessionRequest->setReference('YOUR_PAYMENT_REFERENCE');
         $createCheckoutSessionRequest->setCountryCode('NL');
 
+        $expectedParams = array (
+            'merchantAccount' => 'YOUR_MERCHANT_ACCOUNT',
+            'amount' =>
+                array (
+                    'value' => 100,
+                    'currency' => 'EUR',
+                ),
+            'returnUrl' => 'https://your-company.com/checkout?shopperOrder=12xy..',
+            'reference' => 'YOUR_PAYMENT_REFERENCE',
+            'countryCode' => 'NL',
+        );
+        $expectedParams['applicationInfo'] = [
+            'adyenLibrary' => [
+                'name' => \Adyen\Configuration::LIB_NAME,
+                'version' => \Adyen\Configuration::LIB_VERSION,
+            ],
+        ];
+        $expectedParams['mode'] = 'embedded';
+        $expectedParams['splitCardFundingSources'] = false;
+        $expectedParams['threeDSAuthenticationOnly'] = false;
+
         $result = $service->sessions($createCheckoutSessionRequest);
 
-        $this->assertNotNull($result->getSessionData());
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertNotNull($result->getSessionData());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CreateCheckoutSessionResponse::class, $result);
     }
 
     /**
@@ -1098,7 +1220,7 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successSessionsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testSessionsSuccessArrayResponse($jsonFile, $httpStatus)
+    public function testSessionsSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -1111,10 +1233,10 @@ class PaymentsApiTest extends BaseTest
 
         $resultArray = $service->sessions($createCheckoutSessionRequest)->toArray();
 
-        $this->assertEquals('CS16116100127511AF', $resultArray['id']);
-        $this->assertEquals(array('currency' => 'EUR', 'value' => 100), $resultArray['amount']);
-        $this->assertEquals('2021-10-07T17:10:07+02:00', $resultArray['expiresAt']);
-        $this->assertNotEmpty($resultArray['sessionData']);
+        self::assertEquals('CS16116100127511AF', $resultArray['id']);
+        self::assertEquals(array('currency' => 'EUR', 'value' => 100), $resultArray['amount']);
+        self::assertEquals('2021-10-07T17:10:07+02:00', $resultArray['expiresAt']);
+        self::assertNotEmpty($resultArray['sessionData']);
     }
 
     public static function successSessionsProvider(): array
@@ -1131,8 +1253,11 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider invalidSessionsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testSessionsInvalidWithArray($jsonFile, $httpStatus, $expectedExceptionMessage)
-    {
+    public function testSessionsInvalidWithArray(
+        string $jsonFile,
+        int $httpStatus,
+        string $expectedExceptionMessage
+    ): void {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
 
@@ -1158,7 +1283,7 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider invalidSessionsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testSessionsInvalid($jsonFile, $httpStatus, $expectedExceptionMessage)
+    public function testSessionsInvalid(string $jsonFile, int $httpStatus, string $expectedExceptionMessage): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -1191,9 +1316,10 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successCardDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testCardDetailsSuccessWithArray($jsonFile, $httpStatus)
+    public function testCardDetailsSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
 
         $service = new PaymentsApi($config, $client);
@@ -1202,9 +1328,16 @@ class PaymentsApiTest extends BaseTest
             "cardNumber" => "411111",
         );
 
+        $expectedParams = $params;
+
         $result = $service->cardDetails(new CardDetailsRequest($params));
 
-        $this->assertNotNull($result['brands']);
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertNotNull($result['brands']);
     }
 
     /**
@@ -1214,9 +1347,10 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successCardDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testCardDetailsSuccess($jsonFile, $httpStatus)
+    public function testCardDetailsSuccess(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $config = $this->createConfiguration();
 
         $service = new PaymentsApi($config, $client);
@@ -1225,9 +1359,20 @@ class PaymentsApiTest extends BaseTest
         $cardDetailsRequest->setMerchantAccount("YOUR_MERCHANT_ACCOUNT");
         $cardDetailsRequest->setCardNumber("411111");
 
+        $expectedParams = array (
+            "merchantAccount" => "YOUR_MERCHANT_ACCOUNT",
+            "cardNumber" => "411111",
+        );
+
         $result = $service->cardDetails($cardDetailsRequest);
 
-        $this->assertNotNull($result->getBrands());
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertNotNull($result->getBrands());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CardDetailsResponse::class, $result);
     }
 
     /**
@@ -1237,7 +1382,7 @@ class PaymentsApiTest extends BaseTest
      * @dataProvider successCardDetailsProvider
      * @throws \Adyen\Exception\AdyenException
      */
-    public function testCardDetailsSuccessArrayResponse($jsonFile, $httpStatus)
+    public function testCardDetailsSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
         $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $config = $this->createConfiguration();
@@ -1249,7 +1394,7 @@ class PaymentsApiTest extends BaseTest
 
         $resultArray = $service->cardDetails($cardDetailsRequest)->toArray();
 
-        $this->assertEquals(
+        self::assertEquals(
             array(
                 'brands' => array(
                     array('type' => 'visa', 'supported' => true),
@@ -1269,54 +1414,47 @@ class PaymentsApiTest extends BaseTest
 
     /**
      * @throws \Adyen\Exception\AdyenException
+     * @dataProvider successGetResultOfPaymentSessionProvider
      */
-    public function testGetResultOfPaymentSession()
+    public function testGetResultOfPaymentSessionSuccess(string $jsonFile, int $httpStatus): void
     {
         $container = [];
-        $client = $this->createMockSerializerClient(
-            'tests/Resources/Checkout/getResultOfPaymentSession-success.json',
-            200,
-            $container
-        );
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $service = new PaymentsApi($this->createConfiguration(), $client);
 
         $result = $service->getResultOfPaymentSession('CS12345678', 'X123..');
 
         $request = $container[0]['request'];
-        $this->assertEquals('GET', $request->getMethod());
-        $this->assertInstanceOf(\Adyen\Model\Checkout\SessionResultResponse::class, $result);
-        $this->assertEquals('CS12345678', $result->getId());
-        $this->assertEquals('completed', $result->getStatus());
+        self::assertEquals('GET', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\SessionResultResponse::class, $result);
+        self::assertEquals('CS12345678', $result->getId());
+        self::assertEquals('completed', $result->getStatus());
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
+     * @dataProvider successGetResultOfPaymentSessionProvider
      */
-    public function testGetResultOfPaymentSessionArrayResponse()
+    public function testGetResultOfPaymentSessionSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient(
-            'tests/Resources/Checkout/getResultOfPaymentSession-success.json',
-            200
-        );
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $service = new PaymentsApi($this->createConfiguration(), $client);
 
         $resultArray = $service->getResultOfPaymentSession('CS12345678', 'X123..')->toArray();
 
-        $this->assertEquals('CS12345678', $resultArray['id']);
-        $this->assertEquals('completed', $resultArray['status']);
+        self::assertEquals('CS12345678', $resultArray['id']);
+        self::assertEquals('completed', $resultArray['status']);
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
+     * @dataProvider successUpdateSessionProvider
      */
-    public function testUpdateSession()
+    public function testUpdateSessionSuccess(string $jsonFile, int $httpStatus): void
     {
         $container = [];
-        $client = $this->createMockSerializerClient(
-            'tests/Resources/Checkout/updateSession-success.json',
-            200,
-            $container
-        );
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $service = new PaymentsApi($this->createConfiguration(), $client);
 
         $amount = new \Adyen\Model\Checkout\Amount();
@@ -1327,12 +1465,22 @@ class PaymentsApiTest extends BaseTest
         $patchRequest->setAmount($amount);
         $patchRequest->setSessionData("Ab02b4c0!BQABAgBQvzTGGqRpQ0M...");
 
+        $expectedParams = array(
+            'amount' => array('currency' => "EUR", 'value' => 1000),
+            'sessionData' => "Ab02b4c0!BQABAgBQvzTGGqRpQ0M...",
+        );
+
         $result = $service->updateSession('CS12345678', $patchRequest);
 
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
         $request = $container[0]['request'];
-        $this->assertEquals('PATCH', $request->getMethod());
-        $this->assertInstanceOf(\Adyen\Model\Checkout\CheckoutSessionPatchSessionResponse::class, $result);
-        $this->assertNotEmpty($result->getSessionData());
+        self::assertEquals('PATCH', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CheckoutSessionPatchSessionResponse::class, $result);
+        self::assertNotEmpty($result->getSessionData());
     }
 
     public function testUpdateSessionIncludesApiKey(): void
@@ -1344,15 +1492,17 @@ class PaymentsApiTest extends BaseTest
             new CheckoutSessionPatchSessionRequest()
         );
 
-        $this->assertSame('MockAPIKey', $request->getHeaderLine('X-API-Key'));
+        self::assertSame('MockAPIKey', $request->getHeaderLine('X-API-Key'));
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
+     * @dataProvider successUpdateSessionProvider
      */
-    public function testUpdateSessionWithArray()
+    public function testUpdateSessionSuccessWithArray(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient('tests/Resources/Checkout/updateSession-success.json', 200);
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
         $service = new PaymentsApi($this->createConfiguration(), $client);
 
         $params = array(
@@ -1360,20 +1510,28 @@ class PaymentsApiTest extends BaseTest
             'sessionData' => "Ab02b4c0!BQABAgBQvzTGGqRpQ0M...",
         );
 
+        $expectedParams = $params;
+
         $result = $service->updateSession(
             'CS12345678',
             new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest($params)
         );
 
-        $this->assertNotEmpty($result['sessionData']);
+        self::assertJsonStringEqualsJsonString(
+            json_encode($expectedParams, JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+
+        self::assertNotEmpty($result['sessionData']);
     }
 
     /**
      * @throws \Adyen\Exception\AdyenException
+     * @dataProvider successUpdateSessionProvider
      */
-    public function testUpdateSessionArrayResponse()
+    public function testUpdateSessionSuccessArrayResponse(string $jsonFile, int $httpStatus): void
     {
-        $client = $this->createMockSerializerClient('tests/Resources/Checkout/updateSession-success.json', 200);
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
         $service = new PaymentsApi($this->createConfiguration(), $client);
 
         $patchRequest = new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest();
@@ -1381,6 +1539,943 @@ class PaymentsApiTest extends BaseTest
 
         $resultArray = $service->updateSession('CS12345678', $patchRequest)->toArray();
 
-        $this->assertEquals('Ab02b4c0!BQABAgBQvzTGGqRpQ0M...', $resultArray['sessionData']);
+        self::assertEquals('Ab02b4c0!BQABAgBQvzTGGqRpQ0M...', $resultArray['sessionData']);
+    }
+
+    /**
+     * @dataProvider paymentsTaxCalculationProvider
+     */
+    public function testPaymentsSendsTaxCalculation(PaymentRequest $paymentRequest, array $expectedFields): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-success.json', 200, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $service->payments($paymentRequest);
+
+        $body = json_decode((string) $container[0]['request']->getBody(), true);
+        self::assertSame('YOUR_MERCHANT_ACCOUNT', $body['merchantAccount']);
+        foreach ($expectedFields as $field => $expectedValue) {
+            self::assertArrayHasKey($field, $body);
+            self::assertJsonStringEqualsJsonString(
+                json_encode($expectedValue, JSON_THROW_ON_ERROR),
+                json_encode($body[$field], JSON_THROW_ON_ERROR)
+            );
+        }
+    }
+
+    public static function paymentsTaxCalculationProvider(): array
+    {
+        return [
+            'BR tax amounts' => [
+                (new PaymentRequest())
+                    ->setMerchantAccount('YOUR_MERCHANT_ACCOUNT')
+                    ->setTaxCalculation(
+                        (new BrTaxCalculation())
+                            ->setTaxCountryCode('BR')
+                            ->setFiscalDocument((new FiscalDocument())->setId('FD0000000000000001'))
+                            ->setTaxAmounts([
+                                (new TaxAmountEntry())
+                                    ->setType(TaxAmountEntry::TYPE_BR_CBS)
+                                    ->setTaxAmount((new Amount())->setCurrency('BRL')->setValue(900)),
+                                (new TaxAmountEntry())
+                                    ->setType(TaxAmountEntry::TYPE_BR_IBS)
+                                    ->setTaxAmount((new Amount())->setCurrency('BRL')->setValue(100)),
+                            ])
+                    ),
+                [
+                    'taxCalculation' => [
+                        'taxCountryCode' => 'BR',
+                        'fiscalDocument' => ['id' => 'FD0000000000000001'],
+                        'taxAmounts' => [
+                            ['type' => 'brCbs', 'taxAmount' => ['currency' => 'BRL', 'value' => 900]],
+                            ['type' => 'brIbs', 'taxAmount' => ['currency' => 'BRL', 'value' => 100]],
+                        ],
+                    ],
+                ],
+            ],
+            'IN tokenized calculation and shopper tax identification' => [
+                (new PaymentRequest())
+                    ->setMerchantAccount('YOUR_MERCHANT_ACCOUNT')
+                    ->setTaxCalculation(
+                        (new TokenizedTaxCalculation())
+                            ->setTaxCountryCode('IN')
+                            ->setTaxCalculationToken('TCT_0123456789abcdef')
+                    )
+                    ->setShopperTaxIdentification(
+                        (new TokenizedShopperTaxIdentification())
+                            ->setVerifiedShopperTaxIdentificationToken('VSTI_0123456789abcdef')
+                    ),
+                [
+                    'taxCalculation' => [
+                        'taxCountryCode' => 'IN',
+                        'taxCalculationToken' => 'TCT_0123456789abcdef',
+                    ],
+                    'shopperTaxIdentification' => [
+                        'verifiedShopperTaxIdentificationToken' => 'VSTI_0123456789abcdef',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    public function testSessionsSendsAndReturnsBrTaxCalculation(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/Checkout/sessions-tax-calculation-success.json',
+            201,
+            $container
+        );
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $response = $service->sessions(
+            (new CreateCheckoutSessionRequest())
+                ->setMerchantAccount('YOUR_MERCHANT_ACCOUNT')
+                ->setReference('YOUR_PAYMENT_REFERENCE')
+                ->setTaxCalculation(
+                    (new BrTaxCalculation())
+                        ->setTaxCountryCode('BR')
+                        ->setFiscalDocument((new FiscalDocument())->setId('FD0000000000000001'))
+                )
+        );
+
+        $body = json_decode((string) $container[0]['request']->getBody(), true);
+        self::assertSame('YOUR_PAYMENT_REFERENCE', $body['reference']);
+        self::assertJsonStringEqualsJsonString(
+            json_encode([
+                'taxCountryCode' => 'BR',
+                'fiscalDocument' => ['id' => 'FD0000000000000001'],
+            ], JSON_THROW_ON_ERROR),
+            json_encode($body['taxCalculation'], JSON_THROW_ON_ERROR)
+        );
+
+        $taxCalculation = $response->getTaxCalculation();
+        self::assertInstanceOf(BrTaxCalculation::class, $taxCalculation);
+        self::assertSame('BR', $taxCalculation->getTaxCountryCode());
+        self::assertSame('FD0000000000000001', $taxCalculation->getFiscalDocument()->getId());
+        self::assertCount(2, $taxCalculation->getTaxAmounts());
+        self::assertSame(TaxAmountEntry::TYPE_BR_CBS, $taxCalculation->getTaxAmounts()[0]->getType());
+        self::assertSame(900, $taxCalculation->getTaxAmounts()[0]->getTaxAmount()->getValue());
+        self::assertSame(TaxAmountEntry::TYPE_BR_IBS, $taxCalculation->getTaxAmounts()[1]->getType());
+        self::assertSame('BRL', $taxCalculation->getTaxAmounts()[1]->getTaxAmount()->getCurrency());
+    }
+
+    public function testUpdateSessionSendsLineItemsSplitsAndReturnUrl(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/Checkout/updateSession-success.json',
+            200,
+            $container
+        );
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $service->updateSession(
+            'CS12345678',
+            (new CheckoutSessionPatchSessionRequest())
+                ->setSessionData('Ab02b4c0!BQABAgBQvzTGGqRpQ0M...')
+                ->setReturnUrl(self::RETURN_URL)
+                ->setLineItems([
+                    (new SessionPatchLineItem())
+                        ->setId('Item #1')
+                        ->setDescription('Red shoes')
+                        ->setQuantity(2)
+                        ->setAmountIncludingTax(500),
+                ])
+                ->setSplits([
+                    (new SessionPatchSplit())
+                        ->setType('BalanceAccount')
+                        ->setAccount('BA00000000000000000000001')
+                        ->setReference('YOUR_SPLIT_REFERENCE')
+                        ->setAmount((new SessionPatchSplitAmount())->setCurrency('EUR')->setValue(1000)),
+                ])
+        );
+
+        $request = $container[0]['request'];
+        self::assertSame('PATCH', $request->getMethod());
+        self::assertSame('https://checkout-test.adyen.com/v72/sessions/CS12345678', (string) $request->getUri());
+        self::assertJsonStringEqualsJsonString(
+            json_encode([
+                'sessionData' => 'Ab02b4c0!BQABAgBQvzTGGqRpQ0M...',
+                'returnUrl' => self::RETURN_URL,
+                'lineItems' => [
+                    ['id' => 'Item #1', 'description' => 'Red shoes', 'quantity' => 2, 'amountIncludingTax' => 500],
+                ],
+                'splits' => [
+                    [
+                        'type' => 'BalanceAccount',
+                        'account' => 'BA00000000000000000000001',
+                        'reference' => 'YOUR_SPLIT_REFERENCE',
+                        'amount' => ['currency' => 'EUR', 'value' => 1000],
+                    ],
+                ],
+            ], JSON_THROW_ON_ERROR),
+            (string) $request->getBody()
+        );
+    }
+
+    public function testCardDetailsSendsStoredPaymentMethodFields(): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/Checkout/cardDetails-success.json',
+            200,
+            $container
+        );
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $service->cardDetails(
+            (new CardDetailsRequest())
+                ->setMerchantAccount('YOUR_MERCHANT_ACCOUNT')
+                ->setShopperReference('YOUR_SHOPPER_REFERENCE')
+                ->setStoredPaymentMethodId('8315050000000000')
+        );
+
+        self::assertJsonStringEqualsJsonString(
+            json_encode([
+                'merchantAccount' => 'YOUR_MERCHANT_ACCOUNT',
+                'shopperReference' => 'YOUR_SHOPPER_REFERENCE',
+                'storedPaymentMethodId' => '8315050000000000',
+            ], JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+    }
+
+    public function testPaymentsOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->payments(
+                new \Adyen\Model\Checkout\PaymentRequest()
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    /**
+     * @dataProvider successPaymentMethodsProvider
+     */
+    public function testPaymentMethodsSendsExpectedUrlOnTest(string $jsonFile, int $httpStatus): void
+    {
+
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createConfiguration();
+        $service = new PaymentsApi($config, $client);
+
+        $service->paymentMethods(new PaymentMethodsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://checkout-test.adyen.com/v72/paymentMethods',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successPaymentMethodsProvider
+     */
+    public function testPaymentMethodsSendsExpectedUrlOnLive(string $jsonFile, int $httpStatus): void
+    {
+
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createLiveConfiguration();
+        $service = new PaymentsApi($config, $client);
+
+        $service->paymentMethods(new PaymentMethodsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/paymentMethods',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successPaymentMethodsProvider
+     */
+    public function testPaymentMethodsSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+        $service = new PaymentsApi($config, $client);
+
+        [$result, $statusCode, $headers] = $service->paymentMethodsWithHttpInfo(new PaymentMethodsRequest());
+        self::assertNotNull($result->getPaymentMethods());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentMethodsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successPaymentMethodsProvider
+     */
+    public function testPaymentMethodsAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->paymentMethodsAsync(new PaymentMethodsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+        self::assertNotNull($result->getPaymentMethods());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentMethodsResponse::class, $result);
+    }
+
+    /**
+     * @dataProvider successPaymentMethodsProvider
+     */
+    public function testPaymentMethodsAsyncSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->paymentMethodsAsyncWithHttpInfo(new PaymentMethodsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        [$result, $statusCode, $headers] = $promise->wait();
+        self::assertNotNull($result->getPaymentMethods());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentMethodsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successPaymentsDetailsProvider
+     */
+    public function testPaymentsDetailsSendsExpectedUrlOnTest(string $jsonFile, int $httpStatus): void
+    {
+        // create Checkout client
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->paymentsDetails(new \Adyen\Model\Checkout\PaymentDetailsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://checkout-test.adyen.com/v72/payments/details',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successPaymentsDetailsProvider
+     */
+    public function testPaymentsDetailsSendsExpectedUrlOnLive(string $jsonFile, int $httpStatus): void
+    {
+        // create Checkout client
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createLiveConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->paymentsDetails(new \Adyen\Model\Checkout\PaymentDetailsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/payments/details',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successPaymentsDetailsProvider
+     */
+    public function testPaymentsDetailsSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        // create Checkout client
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $paymentCompletionDetails = new \Adyen\Model\Checkout\PaymentCompletionDetails();
+        $paymentCompletionDetails->setMD('sdfsdfsdf...');
+        $paymentCompletionDetails->setPaRes('sdkfhskdjfsdf...');
+
+        $paymentDetailsRequest = new \Adyen\Model\Checkout\PaymentDetailsRequest();
+        $paymentDetailsRequest->setPaymentData('Ab02b4c0!BQABAgCJN1wRZuGJmq8dMncmypvknj9s7l5Tj...');
+        $paymentDetailsRequest->setDetails($paymentCompletionDetails);
+
+        [$result, $statusCode, $headers] = $service->paymentsDetailsWithHttpInfo($paymentDetailsRequest);
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentDetailsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successPaymentsDetailsProvider
+     */
+    public function testPaymentsDetailsAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        // create Checkout client
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->paymentsDetailsAsync(new \Adyen\Model\Checkout\PaymentDetailsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentDetailsResponse::class, $result);
+    }
+
+    /**
+     * @dataProvider successPaymentsDetailsProvider
+     */
+    public function testPaymentsDetailsAsyncSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        // create Checkout client
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->paymentsDetailsAsyncWithHttpInfo(new \Adyen\Model\Checkout\PaymentDetailsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        [$result, $statusCode, $headers] = $promise->wait();
+        self::assertEquals('Authorised', $result->getResultCode());
+        self::assertInstanceOf(\Adyen\Model\Checkout\PaymentDetailsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    public function testPaymentsDetailsOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->paymentsDetails(
+                new \Adyen\Model\Checkout\PaymentDetailsRequest()
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public function testPaymentsDetailsAsyncOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->paymentsDetailsAsync(
+                new \Adyen\Model\Checkout\PaymentDetailsRequest()
+            )->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    /**
+     * @dataProvider successSessionsProvider
+     */
+    public function testSessionsSendsExpectedUrlOnTest(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->sessions(new \Adyen\Model\Checkout\CreateCheckoutSessionRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://checkout-test.adyen.com/v72/sessions',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successSessionsProvider
+     */
+    public function testSessionsSendsExpectedUrlOnLive(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createLiveConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->sessions(new \Adyen\Model\Checkout\CreateCheckoutSessionRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/sessions',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successSessionsProvider
+     */
+    public function testSessionsSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $amount = new \Adyen\Model\Checkout\Amount();
+        $amount->setCurrency("EUR");
+        $amount->setValue(100);
+
+        $createCheckoutSessionRequest = new \Adyen\Model\Checkout\CreateCheckoutSessionRequest();
+        $createCheckoutSessionRequest->setMerchantAccount("YOUR_MERCHANT_ACCOUNT");
+        $createCheckoutSessionRequest->setAmount($amount);
+        $createCheckoutSessionRequest->setReturnUrl('https://your-company.com/checkout?shopperOrder=12xy..');
+        $createCheckoutSessionRequest->setReference('YOUR_PAYMENT_REFERENCE');
+        $createCheckoutSessionRequest->setCountryCode('NL');
+
+        [$result, $statusCode, $headers] = $service->sessionsWithHttpInfo($createCheckoutSessionRequest);
+
+        self::assertNotNull($result->getSessionData());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CreateCheckoutSessionResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successSessionsProvider
+     */
+    public function testSessionsAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->sessionsAsync(new \Adyen\Model\Checkout\CreateCheckoutSessionRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+
+        self::assertNotNull($result->getSessionData());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CreateCheckoutSessionResponse::class, $result);
+    }
+
+    /**
+     * @dataProvider successSessionsProvider
+     */
+    public function testSessionsAsyncSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->sessionsAsyncWithHttpInfo(new \Adyen\Model\Checkout\CreateCheckoutSessionRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        [$result, $statusCode, $headers] = $promise->wait();
+
+        self::assertNotNull($result->getSessionData());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CreateCheckoutSessionResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    public function testSessionsOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->sessions(
+                new \Adyen\Model\Checkout\CreateCheckoutSessionRequest()
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public function testSessionsAsyncOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->sessionsAsync(
+                new \Adyen\Model\Checkout\CreateCheckoutSessionRequest()
+            )->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    /**
+     * @dataProvider successCardDetailsProvider
+     */
+    public function testCardDetailsSendsExpectedUrlOnTest(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->cardDetails(new \Adyen\Model\Checkout\CardDetailsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://checkout-test.adyen.com/v72/cardDetails',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successCardDetailsProvider
+     */
+    public function testCardDetailsSendsExpectedUrlOnLive(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $config = $this->createLiveConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $service->cardDetails(new \Adyen\Model\Checkout\CardDetailsRequest());
+
+        $request = $container[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame(
+            'https://mycompany-checkout-live.adyenpayments.com/checkout/v72/cardDetails',
+            (string) $request->getUri()
+        );
+    }
+
+    /**
+     * @dataProvider successCardDetailsProvider
+     */
+    public function testCardDetailsSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $cardDetailsRequest = new \Adyen\Model\Checkout\CardDetailsRequest();
+        $cardDetailsRequest->setMerchantAccount("YOUR_MERCHANT_ACCOUNT");
+        $cardDetailsRequest->setCardNumber("411111");
+
+        [$result, $statusCode, $headers] = $service->cardDetailsWithHttpInfo($cardDetailsRequest);
+
+        self::assertNotNull($result->getBrands());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CardDetailsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successCardDetailsProvider
+     */
+    public function testCardDetailsAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->cardDetailsAsync(new \Adyen\Model\Checkout\CardDetailsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+
+        self::assertNotNull($result->getBrands());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CardDetailsResponse::class, $result);
+    }
+
+    /**
+     * @dataProvider successCardDetailsProvider
+     */
+    public function testCardDetailsAsyncSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus);
+        $config = $this->createConfiguration();
+
+        $service = new PaymentsApi($config, $client);
+
+        $promise = $service->cardDetailsAsyncWithHttpInfo(new \Adyen\Model\Checkout\CardDetailsRequest());
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        [$result, $statusCode, $headers] = $promise->wait();
+
+        self::assertNotNull($result->getBrands());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CardDetailsResponse::class, $result);
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    public function testCardDetailsOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->cardDetails(
+                new \Adyen\Model\Checkout\CardDetailsRequest()
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public function testCardDetailsAsyncOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->cardDetailsAsync(
+                new \Adyen\Model\Checkout\CardDetailsRequest()
+            )->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public static function successGetResultOfPaymentSessionProvider(): array
+    {
+        return [
+            ['tests/Resources/Checkout/getResultOfPaymentSession-success.json', 200],
+        ];
+    }
+
+    /**
+     * @dataProvider successGetResultOfPaymentSessionProvider
+     */
+    public function testGetResultOfPaymentSessionSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        [$result, $statusCode, $headers] = $service->getResultOfPaymentSessionWithHttpInfo('CS12345678', 'X123..');
+
+        $request = $container[0]['request'];
+        self::assertEquals('GET', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\SessionResultResponse::class, $result);
+        self::assertEquals('CS12345678', $result->getId());
+        self::assertEquals('completed', $result->getStatus());
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successGetResultOfPaymentSessionProvider
+     */
+    public function testGetResultOfPaymentSessionAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $promise = $service->getResultOfPaymentSessionAsync('CS12345678', 'X123..');
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+
+        $request = $container[0]['request'];
+        self::assertEquals('GET', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\SessionResultResponse::class, $result);
+        self::assertEquals('CS12345678', $result->getId());
+        self::assertEquals('completed', $result->getStatus());
+    }
+
+    public function testGetResultOfPaymentSessionOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->getResultOfPaymentSession(
+                'CS12345678',
+                'X123..'
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public function testGetResultOfPaymentSessionAsyncOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->getResultOfPaymentSessionAsync(
+                'CS12345678',
+                'X123..'
+            )->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public static function successUpdateSessionProvider(): array
+    {
+        return [
+            ['tests/Resources/Checkout/updateSession-success.json', 200],
+        ];
+    }
+
+    /**
+     * @dataProvider successUpdateSessionProvider
+     */
+    public function testUpdateSessionSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $amount = new \Adyen\Model\Checkout\Amount();
+        $amount->setCurrency("EUR");
+        $amount->setValue(1000);
+
+        $patchRequest = new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest();
+        $patchRequest->setAmount($amount);
+        $patchRequest->setSessionData("Ab02b4c0!BQABAgBQvzTGGqRpQ0M...");
+
+        [$result, $statusCode, $headers] = $service->updateSessionWithHttpInfo('CS12345678', $patchRequest);
+
+        $request = $container[0]['request'];
+        self::assertEquals('PATCH', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CheckoutSessionPatchSessionResponse::class, $result);
+        self::assertNotEmpty($result->getSessionData());
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    /**
+     * @dataProvider successUpdateSessionProvider
+     */
+    public function testUpdateSessionAsyncSuccessReturnsModel(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $amount = new \Adyen\Model\Checkout\Amount();
+        $amount->setCurrency("EUR");
+        $amount->setValue(1000);
+
+        $patchRequest = new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest();
+        $patchRequest->setAmount($amount);
+        $patchRequest->setSessionData("Ab02b4c0!BQABAgBQvzTGGqRpQ0M...");
+
+        $promise = $service->updateSessionAsync('CS12345678', $patchRequest);
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        $result = $promise->wait();
+
+        $request = $container[0]['request'];
+        self::assertEquals('PATCH', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CheckoutSessionPatchSessionResponse::class, $result);
+        self::assertNotEmpty($result->getSessionData());
+    }
+
+    /**
+     * @dataProvider successUpdateSessionProvider
+     */
+    public function testUpdateSessionAsyncSuccessWithHttpInfo(string $jsonFile, int $httpStatus): void
+    {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, $httpStatus, $container);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        $amount = new \Adyen\Model\Checkout\Amount();
+        $amount->setCurrency("EUR");
+        $amount->setValue(1000);
+
+        $patchRequest = new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest();
+        $patchRequest->setAmount($amount);
+        $patchRequest->setSessionData("Ab02b4c0!BQABAgBQvzTGGqRpQ0M...");
+
+        $promise = $service->updateSessionAsyncWithHttpInfo('CS12345678', $patchRequest);
+
+        self::assertInstanceOf(PromiseInterface::class, $promise);
+        [$result, $statusCode, $headers] = $promise->wait();
+
+        $request = $container[0]['request'];
+        self::assertEquals('PATCH', $request->getMethod());
+        self::assertInstanceOf(\Adyen\Model\Checkout\CheckoutSessionPatchSessionResponse::class, $result);
+        self::assertNotEmpty($result->getSessionData());
+        self::assertSame($httpStatus, $statusCode);
+        self::assertEmpty($headers);
+    }
+
+    public function testUpdateSessionOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->updateSession(
+                'CS12345678',
+                new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest()
+            );
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    public function testUpdateSessionAsyncOnErrorResponseThrows(): void
+    {
+        $client = $this->createMockSerializerClient('tests/Resources/Checkout/payments-forbidden.json', 403);
+        $service = new PaymentsApi($this->createConfiguration(), $client);
+
+        try {
+            $service->updateSessionAsync(
+                'CS12345678',
+                new \Adyen\Model\Checkout\CheckoutSessionPatchSessionRequest()
+            )->wait();
+            self::fail('Expected AdyenException to be thrown');
+        } catch (AdyenException $exception) {
+            $this->assertForbiddenException($exception);
+        }
+    }
+
+    private function assertForbiddenException(AdyenException $exception): void
+    {
+        self::assertSame(403, $exception->getStatusCode());
+        self::assertSame('Forbidden', $exception->getMessage());
+        self::assertNotNull($exception->getError());
+        self::assertSame('010', $exception->getError()->getErrorCode());
+        self::assertSame('security', $exception->getError()->getErrorType());
     }
 }
