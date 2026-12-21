@@ -17,11 +17,13 @@ use Adyen\Model\LegalEntityManagement\LegalEntityAssociation;
 use Adyen\Model\LegalEntityManagement\LegalEntityInfo;
 use Adyen\Model\LegalEntityManagement\LegalEntityInfoRequiredType;
 use Adyen\Model\LegalEntityManagement\Name;
+use Adyen\Model\LegalEntityManagement\Organization;
 use Adyen\Model\LegalEntityManagement\RemediatingAction;
 use Adyen\Model\LegalEntityManagement\SourceOfFunds;
 use Adyen\Model\LegalEntityManagement\TaxInformation;
 use Adyen\Model\LegalEntityManagement\Trust;
 use Adyen\Model\LegalEntityManagement\UndefinedBeneficiary;
+use Adyen\Model\LegalEntityManagement\UnincorporatedPartnership;
 use Adyen\Model\LegalEntityManagement\VerificationError;
 use Adyen\Model\LegalEntityManagement\VerificationErrors;
 use Adyen\Model\LegalEntityManagement\WebData;
@@ -34,6 +36,109 @@ use GuzzleHttp\Promise\PromiseInterface;
 
 class LegalEntitiesApiTest extends BaseTest
 {
+    /**
+     * @dataProvider residentialAddressIndicatorProvider
+     */
+    public function testResidentialAddressIndicatorSerializesFromArray(
+        string $modelClass,
+        string $entityType,
+        array $data,
+        string $expectedJson
+    ): void {
+        $model = new $modelClass($data);
+
+        self::assertSame($data['residentialAddressIndicator'] ?? null, $model->getResidentialAddressIndicator());
+        $this->assertResidentialAddressIndicatorRequest($model, $entityType, $expectedJson);
+    }
+
+    /**
+     * @dataProvider residentialAddressIndicatorProvider
+     */
+    public function testResidentialAddressIndicatorSerializesFromSetter(
+        string $modelClass,
+        string $entityType,
+        array $data,
+        string $expectedJson
+    ): void {
+        $model = new $modelClass();
+        if (array_key_exists('residentialAddressIndicator', $data)) {
+            $model->setResidentialAddressIndicator($data['residentialAddressIndicator']);
+        }
+
+        self::assertSame($data['residentialAddressIndicator'] ?? null, $model->getResidentialAddressIndicator());
+        $this->assertResidentialAddressIndicatorRequest($model, $entityType, $expectedJson);
+    }
+
+    public static function residentialAddressIndicatorProvider(): array
+    {
+        return [
+            'organization true' => [
+                Organization::class, LegalEntityInfoRequiredType::TYPE_ORGANIZATION,
+                ['residentialAddressIndicator' => true],
+                '{"type":"organization","organization":{"residentialAddressIndicator":true}}',
+            ],
+            'organization false' => [
+                Organization::class, LegalEntityInfoRequiredType::TYPE_ORGANIZATION,
+                ['residentialAddressIndicator' => false],
+                '{"type":"organization","organization":{"residentialAddressIndicator":false}}',
+            ],
+            'organization omitted' => [
+                Organization::class, LegalEntityInfoRequiredType::TYPE_ORGANIZATION, [],
+                '{"type":"organization","organization":{}}',
+            ],
+            'organization explicit null' => [
+                Organization::class, LegalEntityInfoRequiredType::TYPE_ORGANIZATION,
+                ['residentialAddressIndicator' => null],
+                '{"type":"organization","organization":{"residentialAddressIndicator":null}}',
+            ],
+            'partnership true' => [
+                UnincorporatedPartnership::class, LegalEntityInfoRequiredType::TYPE_UNINCORPORATED_PARTNERSHIP,
+                ['residentialAddressIndicator' => true],
+                '{"type":"unincorporatedPartnership",'
+                    . '"unincorporatedPartnership":{"residentialAddressIndicator":true}}',
+            ],
+            'partnership false' => [
+                UnincorporatedPartnership::class, LegalEntityInfoRequiredType::TYPE_UNINCORPORATED_PARTNERSHIP,
+                ['residentialAddressIndicator' => false],
+                '{"type":"unincorporatedPartnership",'
+                    . '"unincorporatedPartnership":{"residentialAddressIndicator":false}}',
+            ],
+            'partnership omitted' => [
+                UnincorporatedPartnership::class, LegalEntityInfoRequiredType::TYPE_UNINCORPORATED_PARTNERSHIP, [],
+                '{"type":"unincorporatedPartnership","unincorporatedPartnership":{}}',
+            ],
+            'partnership explicit null' => [
+                UnincorporatedPartnership::class, LegalEntityInfoRequiredType::TYPE_UNINCORPORATED_PARTNERSHIP,
+                ['residentialAddressIndicator' => null],
+                '{"type":"unincorporatedPartnership",'
+                    . '"unincorporatedPartnership":{"residentialAddressIndicator":null}}',
+            ],
+        ];
+    }
+
+    private function assertResidentialAddressIndicatorRequest(
+        Organization|UnincorporatedPartnership $model,
+        string $entityType,
+        string $expectedJson
+    ): void {
+        $container = [];
+        $client = $this->createMockSerializerClient(
+            'tests/Resources/LegalEntityManagement/create-legal-entity-response.json',
+            200,
+            $container
+        );
+        $service = new LegalEntitiesApi($this->createConfiguration(), $client);
+        $request = (new LegalEntityInfoRequiredType())->setType($entityType);
+        if ($model instanceof Organization) {
+            $request->setOrganization($model);
+        } else {
+            $request->setUnincorporatedPartnership($model);
+        }
+
+        $service->createLegalEntity($request);
+
+        self::assertJsonStringEqualsJsonString($expectedJson, (string) $container[0]['request']->getBody());
+    }
     /**
      * @dataProvider successCheckLegalEntitysVerificationErrorsProvider
      */
@@ -486,7 +591,7 @@ class LegalEntitiesApiTest extends BaseTest
         $response = $service->createLegalEntity($request);
 
         self::assertJsonStringEqualsJsonString(
-            json_encode($this->createLegalEntityRequestData(), JSON_THROW_ON_ERROR),
+            file_get_contents('tests/Resources/LegalEntityManagement/create-legal-entity-request.json'),
             (string) $container[0]['request']->getBody()
         );
         $this->assertLegalEntityResponse($response);
@@ -509,7 +614,7 @@ class LegalEntitiesApiTest extends BaseTest
         $response = $service->createLegalEntity(new LegalEntityInfoRequiredType($params));
 
         self::assertJsonStringEqualsJsonString(
-            json_encode($this->createLegalEntityRequestData(), JSON_THROW_ON_ERROR),
+            file_get_contents('tests/Resources/LegalEntityManagement/create-legal-entity-request.json'),
             (string) $container[0]['request']->getBody()
         );
         $this->assertLegalEntityArray($response);
@@ -1143,7 +1248,7 @@ class LegalEntitiesApiTest extends BaseTest
         $response = $service->updateLegalEntity('id', $request);
 
         self::assertJsonStringEqualsJsonString(
-            json_encode($this->updateLegalEntityRequestData(), JSON_THROW_ON_ERROR),
+            file_get_contents('tests/Resources/LegalEntityManagement/update-legal-entity-request.json'),
             (string) $container[0]['request']->getBody()
         );
         $this->assertUpdateLegalEntityResponse($response);
@@ -1166,7 +1271,7 @@ class LegalEntitiesApiTest extends BaseTest
         $response = $service->updateLegalEntity('id', new LegalEntityInfo($params));
 
         self::assertJsonStringEqualsJsonString(
-            json_encode($this->updateLegalEntityRequestData(), JSON_THROW_ON_ERROR),
+            file_get_contents('tests/Resources/LegalEntityManagement/update-legal-entity-request.json'),
             (string) $container[0]['request']->getBody()
         );
         $this->assertUpdateLegalEntityArray($response);

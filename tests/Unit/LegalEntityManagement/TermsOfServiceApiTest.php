@@ -19,6 +19,54 @@ use GuzzleHttp\Promise\PromiseInterface;
 class TermsOfServiceApiTest extends BaseTest
 {
     /**
+     * @dataProvider newTermsOfServiceTypeProvider
+     */
+    public function testGetTermsOfServiceDocumentSupportsNewTypes(
+        string $requestType,
+        string $responseType,
+        string $expectedType,
+        string $jsonFile
+    ): void {
+        $container = [];
+        $client = $this->createMockSerializerClient($jsonFile, 200, $container);
+        $service = new TermsOfServiceApi($this->createConfiguration(), $client);
+        $request = (new GetTermsOfServiceDocumentRequest())->setType($requestType)->setLanguage('en');
+
+        self::assertContains($expectedType, $request->getTypeAllowableValues());
+        self::assertSame($expectedType, $requestType);
+        $response = $service->getTermsOfServiceDocument('LE123', $request);
+
+        self::assertJsonStringEqualsJsonString(
+            json_encode(['type' => $expectedType, 'language' => 'en'], JSON_THROW_ON_ERROR),
+            (string) $container[0]['request']->getBody()
+        );
+        self::assertInstanceOf(GetTermsOfServiceDocumentResponse::class, $response);
+        self::assertContains($expectedType, $response->getTypeAllowableValues());
+        self::assertSame($expectedType, $responseType);
+        self::assertSame($responseType, $response->getType());
+        self::assertSame($expectedType, $response['type']);
+        self::assertSame($expectedType, $response->toArray()['type']);
+        self::assertSame('dGVzdA==', $response->getDocument());
+    }
+
+    public static function newTermsOfServiceTypeProvider(): array
+    {
+        return [
+            'capital cash advance' => [
+                GetTermsOfServiceDocumentRequest::TYPE_ADYEN_CAPITAL_CASH_ADVANCE,
+                GetTermsOfServiceDocumentResponse::TYPE_ADYEN_CAPITAL_CASH_ADVANCE,
+                'adyenCapitalCashAdvance',
+                'tests/Resources/LegalEntityManagement/terms-of-service-capital-cash-advance-success.json',
+            ],
+            'direct debit' => [
+                GetTermsOfServiceDocumentRequest::TYPE_DIRECT_DEBIT,
+                GetTermsOfServiceDocumentResponse::TYPE_DIRECT_DEBIT,
+                'directDebit',
+                'tests/Resources/LegalEntityManagement/terms-of-service-direct-debit-success.json',
+            ],
+        ];
+    }
+    /**
      * @dataProvider successAcceptTermsOfServiceProvider
      */
     public function testAcceptTermsOfServiceSendsExpectedUrlOnTest(string $jsonFile, int $httpStatus): void
