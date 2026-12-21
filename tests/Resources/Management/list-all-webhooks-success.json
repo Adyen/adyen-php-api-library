@@ -43,7 +43,7 @@
             "active": true,
             "communicationFormat": "soap",
             "type": "test",
-            "url": "http://www.adyen.com"
+            "url": "https://www.adyen.com"
         }
     ],
     "itemsTotal": 100,

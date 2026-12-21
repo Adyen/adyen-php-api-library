@@ -1235,7 +1235,7 @@ class WebhooksMerchantLevelApiTest extends BaseTest
         self::assertSame(true, $response->getActive());
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $response->getCommunicationFormat());
         self::assertSame('test', $response->getType());
-        self::assertSame('http://www.adyen.com', $response->getUrl());
+        self::assertSame('https://www.adyen.com', $response->getUrl());
     }
 
     private function assertWebhookArray(array|Webhook $response): void
@@ -1258,7 +1258,7 @@ class WebhooksMerchantLevelApiTest extends BaseTest
         self::assertSame(true, $response['active']);
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $response['communicationFormat']);
         self::assertSame('test', $response['type']);
-        self::assertSame('http://www.adyen.com', $response['url']);
+        self::assertSame('https://www.adyen.com', $response['url']);
     }
 
     private function assertListWebhooksResponse(ListWebhooksResponse $response): void
@@ -1310,7 +1310,7 @@ class WebhooksMerchantLevelApiTest extends BaseTest
         self::assertSame(true, $dataItem->getActive());
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $dataItem->getCommunicationFormat());
         self::assertSame('test', $dataItem->getType());
-        self::assertSame('http://www.adyen.com', $dataItem->getUrl());
+        self::assertSame('https://www.adyen.com', $dataItem->getUrl());
         self::assertSame(100, $response->getItemsTotal());
         self::assertSame(100, $response->getPagesTotal());
     }
@@ -1350,7 +1350,7 @@ class WebhooksMerchantLevelApiTest extends BaseTest
         self::assertSame(true, $dataItem['active']);
         self::assertSame(Webhook::COMMUNICATION_FORMAT_SOAP, $dataItem['communicationFormat']);
         self::assertSame('test', $dataItem['type']);
-        self::assertSame('http://www.adyen.com', $dataItem['url']);
+        self::assertSame('https://www.adyen.com', $dataItem['url']);
         self::assertSame(100, $response['itemsTotal']);
         self::assertSame(100, $response['pagesTotal']);
     }
