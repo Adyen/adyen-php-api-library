@@ -26,6 +26,12 @@ class Room implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_NUMBER_OF_NIGHTS = 'numberOfNights';
+    public const JSON_PROPERTY_RATE = 'rate';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -311,7 +317,7 @@ class Room implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets rate
      *
-     * @param int|null $rate Room rate per night, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.room[N].rate`
+     * @param int|null $rate Room rate per night, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * **additionalData key:** `lodging.room[N].rate`
      *
      * @return self
      */

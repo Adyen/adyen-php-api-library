@@ -26,6 +26,15 @@ class Healthcare implements ModelInterface, ArrayAccess, \JsonSerializable
     public const DISCRIMINATOR = null;
 
     /**
+     * JSON field names of this model's properties.
+     */
+    public const JSON_PROPERTY_DENTAL_VALUE = 'dentalValue';
+    public const JSON_PROPERTY_OTHER_MEDICAL_VALUE = 'otherMedicalValue';
+    public const JSON_PROPERTY_PRESCRIPTION_VALUE = 'prescriptionValue';
+    public const JSON_PROPERTY_TOTAL_HEALTHCARE_VALUE = 'totalHealthcareValue';
+    public const JSON_PROPERTY_VISION_PRESCRIPTION_VALUE = 'visionPrescriptionValue';
+
+    /**
       * The original name of the model.
       *
       * @var string
@@ -380,7 +389,7 @@ class Healthcare implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets totalHealthcareValue
      *
-     * @param int $totalHealthcareValue The total healthcare amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000
+     * @param int $totalHealthcareValue The total healthcare amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * Must not be less than the sum of the positive values of prescriptionValue, visionPrescriptionValue, dentalValue, and otherMedicalValue. Zero and negative sub-amounts do not contribute to this sum. * Must not exceed the payment amount.
      *
      * @return self
      */
