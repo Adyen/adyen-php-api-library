@@ -58,7 +58,7 @@ class BaseServiceTest extends TestCase
         );
     }
 
-    public function libraryIdentityApplicationNames(): array
+    public static function libraryIdentityApplicationNames(): array
     {
         return [[''], ['MyShopApp']];
     }
