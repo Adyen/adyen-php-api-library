@@ -47,13 +47,6 @@ use {{modelPackage}}\ObjectSerializer;
      * @var HeaderSelector
      */
     protected $headerSelector;
-{{#adyenHasOperationServers}}
-
-    /**
-     * @var int|null Host index. Null means the host is selected by the configured environment.
-     */
-    protected $hostIndex;
-{{/adyenHasOperationServers}}
 
     /**
      * @var string Base url
@@ -75,17 +68,12 @@ use {{modelPackage}}\ObjectSerializer;
      * @param Configuration|null $config
      * @param ClientInterface|null $client Custom HTTP client. Its timeout settings are preserved.
      * @param HeaderSelector|null $selector
-{{#adyenHasOperationServers}}
-     * @param int|null $hostIndex (Optional) host index to select the list of hosts if defined in the OpenAPI spec.
-     *                            If null, the host matching the configured environment is selected.
-{{/adyenHasOperationServers}}
      * @throws \{{invokerPackage}}\Exception\AdyenException
      */
     public function __construct(
         ?Configuration $config = null,
         ?ClientInterface $client = null,
-        ?HeaderSelector $selector = null{{#adyenHasOperationServers}},
-        ?int $hostIndex = null{{/adyenHasOperationServers}}
+        ?HeaderSelector $selector = null
     ) {
         $this->config = $config ?: Configuration::getDefaultConfiguration();
         parent::__construct($this->config);
@@ -95,35 +83,10 @@ use {{modelPackage}}\ObjectSerializer;
             \GuzzleHttp\RequestOptions::CONNECT_TIMEOUT => $this->config->getConnectionTimeout(),
         ]);
         $this->headerSelector = $selector ?: new HeaderSelector();
-{{#adyenHasOperationServers}}
-        $this->hostIndex = $hostIndex;
-{{/adyenHasOperationServers}}
 
         // Create the baseUrl based on live/test and optional live-url-prefix
         $this->baseURL = $this->createBaseUrl(self::BASE_URL);
     }
-{{#adyenHasOperationServers}}
-
-    /**
-     * Set the host index
-     *
-     * @param int|null $hostIndex Host index. Null restores selection by configured environment.
-     */
-    public function setHostIndex(?int $hostIndex): void
-    {
-        $this->hostIndex = $hostIndex;
-    }
-
-    /**
-     * Get the host index
-     *
-     * @return int|null Host index
-     */
-    public function getHostIndex()
-    {
-        return $this->hostIndex;
-    }
-{{/adyenHasOperationServers}}
 
     /**
      * @return Configuration
@@ -787,7 +750,7 @@ use {{modelPackage}}\ObjectSerializer;
         $hostSettings = $this->getHostSettingsFor{{operationId}}();
         $operationHost = $this->resolveOperationHost(
             $hostSettings,
-            $hostIndex ?? $this->hostIndex,
+            $hostIndex,
             $variables,
             self::BASE_URL
         );
