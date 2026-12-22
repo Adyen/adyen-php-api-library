@@ -1,7 +1,7 @@
-{{^vendorExtensions.x-adyen-has-oneof-interfaces}}
+{{^vendorExtensions.x-adyen-oneof-interfaces.0}}
 class {{classname}} {{#parentSchema}}extends {{{parent}}}{{/parentSchema}}{{^parentSchema}}implements ModelInterface, ArrayAccess, \JsonSerializable{{/parentSchema}}
-{{/vendorExtensions.x-adyen-has-oneof-interfaces}}
-{{#vendorExtensions.x-adyen-has-oneof-interfaces}}
+{{/vendorExtensions.x-adyen-oneof-interfaces.0}}
+{{#vendorExtensions.x-adyen-oneof-interfaces.0}}
 class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSchema}}{{^parentSchema}}implements
     ModelInterface,
     ArrayAccess,
@@ -9,7 +9,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
 {{#vendorExtensions.x-adyen-oneof-interfaces}}
     {{.}}{{^-last}},{{/-last}}
 {{/vendorExtensions.x-adyen-oneof-interfaces}}
-{{/vendorExtensions.x-adyen-has-oneof-interfaces}}
+{{/vendorExtensions.x-adyen-oneof-interfaces.0}}
 {
     public const DISCRIMINATOR = {{#discriminator}}'{{discriminatorName}}'{{/discriminator}}{{^discriminator}}null{{/discriminator}};
 {{#discriminator}}

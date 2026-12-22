@@ -1,14 +1,9 @@
 /**
  * Common type of a oneOf property and the models it can be deserialized into.
  *
- * Deserialization returns the model selected by the `{{vendorExtensions.x-adyen-oneof-discriminator}}` discriminator.
- * When the value is missing or unknown, it returns the wrapper model instead.
- *
- * Implemented by:
- * - {{vendorExtensions.x-adyen-oneof-wrapper}} (wrapper)
-{{#vendorExtensions.x-adyen-oneof-variants}}
- * - {{.}}
-{{/vendorExtensions.x-adyen-oneof-variants}}
+ * Implemented by {{vendorExtensions.x-adyen-oneof-wrapper}} and each of its oneOf variants. Deserialization
+ * returns the variant selected by the discriminator, or {{vendorExtensions.x-adyen-oneof-wrapper}} when
+ * the discriminator value is missing or unknown.
  *
  * @package  {{modelPackage}}
  */
