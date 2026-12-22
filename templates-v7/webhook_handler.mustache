@@ -23,6 +23,18 @@ class {{serviceName}}Handler
     private const WEBHOOK_CLASSES = [
 {{#models}}{{#model.vendorExtensions.x-webhook-root}}        {{model.name}}::class,
 {{/model.vendorExtensions.x-webhook-root}}{{/models}}    ];
+{{#adyenHasUntypedWebhookRoots}}
+
+    /**
+     * Webhook models whose payloads have no `type` attribute, with the required fields that
+     * identify them
+     */
+    private const UNTYPED_WEBHOOK_CLASSES = [
+{{#adyenUntypedWebhookRoots}}        {{className}}::class => [
+{{#requiredFields}}            '{{{.}}}',
+{{/requiredFields}}        ],
+{{/adyenUntypedWebhookRoots}}    ];
+{{/adyenHasUntypedWebhookRoots}}
 
     /**
      * Maps webhook event types to model classes, built once per process on first use
@@ -74,9 +86,30 @@ class {{serviceName}}Handler
 
         return $this->deserializeField($class);
     }
-{{/model.vendorExtensions.x-webhook-root}}{{/models}}
+{{/model.vendorExtensions.x-webhook-root}}{{/models}}{{#models}}{{#model.vendorExtensions.x-adyen-untyped-webhook-root}}
+    /**
+     * Gets the {{model.name}} from the webhook payload
+     *
+     * @return {{model.name}}|null the deserialized webhook model, or null if the payload
+     *                             is a different event type or cannot be parsed
+     */
+    public function get{{model.name}}(): ?{{model.name}}
+    {
+        $class = $this->resolveWebhookClass();
+
+        if ($class !== {{model.name}}::class) {
+            return null;
+        }
+
+        return $this->deserializeField($class);
+    }
+{{/model.vendorExtensions.x-adyen-untyped-webhook-root}}{{/models}}
     /**
      * Decodes the payload, reads its `type` attribute, and returns the matching webhook class
+{{#adyenHasUntypedWebhookRoots}}
+     *
+     * Payloads without a `type` attribute are matched by their required fields instead.
+{{/adyenHasUntypedWebhookRoots}}
      *
      * @return string|null the webhook model class name, or null if the payload is not valid
      *                     JSON, has no `type` attribute, or carries an unknown event type
@@ -91,6 +124,13 @@ class {{serviceName}}Handler
         }
 
         if (!isset($jsonPayload['type'])) {
+{{#adyenHasUntypedWebhookRoots}}
+            $class = self::findUntypedWebhookClass($jsonPayload);
+            if ($class !== null) {
+                return $class;
+            }
+
+{{/adyenHasUntypedWebhookRoots}}
             error_log("Could not parse {{serviceName}}Handler webhook payload: 'type' attribute not found");
             return null;
         }
@@ -138,6 +178,30 @@ class {{serviceName}}Handler
 
         return self::$typeClassMap[$type] ?? null;
     }
+{{#adyenHasUntypedWebhookRoots}}
+
+    /**
+     * Returns the webhook class for a payload without a `type` attribute
+     *
+     * A class matches when the payload contains all of its required fields. The payload is
+     * only matched when exactly one class fits, so an ambiguous payload is not guessed.
+     *
+     * @param array $jsonPayload the decoded webhook payload
+     *
+     * @return string|null the webhook model class name, or null if no single class matches
+     */
+    private static function findUntypedWebhookClass(array $jsonPayload): ?string
+    {
+        $matches = [];
+        foreach (self::UNTYPED_WEBHOOK_CLASSES as $class => $requiredFields) {
+            if (array_diff($requiredFields, array_keys($jsonPayload)) === []) {
+                $matches[] = $class;
+            }
+        }
+
+        return count($matches) === 1 ? $matches[0] : null;
+    }
+{{/adyenHasUntypedWebhookRoots}}
 
     /**
      * Deserializes the payload into the specified class
