@@ -2,12 +2,24 @@
 
 namespace Adyen\Tests\Unit;
 
+use Adyen\Client;
 use Adyen\Configuration;
 use Adyen\Environment;
 use Adyen\Tests\TestCase;
 
 class ConfigurationTest extends TestCase
 {
+    public function testLibraryIdentityMatchesClient(): void
+    {
+        $configuration = new Configuration();
+
+        self::assertSame(Client::LIB_NAME, Configuration::LIB_NAME);
+        self::assertSame(Client::LIB_VERSION, Configuration::LIB_VERSION);
+        self::assertSame(Client::LIB_NAME, $configuration->getLibraryName());
+        self::assertSame(Client::LIB_VERSION, $configuration->getLibraryVersion());
+        self::assertSame(Client::LIB_NAME . '/' . Client::LIB_VERSION, $configuration->getUserAgent());
+    }
+
     /**
      * @covers \Adyen\Configuration::__construct
      */
