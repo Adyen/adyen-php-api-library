@@ -175,20 +175,132 @@ class Configuration
     protected ?array $merchantApplication = null;
 
     /**
+     * Constructor options and the method each one is applied with.
+     *
+     * Every option maps to the setter of the same name, except `apiKey` and `apiKeyPrefix`,
+     * whose setters take a scheme name as well as a value.
+     */
+    private const CONSTRUCTOR_OPTIONS = [
+        'adyenApiKey' => 'setAdyenApiKey',
+        'apiKey' => 'applyApiKeyOption',
+        'apiKeyPrefix' => 'applyApiKeyPrefixOption',
+        'accessToken' => 'setAccessToken',
+        'booleanFormatForQueryString' => 'setBooleanFormatForQueryString',
+        'username' => 'setUsername',
+        'password' => 'setPassword',
+        'timeout' => 'setTimeout',
+        'connectionTimeout' => 'setConnectionTimeout',
+        'debug' => 'setDebug',
+        'debugFile' => 'setDebugFile',
+        'tempFolderPath' => 'setTempFolderPath',
+        'certFile' => 'setCertFile',
+        'keyFile' => 'setKeyFile',
+        'environment' => 'setEnvironment',
+        'applicationName' => 'setApplicationName',
+        'liveEndpointUrlPrefix' => 'setLiveEndpointUrlPrefix',
+        'region' => 'setRegion',
+        'adyenPaymentSource' => 'setAdyenPaymentSource',
+        'externalPlatform' => 'setExternalPlatform',
+        'merchantApplication' => 'setMerchantApplication',
+    ];
+
+    /**
      * Constructor
      *
-     * @param array|null $params
+     * Each option is applied with the setter of the same name. The supported options are
+     * adyenApiKey, apiKey, apiKeyPrefix, accessToken, booleanFormatForQueryString, username,
+     * password, timeout, connectionTimeout, debug, debugFile, tempFolderPath, certFile, keyFile,
+     * environment, applicationName, liveEndpointUrlPrefix, region, adyenPaymentSource,
+     * externalPlatform and merchantApplication.
+     *
+     * `apiKey` takes either a string, which sets the Adyen API key, or a non-empty map of API
+     * key identifiers to keys. `apiKeyPrefix` takes a non-empty map of API key identifiers to
+     * prefixes.
+     *
+     * @param array<string, mixed>|null $params Configuration options
+     * @throws \InvalidArgumentException when an option is unknown or an API key option is malformed
+     * @throws \Adyen\Exception\AdyenException when the environment or region option is not supported
      */
     public function __construct(?array $params = null)
     {
         $this->tempFolderPath = sys_get_temp_dir();
 
         foreach ($params ?? [] as $key => $value) {
-            $setter = 'set' . ucfirst($key);
-            if (method_exists($this, $setter)) {
-                $this->{$setter}($value);
+            if (!is_string($key) || !array_key_exists($key, self::CONSTRUCTOR_OPTIONS)) {
+                throw new \InvalidArgumentException(
+                    "Unknown configuration option \"$key\". Supported options: " .
+                    implode(', ', array_keys(self::CONSTRUCTOR_OPTIONS))
+                );
+            }
+
+            $this->{self::CONSTRUCTOR_OPTIONS[$key]}($value);
+        }
+    }
+
+    /**
+     * Applies the `apiKey` constructor option
+     *
+     * @param mixed $value the Adyen API key, or a non-empty map of API key identifiers to keys
+     * @throws \InvalidArgumentException when the value is neither a string nor such a map
+     */
+    private function applyApiKeyOption($value): void
+    {
+        if (is_string($value)) {
+            $this->setAdyenApiKey($value);
+            return;
+        }
+
+        if (!self::isStringMap($value)) {
+            throw new \InvalidArgumentException(
+                'The "apiKey" option must be a string or a non-empty map of string API key identifiers ' .
+                'to string keys.'
+            );
+        }
+
+        foreach ($value as $apiKeyIdentifier => $key) {
+            $this->setApiKey($apiKeyIdentifier, $key);
+        }
+    }
+
+    /**
+     * Applies the `apiKeyPrefix` constructor option
+     *
+     * @param mixed $value a non-empty map of API key identifiers to prefixes
+     * @throws \InvalidArgumentException when the value is not such a map
+     */
+    private function applyApiKeyPrefixOption($value): void
+    {
+        if (!self::isStringMap($value)) {
+            throw new \InvalidArgumentException(
+                'The "apiKeyPrefix" option must be a non-empty map of string API key identifiers ' .
+                'to string prefixes.'
+            );
+        }
+
+        foreach ($value as $apiKeyIdentifier => $prefix) {
+            $this->setApiKeyPrefix($apiKeyIdentifier, $prefix);
+        }
+    }
+
+    /**
+     * Whether the value is a non-empty array with only string keys and string values
+     *
+     * The check runs before any setter is called because, without strict types, PHP would
+     * silently turn an integer key such as the 0 of ['secret'] into the identifier '0'.
+     */
+    private static function isStringMap($value): bool
+    {
+        if (!is_array($value) || $value === []) {
+            return false;
+        }
+
+        foreach ($value as $key => $item) {
+            if (!is_string($key) || !is_string($item)) {
+                return false;
             }
         }
+
+        return true;
     }
 
     /**
@@ -541,12 +653,12 @@ class Configuration
      *
      * @param string $environment
      * @return $this
-     * @throws AdyenException
+     * @throws \Adyen\Exception\AdyenException when the environment is not test or live
      */
     public function setEnvironment(string $environment): self
     {
         if (!in_array($environment, [Environment::TEST, Environment::LIVE], true)) {
-            throw new AdyenException(
+            throw new \Adyen\Exception\AdyenException(
                 "This environment does not exist, use " .
                 Environment::TEST . ' or ' . Environment::LIVE
             );
