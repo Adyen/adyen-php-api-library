@@ -14,7 +14,6 @@ class Configuration
 
     /**
      * Library identity, sent with every request as identification headers.
-     * The release script updates the authoritative identity in Client.
      */
     public const LIB_NAME = Client::LIB_NAME;
     public const LIB_VERSION = Client::LIB_VERSION;
