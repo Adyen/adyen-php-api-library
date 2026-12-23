@@ -14,10 +14,9 @@ class Configuration
 
     /**
      * Library identity, sent with every request as identification headers.
-     * The release script bumps LIB_VERSION here.
      */
-    public const LIB_NAME = 'adyen-php-api-library';
-    public const LIB_VERSION = '30.0.2';
+    public const LIB_NAME = Client::LIB_NAME;
+    public const LIB_VERSION = Client::LIB_VERSION;
 
     /**
      * @var Configuration
@@ -467,7 +466,7 @@ class Configuration
 
     /**
      * Gets the User-Agent for HTTP requests: the application name (if set) followed by
-     * the library name and version, e.g. "MyShopApp adyen-php-api-library/30.0.2"
+     * the library name and version, e.g. "MyShopApp adyen-php-api-library/<version>"
      *
      * @return string user agent
      */
