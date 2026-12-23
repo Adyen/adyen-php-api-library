@@ -243,7 +243,7 @@ class Configuration
      * @param mixed $value the Adyen API key, or a non-empty map of API key identifiers to keys
      * @throws \InvalidArgumentException when the value is neither a string nor such a map
      */
-    private function applyApiKeyOption($value): void
+    private function applyApiKeyOption(mixed $value): void
     {
         if (is_string($value)) {
             $this->setAdyenApiKey($value);
@@ -268,7 +268,7 @@ class Configuration
      * @param mixed $value a non-empty map of API key identifiers to prefixes
      * @throws \InvalidArgumentException when the value is not such a map
      */
-    private function applyApiKeyPrefixOption($value): void
+    private function applyApiKeyPrefixOption(mixed $value): void
     {
         if (!self::isStringMap($value)) {
             throw new \InvalidArgumentException(
@@ -288,7 +288,7 @@ class Configuration
      * The check runs before any setter is called because, without strict types, PHP would
      * silently turn an integer key such as the 0 of ['secret'] into the identifier '0'.
      */
-    private static function isStringMap($value): bool
+    private static function isStringMap(mixed $value): bool
     {
         if (!is_array($value) || $value === []) {
             return false;
