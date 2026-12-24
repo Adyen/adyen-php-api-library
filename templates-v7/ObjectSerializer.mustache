@@ -532,13 +532,36 @@ class ObjectSerializer
             // If a discriminator is defined and the wire value maps to a
             // generated model, deserialize as that model instead.
             $discriminator = $class::DISCRIMINATOR;
-            if (!empty($discriminator) && isset($data->{$discriminator}) && is_string($data->{$discriminator})) {
+            if (!empty($discriminator) && is_object($data) && isset($data->{$discriminator}) && is_string($data->{$discriminator})) {
                 if (defined(ltrim($class, '\\') . '::DISCRIMINATOR_MAPPING')) {
                     $mappedModel = $class::DISCRIMINATOR_MAPPING[$data->{$discriminator}] ?? null;
                     if ($mappedModel !== null && class_exists($mappedModel)) {
                         $class = $mappedModel;
                     }
                 }
+            }
+
+            if (interface_exists($class)) {
+                $wireValue = (is_object($data) && !empty($discriminator) && isset($data->{$discriminator}))
+                    ? $data->{$discriminator}
+                    : null;
+                if (is_bool($wireValue)) {
+                    $wireDescription = $wireValue ? 'true' : 'false';
+                } elseif (is_scalar($wireValue)) {
+                    $wireDescription = "'" . $wireValue . "'";
+                } else {
+                    $wireDescription = gettype($wireValue);
+                }
+                error_log(
+                    sprintf(
+                        "%s: unexpected discriminator '%s' value %s - returning the raw data as an array",
+                        $class,
+                        (string) $discriminator,
+                        $wireDescription
+                    )
+                );
+                // Keep variants added to the API after this SDK release instead of failing the whole response.
+                return json_decode((string) json_encode($data), true);
             }
 
             /** @var ModelInterface $instance */

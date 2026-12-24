@@ -1,0 +1,18 @@
+{{^isEnum}}
+{{^parentSchema}}
+use \ArrayAccess;
+{{/parentSchema}}
+{{/isEnum}}
+use \{{modelPackage}}\ObjectSerializer;
+
+/**
+ * {{classname}} Class Doc Comment
+ *
+{{#description}}
+ * @description {{.}}
+{{/description}}
+ * @package  {{modelPackage}}
+{{^isEnum}}
+ * @implements \ArrayAccess<string, mixed>
+{{/isEnum}}
+ */

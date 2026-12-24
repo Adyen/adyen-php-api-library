@@ -4,7 +4,7 @@ namespace Adyen\Tests\Unit\BalancePlatform;
 
 use Adyen\Exception\AdyenException;
 use Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequest;
-use Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequestAccountIdentification;
+use Adyen\Model\BalancePlatform\IbanAccountIdentification;
 use Adyen\Service\BalancePlatform\BankAccountValidationApi;
 use Adyen\Tests\Unit\BaseTest;
 
@@ -64,8 +64,8 @@ class BankAccountValidationApiTest extends BaseTest
         );
         $service = new BankAccountValidationApi($this->createConfiguration(), $client);
 
-        $accountIdentification = (new BankAccountIdentificationValidationRequestAccountIdentification())
-            ->setType(BankAccountIdentificationValidationRequestAccountIdentification::TYPE_IBAN)
+        $accountIdentification = (new IbanAccountIdentification())
+            ->setType(IbanAccountIdentification::TYPE_IBAN)
             ->setIban('NL13TEST0123456789')
             ->setBic('TESTNL2A');
 
