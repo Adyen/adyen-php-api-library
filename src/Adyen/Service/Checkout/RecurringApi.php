@@ -58,11 +58,6 @@ class RecurringApi extends BaseService
     protected $headerSelector;
 
     /**
-     * @var int|null Host index. Null means the host is selected by the configured environment.
-     */
-    protected $hostIndex;
-
-    /**
      * @var string Base url
      */
     protected $baseURL;
@@ -89,15 +84,12 @@ class RecurringApi extends BaseService
      * @param Configuration|null $config
      * @param ClientInterface|null $client Custom HTTP client. Its timeout settings are preserved.
      * @param HeaderSelector|null $selector
-     * @param int|null $hostIndex (Optional) host index to select the list of hosts if defined in the OpenAPI spec.
-     *                            If null, the host matching the configured environment is selected.
      * @throws \Adyen\Exception\AdyenException
      */
     public function __construct(
         ?Configuration $config = null,
         ?ClientInterface $client = null,
-        ?HeaderSelector $selector = null,
-        ?int $hostIndex = null
+        ?HeaderSelector $selector = null
     ) {
         $this->config = $config ?: Configuration::getDefaultConfiguration();
         parent::__construct($this->config);
@@ -107,30 +99,9 @@ class RecurringApi extends BaseService
             \GuzzleHttp\RequestOptions::CONNECT_TIMEOUT => $this->config->getConnectionTimeout(),
         ]);
         $this->headerSelector = $selector ?: new HeaderSelector();
-        $this->hostIndex = $hostIndex;
 
         // Create the baseUrl based on live/test and optional live-url-prefix
         $this->baseURL = $this->createBaseUrl(self::BASE_URL);
-    }
-
-    /**
-     * Set the host index
-     *
-     * @param int|null $hostIndex Host index. Null restores selection by configured environment.
-     */
-    public function setHostIndex(?int $hostIndex): void
-    {
-        $this->hostIndex = $hostIndex;
-    }
-
-    /**
-     * Get the host index
-     *
-     * @return int|null Host index
-     */
-    public function getHostIndex()
-    {
-        return $this->hostIndex;
     }
 
     /**
