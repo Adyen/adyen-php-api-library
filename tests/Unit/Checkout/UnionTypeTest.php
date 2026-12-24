@@ -62,15 +62,25 @@ class UnionTypeTest extends TestCase
     }
 
     /**
-     * Unknown and missing action types use the original union fallback model.
+     * Unknown and missing action types fail cleanly once PaymentResponseAction is an interface,
+     * and fall back to the concrete union class before regeneration.
      */
-    public function testUnknownAndMissingActionsUseFallbackModel(): void
+    public function testUnknownAndMissingActionsHandleUnmappedTypes(): void
     {
         foreach ([(object) ['type' => 'future-action'], (object) []] as $data) {
-            $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
+            if (interface_exists(PaymentResponseAction::class)) {
+                try {
+                    CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
+                    self::fail('Expected UnexpectedValueException for unmapped PaymentResponseAction');
+                } catch (\UnexpectedValueException $e) {
+                    self::assertStringContainsString(PaymentResponseAction::class, $e->getMessage());
+                }
+            } else {
+                $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
 
-            self::assertInstanceOf(PaymentResponseAction::class, $action);
-            self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($action));
+                self::assertInstanceOf(PaymentResponseAction::class, $action);
+                self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($action));
+            }
         }
     }
 

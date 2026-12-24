@@ -532,13 +532,28 @@ class ObjectSerializer
             // If a discriminator is defined and the wire value maps to a
             // generated model, deserialize as that model instead.
             $discriminator = $class::DISCRIMINATOR;
-            if (!empty($discriminator) && isset($data->{$discriminator}) && is_string($data->{$discriminator})) {
+            if (!empty($discriminator) && is_object($data) && isset($data->{$discriminator}) && is_string($data->{$discriminator})) {
                 if (defined(ltrim($class, '\\') . '::DISCRIMINATOR_MAPPING')) {
                     $mappedModel = $class::DISCRIMINATOR_MAPPING[$data->{$discriminator}] ?? null;
                     if ($mappedModel !== null && class_exists($mappedModel)) {
                         $class = $mappedModel;
                     }
                 }
+            }
+
+            if (interface_exists($class)) {
+                $wireValue = (is_object($data) && !empty($discriminator) && isset($data->{$discriminator}))
+                    ? $data->{$discriminator}
+                    : null;
+                $wireDescription = is_scalar($wireValue) ? "'" . $wireValue . "'" : gettype($wireValue);
+                throw new \UnexpectedValueException(
+                    sprintf(
+                        "Cannot deserialize %s: unknown or missing discriminator '%s' value %s",
+                        $class,
+                        (string) $discriminator,
+                        $wireDescription
+                    )
+                );
             }
 
             /** @var ModelInterface $instance */

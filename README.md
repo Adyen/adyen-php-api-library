@@ -96,10 +96,10 @@ $client->setTimeout(30);
 $service = new \Adyen\Service\Checkout\PaymentsApi($client);
 
 // Create PaymentMethod object
-$paymentMethod = new \Adyen\Model\Checkout\CheckoutPaymentMethod();
+$paymentMethod = new \Adyen\Model\Checkout\CardDetails();
 $paymentMethod
     ->setType("scheme")
-    ->setEncryptedBankAccountNumber("test_4111111111111111")
+    ->setEncryptedCardNumber("test_4111111111111111")
     ->setEncryptedExpiryMonth("test_03")
     ->setEncryptedExpiryYear("test_2030")
     ->setEncryptedSecurityCode("test_737");
