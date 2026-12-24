@@ -62,19 +62,19 @@ class UnionTypeTest extends TestCase
     }
 
     /**
-     * Unknown and missing action types fail cleanly once PaymentResponseAction is an interface,
-     * and fall back to the concrete union class before regeneration.
+     * Unknown and missing action types come back as raw arrays with a logged warning once
+     * PaymentResponseAction is an interface, and fall back to the concrete union class before regeneration.
      */
     public function testUnknownAndMissingActionsHandleUnmappedTypes(): void
     {
         foreach ([(object) ['type' => 'future-action'], (object) []] as $data) {
             if (interface_exists(PaymentResponseAction::class)) {
-                try {
-                    CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
-                    self::fail('Expected UnexpectedValueException for unmapped PaymentResponseAction');
-                } catch (\UnexpectedValueException $e) {
-                    self::assertStringContainsString(PaymentResponseAction::class, $e->getMessage());
-                }
+                $log = $this->captureErrorLog(function () use ($data, &$action) {
+                    $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
+                });
+
+                self::assertSame((array) $data, $action);
+                self::assertStringContainsString(PaymentResponseAction::class, $log);
             } else {
                 $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
 
@@ -82,6 +82,33 @@ class UnionTypeTest extends TestCase
                 self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($action));
             }
         }
+    }
+
+    /**
+     * An action type added to the API after this release does not break the payment response,
+     * and its data is passed through unchanged.
+     */
+    public function testUnknownActionInPaymentResponseIsKeptAsArray(): void
+    {
+        if (!interface_exists(PaymentResponseAction::class)) {
+            self::markTestSkipped('PaymentResponseAction is not yet generated as an interface');
+        }
+
+        $json = '{"action":{"type":"future-action","url":"https://example.com","data":{"MD":"abc"}},'
+            . '"resultCode":"RedirectShopper"}';
+        $log = $this->captureErrorLog(function () use ($json, &$response) {
+            $response = CheckoutObjectSerializer::deserialize(json_decode($json), PaymentResponse::class);
+        });
+
+        self::assertStringContainsString(PaymentResponseAction::class, $log);
+        self::assertStringContainsString("'future-action'", $log);
+        self::assertSame('RedirectShopper', $response->getResultCode());
+        self::assertSame('future-action', $response->getAction()['type']);
+        self::assertSame('abc', $response->getAction()['data']['MD']);
+        self::assertSame(
+            $json,
+            json_encode(CheckoutObjectSerializer::sanitizeForSerialization($response), JSON_UNESCAPED_SLASHES)
+        );
     }
 
     /**
@@ -124,5 +151,22 @@ class UnionTypeTest extends TestCase
         self::assertInstanceOf(CardDonations::class, $method);
         self::assertSame('test-card', $method->getEncryptedCardNumber());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($method));
+    }
+
+    private function captureErrorLog(callable $operation): string
+    {
+        $originalErrorLog = (string) ini_get('error_log');
+        $log = tempnam(sys_get_temp_dir(), 'adyen-union-');
+        self::assertIsString($log);
+
+        try {
+            ini_set('error_log', $log);
+            $operation();
+
+            return (string) file_get_contents($log);
+        } finally {
+            ini_set('error_log', $originalErrorLog);
+            unlink($log);
+        }
     }
 }

@@ -109,17 +109,21 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('40-00-04', $decoded['sortCode']);
     }
 
-    // Unknown wire value: throw on interface unions, fall back on concrete models.
+    // Unknown wire value: raw array on interface unions, fall back on concrete models.
     public function testUnknownDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"type":"someFutureType","accountNumber":"12345678"}');
 
         if (interface_exists(MandateBankAccountAccountIdentification::class)) {
-            $this->expectException(\UnexpectedValueException::class);
-            ConfigurationWebhooksObjectSerializer::deserialize(
-                $payload,
-                MandateBankAccountAccountIdentification::class
-            );
+            $log = $this->captureErrorLog(function () use ($payload, &$result) {
+                $result = ConfigurationWebhooksObjectSerializer::deserialize(
+                    $payload,
+                    MandateBankAccountAccountIdentification::class
+                );
+            });
+
+            $this->assertSame(['type' => 'someFutureType', 'accountNumber' => '12345678'], $result);
+            $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
             return;
         }
 
@@ -132,17 +136,21 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('12345678', $result->getAccountNumber());
     }
 
-    // Missing wire value: throw on interface unions, stay on concrete models.
+    // Missing wire value: raw array on interface unions, stay on concrete models.
     public function testMissingDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"accountNumber":"12345678"}');
 
         if (interface_exists(MandateBankAccountAccountIdentification::class)) {
-            $this->expectException(\UnexpectedValueException::class);
-            ConfigurationWebhooksObjectSerializer::deserialize(
-                $payload,
-                MandateBankAccountAccountIdentification::class
-            );
+            $log = $this->captureErrorLog(function () use ($payload, &$result) {
+                $result = ConfigurationWebhooksObjectSerializer::deserialize(
+                    $payload,
+                    MandateBankAccountAccountIdentification::class
+                );
+            });
+
+            $this->assertSame(['accountNumber' => '12345678'], $result);
+            $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
             return;
         }
 
@@ -231,22 +239,33 @@ class DiscriminatorDeserializationTest extends TestCase
     /**
      * @dataProvider unsupportedCheckoutPaymentMethodProvider
      */
-    public function testGeneratedCheckoutPaymentMethodRejectsUnmappedDiscriminators(string $paymentMethodJson): void
-    {
+    public function testGeneratedCheckoutPaymentMethodReturnsRawDataForUnmappedDiscriminators(
+        string $paymentMethodJson,
+        string $expectedLogFragment
+    ): void {
         if (!interface_exists(CheckoutPaymentMethod::class)) {
             $this->markTestSkipped('CheckoutPaymentMethod is not yet generated as an interface');
         }
 
-        $this->expectException(\UnexpectedValueException::class);
-        CheckoutObjectSerializer::deserialize(json_decode($paymentMethodJson), CheckoutPaymentMethod::class);
+        $log = $this->captureErrorLog(function () use ($paymentMethodJson, &$result) {
+            $result = CheckoutObjectSerializer::deserialize(
+                json_decode($paymentMethodJson),
+                CheckoutPaymentMethod::class
+            );
+        });
+
+        $this->assertSame(json_decode($paymentMethodJson, true), $result);
+        $this->assertStringContainsString(CheckoutPaymentMethod::class, $log);
+        $this->assertStringContainsString($expectedLogFragment, $log);
     }
 
     public static function unsupportedCheckoutPaymentMethodProvider(): array
     {
         return [
-            'unknown discriminator value' => ['{"type":"unknown_future_method"}'],
-            'missing discriminator' => ['{"encryptedCardNumber":"test"}'],
-            'non-string discriminator' => ['{"type":123}'],
+            'unknown discriminator value' => ['{"type":"unknown_future_method"}', "value 'unknown_future_method'"],
+            'missing discriminator' => ['{"encryptedCardNumber":"test"}', 'value NULL'],
+            'non-string discriminator' => ['{"type":123}', "value '123'"],
+            'boolean discriminator' => ['{"type":false}', 'value false'],
         ];
     }
 
@@ -277,5 +296,22 @@ class DiscriminatorDeserializationTest extends TestCase
             '{"type":"iban","iban":"TEST-IBAN"}',
             (string) json_encode($model)
         );
+    }
+
+    private function captureErrorLog(callable $operation): string
+    {
+        $originalErrorLog = (string) ini_get('error_log');
+        $log = tempnam(sys_get_temp_dir(), 'adyen-discriminator-');
+        $this->assertIsString($log);
+
+        try {
+            ini_set('error_log', $log);
+            $operation();
+
+            return (string) file_get_contents($log);
+        } finally {
+            ini_set('error_log', $originalErrorLog);
+            unlink($log);
+        }
     }
 }
