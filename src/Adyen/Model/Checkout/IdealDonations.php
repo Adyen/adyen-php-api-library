@@ -21,9 +21,15 @@ use \Adyen\Model\Checkout\ObjectSerializer;
  * @package  Adyen\Model\Checkout
  * @implements \ArrayAccess<string, mixed>
  */
-class IdealDonations implements ModelInterface, ArrayAccess, \JsonSerializable
+class IdealDonations implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    DonationPaymentMethod
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
