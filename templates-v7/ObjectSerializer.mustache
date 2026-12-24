@@ -545,15 +545,23 @@ class ObjectSerializer
                 $wireValue = (is_object($data) && !empty($discriminator) && isset($data->{$discriminator}))
                     ? $data->{$discriminator}
                     : null;
-                $wireDescription = is_scalar($wireValue) ? "'" . $wireValue . "'" : gettype($wireValue);
-                throw new \UnexpectedValueException(
+                if (is_bool($wireValue)) {
+                    $wireDescription = $wireValue ? 'true' : 'false';
+                } elseif (is_scalar($wireValue)) {
+                    $wireDescription = "'" . $wireValue . "'";
+                } else {
+                    $wireDescription = gettype($wireValue);
+                }
+                error_log(
                     sprintf(
-                        "Cannot deserialize %s: unknown or missing discriminator '%s' value %s",
+                        "%s: unexpected discriminator '%s' value %s - returning the raw data as an array",
                         $class,
                         (string) $discriminator,
                         $wireDescription
                     )
                 );
+                // Keep variants added to the API after this SDK release instead of failing the whole response.
+                return json_decode((string) json_encode($data), true);
             }
 
             /** @var ModelInterface $instance */
