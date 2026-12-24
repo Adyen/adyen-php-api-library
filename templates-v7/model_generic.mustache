@@ -1,29 +1,17 @@
-{{^vendorExtensions.x-adyen-oneof-interfaces.0}}
+{{^vendorExtensions.x-implements.0}}
 class {{classname}} {{#parentSchema}}extends {{{parent}}}{{/parentSchema}}{{^parentSchema}}implements ModelInterface, ArrayAccess, \JsonSerializable{{/parentSchema}}
-{{/vendorExtensions.x-adyen-oneof-interfaces.0}}
-{{#vendorExtensions.x-adyen-oneof-interfaces.0}}
+{{/vendorExtensions.x-implements.0}}
+{{#vendorExtensions.x-implements.0}}
 class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSchema}}{{^parentSchema}}implements
     ModelInterface,
     ArrayAccess,
     \JsonSerializable,{{/parentSchema}}
-{{#vendorExtensions.x-adyen-oneof-interfaces}}
+{{#vendorExtensions.x-implements}}
     {{.}}{{^-last}},{{/-last}}
-{{/vendorExtensions.x-adyen-oneof-interfaces}}
-{{/vendorExtensions.x-adyen-oneof-interfaces.0}}
+{{/vendorExtensions.x-implements}}
+{{/vendorExtensions.x-implements.0}}
 {
-    public const DISCRIMINATOR = {{#discriminator}}'{{discriminatorName}}'{{/discriminator}}{{^discriminator}}null{{/discriminator}};
-{{#discriminator}}
-
-    /**
-      * Mapping of discriminator values to model class names.
-      *
-      * @var string[]
-      */
-    public const DISCRIMINATOR_MAPPING = [
-        {{#mappedModels}}'{{mappingName}}' => '{{modelPackage}}\{{modelName}}',{{^-last}}
-        {{/-last}}{{/mappedModels}}
-    ];
-{{/discriminator}}
+{{>model_discriminator}}
 {{#vars}}
 {{#-first}}
 
@@ -332,7 +320,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Gets {{name}}
      *
-     * @return {{#vendorExtensions.x-adyen-doc-type}}{{{.}}}{{/vendorExtensions.x-adyen-doc-type}}{{^vendorExtensions.x-adyen-doc-type}}{{{dataType}}}{{/vendorExtensions.x-adyen-doc-type}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
+     * @return {{{dataType}}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
     {{#deprecated}}
      * @deprecated
     {{/deprecated}}
@@ -345,7 +333,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Sets {{name}}
      *
-     * @param {{#vendorExtensions.x-adyen-doc-type}}{{{.}}}{{/vendorExtensions.x-adyen-doc-type}}{{^vendorExtensions.x-adyen-doc-type}}{{{dataType}}}{{/vendorExtensions.x-adyen-doc-type}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}} ${{name}}{{#description}} {{{.}}}{{/description}}{{^description}} {{{name}}}{{/description}}
+     * @param {{{dataType}}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}} ${{name}}{{#description}} {{{.}}}{{/description}}{{^description}} {{{name}}}{{/description}}
      *
      * @return self
     {{#deprecated}}

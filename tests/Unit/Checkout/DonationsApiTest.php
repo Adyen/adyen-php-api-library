@@ -25,7 +25,7 @@ namespace Adyen\Tests\Unit\Checkout;
 
 use Adyen\Exception\AdyenException;
 use Adyen\Model\Checkout\DonationPaymentRequest;
-use Adyen\Model\Checkout\DonationPaymentMethod;
+use Adyen\Model\Checkout\CardDonations;
 use Adyen\Service\Checkout\DonationsApi;
 use Adyen\Tests\Unit\BaseTest;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -178,7 +178,7 @@ class DonationsApiTest extends BaseTest
         $amount->setCurrency("BRL");
         $amount->setValue(1250);
 
-        $paymentMethod = new \Adyen\Model\Checkout\DonationPaymentMethod();
+        $paymentMethod = new CardDonations();
         $paymentMethod->setType("scheme");
         $paymentMethod->setEncryptedCardNumber('test_4111111111111111');
         $paymentMethod->setEncryptedExpiryMonth('test_03');
@@ -420,7 +420,7 @@ class DonationsApiTest extends BaseTest
         $amount->setCurrency("BRL");
         $amount->setValue(1250);
 
-        $paymentMethod = new \Adyen\Model\Checkout\DonationPaymentMethod();
+        $paymentMethod = new CardDonations();
         $paymentMethod->setType("scheme");
         $paymentMethod->setEncryptedCardNumber('test_4111111111111111');
         $paymentMethod->setEncryptedExpiryMonth('test_03');

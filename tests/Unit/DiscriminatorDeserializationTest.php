@@ -109,10 +109,19 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('40-00-04', $decoded['sortCode']);
     }
 
-    // Unknown wire value: fall back to the declared model (forward compatibility).
-    public function testUnknownDiscriminatorValueFallsBackToDeclaredModel(): void
+    // Unknown wire value: throw on interface unions, fall back on concrete models.
+    public function testUnknownDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"type":"someFutureType","accountNumber":"12345678"}');
+
+        if (interface_exists(MandateBankAccountAccountIdentification::class)) {
+            $this->expectException(\UnexpectedValueException::class);
+            ConfigurationWebhooksObjectSerializer::deserialize(
+                $payload,
+                MandateBankAccountAccountIdentification::class
+            );
+            return;
+        }
 
         $result = ConfigurationWebhooksObjectSerializer::deserialize(
             $payload,
@@ -123,10 +132,19 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('12345678', $result->getAccountNumber());
     }
 
-    // Missing wire value: stay on the declared model.
-    public function testMissingDiscriminatorValueStaysOnDeclaredModel(): void
+    // Missing wire value: throw on interface unions, stay on concrete models.
+    public function testMissingDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"accountNumber":"12345678"}');
+
+        if (interface_exists(MandateBankAccountAccountIdentification::class)) {
+            $this->expectException(\UnexpectedValueException::class);
+            ConfigurationWebhooksObjectSerializer::deserialize(
+                $payload,
+                MandateBankAccountAccountIdentification::class
+            );
+            return;
+        }
 
         $result = ConfigurationWebhooksObjectSerializer::deserialize(
             $payload,
@@ -180,15 +198,56 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('ukLocal', $model->getType());
     }
 
-    // Declared unions and allOf base models carry no default type: neither a
-    // class name, an internal generator name, nor a default inherited from
-    // one of the alternatives.
+    // Concrete allOf base models (and pre-regeneration union wrappers) carry no
+    // default type: neither a class name, an internal generator name, nor a
+    // default inherited from one of the alternatives.
     public function testUnionModelHasNoDefaultType(): void
     {
-        $this->assertNull((new PaymentResponseAction())->getType());
         $this->assertNull((new ShopperIdPaymentMethod())->getType());
-        $this->assertNull((new CheckoutPaymentMethod())->getType());
-        $this->assertNull((new DonationPaymentMethod())->getType());
+        foreach ([
+            PaymentResponseAction::class,
+            CheckoutPaymentMethod::class,
+            DonationPaymentMethod::class,
+        ] as $unionClass) {
+            if (!interface_exists($unionClass)) {
+                $this->assertNull((new $unionClass())->getType());
+            }
+        }
+    }
+
+    public function testDeserializesCheckoutPaymentMethodToCardDetails(): void
+    {
+        $payload = json_decode('{"type":"scheme","encryptedCardNumber":"test-card"}');
+
+        $paymentMethod = CheckoutObjectSerializer::deserialize($payload, CheckoutPaymentMethod::class);
+
+        $this->assertInstanceOf(\Adyen\Model\Checkout\CardDetails::class, $paymentMethod);
+        $this->assertSame('test-card', $paymentMethod->getEncryptedCardNumber());
+        if (interface_exists(CheckoutPaymentMethod::class)) {
+            $this->assertInstanceOf(CheckoutPaymentMethod::class, $paymentMethod);
+        }
+    }
+
+    /**
+     * @dataProvider unsupportedCheckoutPaymentMethodProvider
+     */
+    public function testGeneratedCheckoutPaymentMethodRejectsUnmappedDiscriminators(string $paymentMethodJson): void
+    {
+        if (!interface_exists(CheckoutPaymentMethod::class)) {
+            $this->markTestSkipped('CheckoutPaymentMethod is not yet generated as an interface');
+        }
+
+        $this->expectException(\UnexpectedValueException::class);
+        CheckoutObjectSerializer::deserialize(json_decode($paymentMethodJson), CheckoutPaymentMethod::class);
+    }
+
+    public static function unsupportedCheckoutPaymentMethodProvider(): array
+    {
+        return [
+            'unknown discriminator value' => ['{"type":"unknown_future_method"}'],
+            'missing discriminator' => ['{"encryptedCardNumber":"test"}'],
+            'non-string discriminator' => ['{"type":123}'],
+        ];
     }
 
     // Explicit null is preserved instead of being replaced by the spec
@@ -205,6 +264,10 @@ class DiscriminatorDeserializationTest extends TestCase
     // account-identification alternatives.
     public function testUnionWrapperDoesNotInheritAlternativePropertyDefaults(): void
     {
+        if (interface_exists(BankAccountV3AccountIdentification::class)) {
+            $this->markTestSkipped('BankAccountV3AccountIdentification is an interface with no properties');
+        }
+
         $model = new BankAccountV3AccountIdentification(
             ['type' => 'iban', 'iban' => 'TEST-IBAN']
         );

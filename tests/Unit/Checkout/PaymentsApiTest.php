@@ -547,7 +547,7 @@ class PaymentsApiTest extends BaseTest
         // initialize service
         $service = new PaymentsApi($config, $client);
 
-        $paymentMethod = new \Adyen\Model\Checkout\CheckoutPaymentMethod();
+        $paymentMethod = new \Adyen\Model\Checkout\CardDetails();
         $paymentMethod->setType("scheme");
         $paymentMethod->setNumber("4111111111111111");
         $paymentMethod->setExpiryMonth("08");
@@ -959,7 +959,7 @@ class PaymentsApiTest extends BaseTest
 
         $service = new PaymentsApi($config, $client);
 
-        $paymentMethod = new \Adyen\Model\Checkout\CheckoutPaymentMethod();
+        $paymentMethod = new \Adyen\Model\Checkout\CardDetails();
         $paymentMethod->setType("scheme");
         $paymentMethod->setEncryptedCardNumber('test_4111111111111111');
         $paymentMethod->setEncryptedExpiryMonth('test_03');
