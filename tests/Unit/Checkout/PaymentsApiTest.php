@@ -1544,10 +1544,8 @@ class PaymentsApiTest extends BaseTest
 
     public function testPaymentRequestTaxCalculationAllowsBrazilAndIndia(): void
     {
-        $allowedCountryCodes = (new PaymentRequestTaxCalculation())->getTaxCountryCodeAllowableValues();
-
-        self::assertContains(PaymentRequestTaxCalculation::TAX_COUNTRY_CODE_BR, $allowedCountryCodes);
-        self::assertContains(PaymentRequestTaxCalculation::TAX_COUNTRY_CODE_IN, $allowedCountryCodes);
+        self::assertSame(BrTaxCalculation::class, PaymentRequestTaxCalculation::DISCRIMINATOR_MAPPING['BR']);
+        self::assertSame(TokenizedTaxCalculation::class, PaymentRequestTaxCalculation::DISCRIMINATOR_MAPPING['IN']);
     }
 
     /**
