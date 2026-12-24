@@ -319,7 +319,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Gets {{name}}
      *
-     * @return {{{dataType}}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
+     * @return {{#vendorExtensions.x-return-type}}{{{.}}}{{/vendorExtensions.x-return-type}}{{^vendorExtensions.x-return-type}}{{{dataType}}}{{/vendorExtensions.x-return-type}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
     {{#deprecated}}
      * @deprecated
     {{/deprecated}}
