@@ -40,6 +40,9 @@ class UnionTypeTest extends TestCase
             DonationPaymentMethod::class,
         ] as $model) {
             self::assertTrue(is_a($model, ModelInterface::class, true));
+            self::assertTrue(is_a($model, \ArrayAccess::class, true));
+            self::assertTrue(is_a($model, \JsonSerializable::class, true));
+            self::assertTrue(method_exists($model, 'toArray'));
         }
     }
 

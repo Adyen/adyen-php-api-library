@@ -15,10 +15,18 @@ namespace {{modelPackage}};
  * @description {{.}}
 {{/description}}
  * @package  {{modelPackage}}
+ * @extends \ArrayAccess<string, mixed>
  */
-interface {{classname}} extends ModelInterface
+interface {{classname}} extends ModelInterface, \ArrayAccess, \JsonSerializable
 {
-{{>model_discriminator}}}
+{{>model_discriminator}}
+    /**
+     * Returns an associative array of the model properties.
+     *
+     * @return array
+     */
+    public function toArray(): array;
+}
 {{/-first}}
 {{/oneOf}}
 {{^oneOf}}
