@@ -5,28 +5,27 @@
 {{>partial_header}}
 namespace {{modelPackage}};
 
-{{^isEnum}}
-{{^parentSchema}}
-use \ArrayAccess;
-{{/parentSchema}}
-{{/isEnum}}
-use \{{modelPackage}}\ObjectSerializer;
-
+{{#discriminator}}
+{{#oneOf}}
+{{#-first}}
 /**
- * {{classname}} Class Doc Comment
+ * {{classname}} Interface Doc Comment
  *
 {{#description}}
  * @description {{.}}
 {{/description}}
  * @package  {{modelPackage}}
-{{^isEnum}}
- * @implements \ArrayAccess<string, mixed>
-{{/isEnum}}
  */
-{{#isEnum}}
-{{>model_enum}}
-{{/isEnum}}
-{{^isEnum}}
-{{>model_generic}}
-{{/isEnum}}
+interface {{classname}} extends ModelInterface
+{
+{{>model_discriminator}}}
+{{/-first}}
+{{/oneOf}}
+{{^oneOf}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}{{/isEnum}}
+{{/oneOf}}
+{{/discriminator}}
+{{^discriminator}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}{{/isEnum}}
+{{/discriminator}}
 {{/model}}{{/models}}

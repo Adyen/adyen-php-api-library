@@ -10,7 +10,7 @@ use Adyen\Model\Management\ListStoresResponse;
 use Adyen\Model\Management\LocalShopperStatement;
 use Adyen\Model\Management\LocalStoreName;
 use Adyen\Model\Management\LocalizedInformation;
-use Adyen\Model\Management\LocalizedInformationLocalizedAddressInner;
+use Adyen\Model\Management\JapaneseLocalizedAddress;
 use Adyen\Model\Management\PaginationLinks;
 use Adyen\Model\Management\Store;
 use Adyen\Model\Management\StoreCreationRequest;
@@ -96,9 +96,9 @@ class AccountStoreLevelApiTest extends BaseTest
             ->setPostalCode('postalCode value')
             ->setPrefecture('prefecture value');
 
-        $localizedAddres = (new LocalizedInformationLocalizedAddressInner())
+        $localizedAddres = (new JapaneseLocalizedAddress())
             ->setFields($fields)
-            ->setScript(LocalizedInformationLocalizedAddressInner::SCRIPT_JA_KANA);
+            ->setScript(JapaneseLocalizedAddress::SCRIPT_JA_KANA);
 
         $localizedInformation = (new LocalizedInformation())
             ->setLocalShopperStatement([$localShopperStatementItem])
@@ -374,9 +374,9 @@ class AccountStoreLevelApiTest extends BaseTest
             ->setPostalCode('postalCode value')
             ->setPrefecture('prefecture value');
 
-        $localizedAddres = (new LocalizedInformationLocalizedAddressInner())
+        $localizedAddres = (new JapaneseLocalizedAddress())
             ->setFields($fields)
-            ->setScript(LocalizedInformationLocalizedAddressInner::SCRIPT_JA_KANA);
+            ->setScript(JapaneseLocalizedAddress::SCRIPT_JA_KANA);
 
         $localizedInformation = (new LocalizedInformation())
             ->setLocalShopperStatement([$localShopperStatementItem])

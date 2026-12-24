@@ -4,9 +4,11 @@ namespace Adyen\Tests\Unit\Checkout;
 
 use Adyen\Exception\AdyenException;
 use Adyen\Model\Checkout\Amount;
+use Adyen\Model\Checkout\ApplePayDetails;
 use Adyen\Model\Checkout\BillingAddress;
-use Adyen\Model\Checkout\CheckoutPaymentMethod;
+use Adyen\Model\Checkout\CardDetails;
 use Adyen\Model\Checkout\CreateCheckoutSessionRequest;
+use Adyen\Model\Checkout\PayPalDetails;
 use Adyen\Model\Checkout\PaymentRequest;
 use Adyen\Service\Checkout\PaymentsApi;
 use Adyen\Model\Checkout\LineItem;
@@ -20,44 +22,38 @@ class ModelBasedCheckoutTest extends BaseTest
         $amount = new Amount();
         $amount->setValue(100)->setCurrency("EUR");
 
-        $paymentMethod = new CheckoutPaymentMethod();
-        $paymentMethod->setType("directEbanking");
+        $paymentMethod = new CardDetails();
+        $paymentMethod->setType("scheme");
         $paymentRequest = new PaymentRequest();
         $paymentRequest->setAmount($amount)
             ->setPaymentMethod($paymentMethod);
 
-        // removed the type checks for oneOf models, as they were not complete. Thus type can be anything that the
-        // merchant choose (improvements here would be nice)
-        $this->assertEquals("directEbanking", $paymentRequest->getPaymentMethod()->getType());
+        $this->assertEquals("scheme", $paymentRequest->getPaymentMethod()->getType());
     }
 
     public function testPaymentMethodKeepsTypeFromArray()
     {
-        $paymentMethod = new CheckoutPaymentMethod([
+        $paymentMethod = new PayPalDetails([
             'type' => 'paypal'
         ]);
 
         $this->assertEquals('paypal', $paymentMethod->getType());
     }
 
-    public function testPaymentMethodOverload()
+    public function testPaymentMethodVariantFields()
     {
         $amount = new Amount();
         $amount->setValue(100)->setCurrency("EUR");
 
-        $paymentMethod = new CheckoutPaymentMethod();
+        $paymentMethod = new ApplePayDetails();
         $paymentMethod->setType("applepay");
         $paymentMethod->setApplePayToken("applepaytoken");
-        $paymentMethod->setGooglePayToken("googlepay");
-        $paymentMethod->setAmazonPayToken("token");
-        $paymentMethod->setBlikCode("blik");
-        // Merchants are able to set all kinds of specific paymentmethod params all in the same paymentMethod class,
-        // which means they need to rely on the API/docs/explorer to tell them the correct format.
         $paymentRequest = new PaymentRequest();
         $paymentRequest->setAmount($amount)
             ->setPaymentMethod($paymentMethod);
 
         $this->assertEquals("applepay", $paymentRequest->getPaymentMethod()->getType());
+        $this->assertEquals("applepaytoken", $paymentRequest->getPaymentMethod()->getApplePayToken());
     }
 
     /**

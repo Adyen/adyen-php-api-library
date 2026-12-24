@@ -1,21 +1,19 @@
+{{^vendorExtensions.x-implements.0}}
 class {{classname}} {{#parentSchema}}extends {{{parent}}}{{/parentSchema}}{{^parentSchema}}implements ModelInterface, ArrayAccess, \JsonSerializable{{/parentSchema}}
+{{/vendorExtensions.x-implements.0}}
+{{#vendorExtensions.x-implements.0}}
+class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSchema}}{{^parentSchema}}implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,{{/parentSchema}}
+{{#vendorExtensions.x-implements}}
+    {{.}}{{^-last}},{{/-last}}
+{{/vendorExtensions.x-implements}}
+{{/vendorExtensions.x-implements.0}}
 {
-    public const DISCRIMINATOR = {{#discriminator}}'{{discriminatorName}}'{{/discriminator}}{{^discriminator}}null{{/discriminator}};
-{{#discriminator}}
-
-    /**
-      * Mapping of discriminator values to model class names.
-      *
-      * @var string[]
-      */
-    public const DISCRIMINATOR_MAPPING = [
-        {{#mappedModels}}'{{mappingName}}' => '{{modelPackage}}\{{modelName}}',{{^-last}}
-        {{/-last}}{{/mappedModels}}
-    ];
-{{/discriminator}}
+{{>model_discriminator}}
 {{#vars}}
 {{#-first}}
-
     /**
      * JSON field names of this model's properties.
      */
