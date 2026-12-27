@@ -5,9 +5,9 @@
 {{>partial_header}}
 namespace {{modelPackage}};
 
-{{#discriminator}}
 {{#oneOf}}
 {{#-first}}
+{{#discriminator}}
 /**
  * {{classname}} Interface Doc Comment
  *
@@ -27,13 +27,16 @@ interface {{classname}} extends ModelInterface, \ArrayAccess, \JsonSerializable
      */
     public function toArray(): array;
 }
+{{/discriminator}}
+{{^discriminator}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}
+{{/isEnum}}
+{{/discriminator}}
 {{/-first}}
 {{/oneOf}}
 {{^oneOf}}
-{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}{{/isEnum}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}
+{{/isEnum}}
 {{/oneOf}}
-{{/discriminator}}
-{{^discriminator}}
-{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}{{/isEnum}}
-{{/discriminator}}
-{{/model}}{{/models}}
+{{/model}}
+{{/models}}

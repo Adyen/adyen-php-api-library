@@ -21,6 +21,7 @@ use Adyen\Model\Checkout\ObjectSerializer as CheckoutObjectSerializer;
 use Adyen\Model\Checkout\PaymentDetailsResponseAction;
 use Adyen\Model\Checkout\PaymentResponse;
 use Adyen\Model\Checkout\PaymentResponseAction;
+use Adyen\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  */
 class UnionTypeTest extends TestCase
 {
+    use CapturesErrorLogTrait;
+
     /**
      * Union fallback models retain the shared model contract.
      */
@@ -89,7 +92,7 @@ class UnionTypeTest extends TestCase
 
     /**
      * An action type added to the API after this release does not break the payment response,
-     * and its data is passed through unchanged.
+     * and its raw data stays accessible as an associative array.
      */
     public function testUnknownActionInPaymentResponseIsKeptAsArray(): void
     {
@@ -139,6 +142,9 @@ class UnionTypeTest extends TestCase
         $method = CheckoutObjectSerializer::deserialize($data, CheckoutPaymentMethod::class);
 
         self::assertInstanceOf(CardDetails::class, $method);
+        if (interface_exists(CheckoutPaymentMethod::class)) {
+            self::assertInstanceOf(CheckoutPaymentMethod::class, $method);
+        }
         self::assertSame('test-card', $method->getEncryptedCardNumber());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($method));
     }
@@ -154,22 +160,5 @@ class UnionTypeTest extends TestCase
         self::assertInstanceOf(CardDonations::class, $method);
         self::assertSame('test-card', $method->getEncryptedCardNumber());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($method));
-    }
-
-    private function captureErrorLog(callable $operation): string
-    {
-        $originalErrorLog = (string) ini_get('error_log');
-        $log = tempnam(sys_get_temp_dir(), 'adyen-union-');
-        self::assertIsString($log);
-
-        try {
-            ini_set('error_log', $log);
-            $operation();
-
-            return (string) file_get_contents($log);
-        } finally {
-            ini_set('error_log', $originalErrorLog);
-            unlink($log);
-        }
     }
 }
