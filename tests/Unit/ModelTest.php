@@ -22,6 +22,7 @@ use Adyen\Model\Checkout\PaymentRefundRequest;
 use Adyen\Model\Checkout\PayToPaymentMethod;
 use Adyen\Model\Checkout\Result;
 use Adyen\Model\Checkout\ValidateShopperIdResponse;
+use Adyen\Tests\Support\CapturesErrorLogTrait;
 use Adyen\Tests\TestCase;
 
 /**
@@ -31,6 +32,8 @@ use Adyen\Tests\TestCase;
  */
 class ModelTest extends TestCase
 {
+    use CapturesErrorLogTrait;
+
     /**
      * BinLookup getters must return the scalar values, nested models, and lists assigned by setters.
      */
@@ -303,7 +306,7 @@ class ModelTest extends TestCase
      */
     public function testUnknownScalarEnumIsPreservedAndWarns(): void
     {
-        $warnings = $this->captureEnumWarnings(function (): void {
+        $warnings = $this->captureErrorLog(function (): void {
             $model = new CreateCheckoutSessionRequest();
             $model->setMode('future-mode');
             $serialized = CheckoutObjectSerializer::sanitizeForSerialization($model);
@@ -323,7 +326,7 @@ class ModelTest extends TestCase
     public function testUnknownArrayEnumIsPreservedAndWarns(): void
     {
         $values = [DeviceRenderOptions::SDK_UI_TYPE_TEXT, 'future-ui-type'];
-        $warnings = $this->captureEnumWarnings(function () use ($values): void {
+        $warnings = $this->captureErrorLog(function () use ($values): void {
             $model = new DeviceRenderOptions();
             $model->setSdkUiType($values);
             $serialized = CheckoutObjectSerializer::sanitizeForSerialization($model);
@@ -342,7 +345,7 @@ class ModelTest extends TestCase
      */
     public function testUnknownStandaloneEnumIsPreservedAndWarns(): void
     {
-        $warnings = $this->captureEnumWarnings(function (): void {
+        $warnings = $this->captureErrorLog(function (): void {
             $received = CheckoutObjectSerializer::deserialize(
                 (object) ['result' => 'FUTURE_RESULT'],
                 ValidateShopperIdResponse::class
@@ -391,25 +394,5 @@ class ModelTest extends TestCase
         self::assertSame('MerchantA', $model->getFromMerchant());
         self::assertSame('transfer-123', $model[BalanceTransferRequest::JSON_PROPERTY_REFERENCE]);
         self::assertArrayHasKey(BalanceTransferRequest::JSON_PROPERTY_FROM_MERCHANT, $model->toArray());
-    }
-
-    /**
-     * Capture enum warnings while restoring the error log and removing the temporary file.
-     */
-    private function captureEnumWarnings(callable $operation): string
-    {
-        $originalErrorLog = (string) ini_get('error_log');
-        $warningLog = tempnam(sys_get_temp_dir(), 'adyen-enum-');
-        self::assertIsString($warningLog);
-
-        try {
-            ini_set('error_log', $warningLog);
-            $operation();
-
-            return (string) file_get_contents($warningLog);
-        } finally {
-            ini_set('error_log', $originalErrorLog);
-            unlink($warningLog);
-        }
     }
 }

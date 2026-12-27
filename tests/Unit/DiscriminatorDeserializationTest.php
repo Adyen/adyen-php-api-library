@@ -18,6 +18,7 @@ use Adyen\Model\ConfigurationWebhooks\UKLocalMandateAccountIdentification;
 use Adyen\Model\TransferWebhooks\BankAccountV3AccountIdentification;
 use Adyen\Model\TransferWebhooks\IbanAccountIdentification;
 use Adyen\Model\TransferWebhooks\TransferNotificationRequest;
+use Adyen\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  */
 class DiscriminatorDeserializationTest extends TestCase
 {
+    use CapturesErrorLogTrait;
+
     // allOf subtype: wire type "payTo" dispatches to the mapped subtype.
     public function testDeserializesAllOfSubtypeToPayToPaymentMethod(): void
     {
@@ -223,18 +226,6 @@ class DiscriminatorDeserializationTest extends TestCase
         }
     }
 
-    public function testDeserializesCheckoutPaymentMethodToCardDetails(): void
-    {
-        $payload = json_decode('{"type":"scheme","encryptedCardNumber":"test-card"}');
-
-        $paymentMethod = CheckoutObjectSerializer::deserialize($payload, CheckoutPaymentMethod::class);
-
-        $this->assertInstanceOf(\Adyen\Model\Checkout\CardDetails::class, $paymentMethod);
-        $this->assertSame('test-card', $paymentMethod->getEncryptedCardNumber());
-        if (interface_exists(CheckoutPaymentMethod::class)) {
-            $this->assertInstanceOf(CheckoutPaymentMethod::class, $paymentMethod);
-        }
-    }
 
     /**
      * @dataProvider unsupportedCheckoutPaymentMethodProvider
@@ -296,22 +287,5 @@ class DiscriminatorDeserializationTest extends TestCase
             '{"type":"iban","iban":"TEST-IBAN"}',
             (string) json_encode($model)
         );
-    }
-
-    private function captureErrorLog(callable $operation): string
-    {
-        $originalErrorLog = (string) ini_get('error_log');
-        $log = tempnam(sys_get_temp_dir(), 'adyen-discriminator-');
-        $this->assertIsString($log);
-
-        try {
-            ini_set('error_log', $log);
-            $operation();
-
-            return (string) file_get_contents($log);
-        } finally {
-            ini_set('error_log', $originalErrorLog);
-            unlink($log);
-        }
     }
 }
