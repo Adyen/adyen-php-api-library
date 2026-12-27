@@ -7,210 +7,448 @@ This is the officially supported PHP library for using Adyen's APIs.
 [![Packagist version](https://img.shields.io/packagist/v/adyen/php-api-library.svg?color=blue&style=popout)](https://packagist.org/packages/adyen/php-api-library)
 
 ## Supported API versions
+
 The library supports all APIs under the following services:
 
-| API                                                                                                        | Description                                                                                                                                                                                                                                                                                                                             | Service Name                                                            | Supported version        |
-|------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------------|
-| [BIN Lookup API](https://docs.adyen.com/api-explorer/BinLookup/54/overview)                                | The BIN Lookup API provides endpoints for retrieving information based on a given BIN.                                                                                                                                                                                                                                                  | [Binlookup](src/Adyen/Service/BinLookupApi.php)                         | **v54**                  |
-| [Checkout API](https://docs.adyen.com/api-explorer/Checkout/71/overview)                                   | Adyen Checkout API provides a simple and flexible way to initiate and authorise online payments. You can use the same integration for payments made with cards (including 3D Secure), mobile wallets, and local payment methods (for example, iDEAL and Sofort).                                                                        | [Checkout](src/Adyen/Service/Checkout)                                  | **v71**                  |
-| [Configuration API](https://docs.adyen.com/api-explorer/balanceplatform/2/overview)                        | The Configuration API enables you to create a platform where you can onboard your users as account holders and create balance accounts, cards, and business accounts.                                                                                                                                                                   | [BalancePlatform](src/Adyen/Service/BalancePlatform/)                   | **v2**                   |
-| [DataProtection API](https://docs.adyen.com/development-resources/data-protection-api)                     | Adyen Data Protection API provides a way for you to process [Subject Erasure Requests](https://gdpr-info.eu/art-17-gdpr/) as mandated in GDPR. Use our API to submit a request to delete shopper's data, including payment details and other related information (for example, delivery address or shopper email)                       | [DataProtection](src/Adyen/Service/DataProtectionApi.php)               | **v1**                   |
-| [Management API](https://docs.adyen.com/api-explorer/Management/3/overview)                                | Configure and manage your Adyen company and merchant accounts, stores, and payment terminals.                                                                                                                                                                                                                                           | [Management](src/Adyen/Service/Management/)                             | **v3**                   |
-| [Payments API](https://docs.adyen.com/api-explorer/Payment/68/overview)                                    | A set of API endpoints that allow you to initiate, settle, and modify payments on the Adyen payments platform. You can use the API to accept card payments (including One-Click and 3D Secure), bank transfers, ewallets, and many other payment methods.                                                                               | [Payments](src/Adyen/Service/Payments)                                  | **v68**                  |
-| [Recurring API](https://docs.adyen.com/api-explorer/Recurring/68/overview)                                 | The Recurring APIs allow you to manage and remove your tokens or saved payment details. Tokens should be created with validation during a payment request.                                                                                                                                                                              | [Recurring](src/Adyen/Service/RecurringApi.php)                         | **v68**                  |
-| [Payouts API](https://docs.adyen.com/api-explorer/Payout/68/overview)                                      | A set of API endpoints that allow you to store payout details, confirm, or decline a payout.                                                                                                                                                                                                                                            | [Payout](src/Adyen/Service/Payout)                                      | **v68**                  |
-| [BinLookup API](https://docs.adyen.com/api-explorer/BinLookup/54/overview)                                 | Endpoints for retrieving information, such as cost estimates, and 3D Secure supported version based on a given BIN. Current supported version                                                                                                                                                                                           | [BinLookup](src/Adyen/Service/BinLookupApi.php)                         | **v54**                  |
-| [Stored Value API](https://docs.adyen.com/payment-methods/gift-cards/stored-value-api)                     | Manage both online and point-of-sale gift cards and other stored-value cards.                                                                                                                                                                                                                                                           | [StoredValue](src/Adyen/Service/StoredValueApi.php)                     | **v46**                  |
-| [Legal Entity Management API](https://docs.adyen.com/api-explorer/legalentity/3/overview)                  | The Legal Entity Management API enables you to manage legal entities that contain information required for verification                                                                                                                                                                                                                 | [LegalEntityManagement](src/Adyen/Service/LegalEntityManagement)        | **v3**                   |
-| [Transfers API](https://docs.adyen.com/api-explorer/transfers/4/overview)                                  | The Transfers API provides endpoints that you can use to get information about all your transactions, move funds within your balance platform or send funds from your balance platform to a transfer instrument.                                                                                                                        | [Transfers](src/Adyen/Service/Transfers)                                | **v4**                   |
-| [Balance Control API](https://docs.adyen.com/api-explorer/BalanceControl/1/overview)                       | The Balance Control API lets you transfer funds between merchant accounts that belong to the same legal entity and are under the same company account.                                                                                                                                                                                  | [BalanceControl](src/Adyen/Service/BalanceControlApi.php)               | **v1**                   |
-| [Hosted Onboarding API](https://docs.adyen.com/api-explorer/Hop/1/overview)                                | The Hosted onboarding API provides endpoints that you can use to generate links to Adyen-hosted pages, such as an onboarding page or a PCI compliance questionnaire. You can provide these links to your account holders so that they can complete their onboarding.                                                                    | [HostedOnboardingPages](src/Adyen/Service/Hop.php)                      | **v1**                   |
-| [Account API](https://docs.adyen.com/api-explorer/Account/5/overview)                                      | The Account API provides endpoints for managing account-related entities on your platform. These related entities include account holders, accounts, bank accounts, shareholders, and verification-related documents. The management operations include actions such as creation, retrieval, updating, and deletion of them.            | [Account](src/Adyen/Service/Account.php)                                | **v5**                   |
-| [Fund API](https://docs.adyen.com/api-explorer/Fund/5/overview)                                            | The Fund API provides endpoints for managing the funds in the accounts on your platform. These management operations include, for example, the transfer of funds from one account to another, the payout of funds to an account holder, and the retrieval of balances in an account.                                                    | [Fund](src/Adyen/Service/Fund.php)                                      | **v5**                   |
-| [Terminal API (Cloud communications)](https://docs.adyen.com/point-of-sale/choose-your-architecture/cloud) | Our point-of-sale integration.                                                                                                                                                                                                                                                                                                          | [Cloud-based Terminal API](src/Adyen/Service/PosPayment.php)            | Cloud-based Terminal API |      |
-| [Terminal API (Local communications)](https://docs.adyen.com/point-of-sale/choose-your-architecture/local) | Our point-of-sale integration.                                                                                                                                                                                                                                                                                                          | [Local-based Terminal API](src/Adyen/Service/PosPayment.php)            | Local-based Terminal API |      |
-| [Disputes API](https://docs.adyen.com/api-explorer/Disputes/30/overview)                                   | You can use the [Disputes API](https://docs.adyen.com/risk-management/disputes-api) to automate the dispute handling process so that you can respond to disputes and chargebacks as soon as they are initiated. The Disputes API lets you retrieve defense reasons, supply and delete defense documents, and accept or defend disputes. | [Disputes](src/Adyen/Service/DisputesApi.php)                           | **v30**                  |
-| [POS Mobile API](https://docs.adyen.com/api-explorer/possdk/68/overview)                                   | The POS Mobile API is used in the mutual authentication flow between an Adyen Android or iOS [POS Mobile SDK](https://docs.adyen.com/point-of-sale/ipp-mobile/) and the Adyen payments platform. The POS Mobile SDK for Android or iOS devices enables businesses to accept in-person payments using a commercial off-the-shelf (COTS) device like a phone. For example, Tap to Pay transactions, or transactions on a mobile device in combination with a card reader | [POS Mobile](src/Adyen/Service/PosMobile.php)                           | **v68**                  |
-| [Payments App API](https://docs.adyen.com/api-explorer/payments-app/1/overview)                                  | The Payments App API is used to Board and manage the Adyen Payments App on your Android mobile devices. | [PaymentsAppApi](src/Adyen/Service/PaymentsApp/PaymentsAppApi.php)                         | **v1**                  |
-| [Foreign Exchange API](https://docs.adyen.com/api-explorer/foreignexchange/1/overview)                     | The Foreign Exchange API provides an endpoint that you can use to calculate the amounts and rates required to convert the currency of a transaction.                                                                                                                                                                                    | [ForeignExchange](src/Adyen/Service/ForeignExchange)                    | **v1**                   |
+| API | Description | Service | Supported version |
+|-----|-------------|---------|-------------------|
+| [BIN Lookup API](https://docs.adyen.com/api-explorer/BinLookup/54/overview) | Endpoints for retrieving information, such as cost estimates and 3D Secure support, based on a given BIN. | [BinLookup](src/Adyen/Service/BinLookup) | **v54** |
+| [Balance Control API](https://docs.adyen.com/api-explorer/BalanceControl/latest/overview) | Transfer funds between merchant accounts that belong to the same legal entity and are under the same company account. | [BalanceControl](src/Adyen/Service/BalanceControl) | **v1** |
+| [Capital API](https://docs.adyen.com/api-explorer/capital/1/overview) | Endpoints for embedding Adyen Capital into your marketplace or platform. | [Capital](src/Adyen/Service/Capital) | **v1** |
+| [Checkout API](https://docs.adyen.com/api-explorer/Checkout/72/overview) | Our latest integration for accepting online payments. | [Checkout](src/Adyen/Service/Checkout) | **v72** |
+| [Configuration API](https://docs.adyen.com/api-explorer/balanceplatform/2/overview) | Create a platform where you can onboard your users as account holders and create balance accounts, cards, and business accounts. | [BalancePlatform](src/Adyen/Service/BalancePlatform) | **v2** |
+| [Data Protection API](https://docs.adyen.com/development-resources/data-protection-api) | Process [Subject Erasure Requests](https://gdpr-info.eu/art-17-gdpr/) as mandated in GDPR. | [DataProtection](src/Adyen/Service/DataProtection) | **v1** |
+| [Disputes API](https://docs.adyen.com/api-explorer/Disputes/30/overview) | Retrieve defense reasons, supply and delete defense documents, and accept or defend disputes. | [Disputes](src/Adyen/Service/Disputes) | **v30** |
+| [Document Collector API](https://docs.adyen.com/api-explorer/Document-Collector/1/overview) | Upload documents required for cross-border invoicing. | [DocumentCollector](src/Adyen/Service/DocumentCollector) | **v1** |
+| [Foreign Exchange API](https://docs.adyen.com/api-explorer/foreignexchange/1/overview) | Calculate the amounts and rates required to convert the currency of a transaction. | [ForeignExchange](src/Adyen/Service/ForeignExchange) | **v1** |
+| [Legal Entity Management API](https://docs.adyen.com/api-explorer/legalentity/4/overview) | Manage legal entities that contain information required for verification. | [LegalEntityManagement](src/Adyen/Service/LegalEntityManagement) | **v4** |
+| [Management API](https://docs.adyen.com/api-explorer/Management/3/overview) | Configure and manage your Adyen company and merchant accounts, stores, and payment terminals. | [Management](src/Adyen/Service/Management) | **v3** |
+| [Payments API](https://docs.adyen.com/api-explorer/Payment/68/overview) | Our classic integration for online payments. | [Payments](src/Adyen/Service/Payments) | **v68** |
+| [Payments App API](https://docs.adyen.com/api-explorer/payments-app/1/overview) | Board and manage the Adyen Payments App on your Android mobile devices. | [PaymentsApp](src/Adyen/Service/PaymentsApp) | **v1** |
+| [Payouts API](https://docs.adyen.com/api-explorer/Payout/68/overview) | Store payout details, and confirm or decline a payout. | [Payout](src/Adyen/Service/Payout) | **v68** |
+| [POS Mobile API](https://docs.adyen.com/api-explorer/possdk/68/overview) | Used in the mutual authentication flow between an Adyen Android or iOS [POS Mobile SDK](https://docs.adyen.com/point-of-sale/ipp-mobile/) and the Adyen payments platform. | [PosMobile](src/Adyen/Service/PosMobile) | **v68** |
+| [Recurring API](https://docs.adyen.com/api-explorer/Recurring/68/overview) | Manage and remove your tokens or saved payment details. | [Recurring](src/Adyen/Service/Recurring) | **v68** |
+| [Session Authentication API](https://docs.adyen.com/api-explorer/sessionauthentication/1/overview) | Create the JSON Web Tokens (JWT) required for Onboarding and Platform Experience components. | [SessionAuthentication](src/Adyen/Service/SessionAuthentication) | **v1** |
+| [SoftPOS configuration API](https://docs.adyen.com/api-explorer/softpos-configuration-api/3/overview) | Issue certificates for mutual authentication between the Adyen Mobile SDK and the Adyen payments platform. | [SoftPOSConfiguration](src/Adyen/Service/SoftPOSConfiguration) | **v3** |
+| [Stored Value API](https://docs.adyen.com/payment-methods/gift-cards/stored-value-api) | Manage both online and point-of-sale gift cards and other stored-value cards. | [StoredValue](src/Adyen/Service/StoredValue) | **v46** |
+| [Transfers API](https://docs.adyen.com/api-explorer/transfers/4/overview) | Get information about your transactions, move funds within your balance platform, or send funds to a transfer instrument. | [Transfers](src/Adyen/Service/Transfers) | **v4** |
+| [Terminal API (Cloud communications)](https://docs.adyen.com/api-explorer/terminal-api/latest/overview) | Our point-of-sale integration, using the cloud `/sync` and `/async` endpoints. | [PosPayment](src/Adyen/Service/PosPayment.php) | Cloud-based Terminal API |
 
-## Supported Webhook versions
+Some older services and classes are deprecated. They are marked with `@deprecated` in the code, together with the class to use instead. For breaking changes between major versions, see the [release notes](https://github.com/Adyen/adyen-php-api-library/releases).
+
+## Supported webhook versions
+
 The library supports all webhooks under the following model directories:
 
-| Webhooks                                                                                          | Description                                                                                                                                                                                                                                                                         | Model Name                                                     | Supported Version |
-|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|-------------------|
-| [Authentication Webhooks](https://docs.adyen.com/api-explorer/acs-webhook/1/overview)             | Adyen sends this webhook when the process of cardholder authentication is finalized, whether it is completed successfully, fails, or expires.                                                                                                                                       | [AcsWebhooks](src/Adyen/Model/AcsWebhooks)                     | **v1**            |
-| [Configuration Webhooks](https://docs.adyen.com/api-explorer/balanceplatform-webhooks/2/overview) | You can use these webhooks to build your implementation. For example, you can use this information to update internal statuses when the status of a capability is changed.                                                                                                          | [ConfigurationWebhooks](src/Adyen/Model/ConfigurationWebhooks) | **v2**            |
-| [Transfer Webhooks](https://docs.adyen.com/api-explorer/transfer-webhooks/4/overview)             | You can use these webhooks to build your implementation. For example, you can use this information to update balances in your own dashboards or to keep track of incoming funds.                                                                                                    | [TransferWebhooks](src/Adyen/Model/TransferWebhooks)           | **v4**            |
-| [Transaction Webhooks](https://docs.adyen.com/api-explorer/transaction-webhooks/4/overview)       | Adyen sends webhooks to inform your system about incoming and outgoing transfers in your platform. You can use these webhooks to build your implementation. For example, you can use this information to update balances in your own dashboards or to keep track of incoming funds. | [TransactionWebhooks](src/Adyen/Model/TransactionWebhooks)     | **v4**            |
-| [Report Webhooks](https://docs.adyen.com/api-explorer/report-webhooks/1/overview)                 | You can download reports programmatically by making an HTTP GET request, or manually from your Balance Platform Customer Area                                                                                                                                                       | [ReportWebhooks](src/Adyen/Model/ReportWebhooks)               | **v1**            |
-| [Management Webhooks](https://docs.adyen.com/api-explorer/ManagementNotification/3/overview)      | Adyen uses webhooks to inform your system about events that happen with your Adyen company and merchant accounts, stores, payment terminals, and payment methods when using Management API.                                                                                         | [ManagementWebhooks](src/Adyen/Model/ManagementWebhooks)       | **v3**            |
-| [Notification Webhooks](https://docs.adyen.com/api-explorer/Webhooks/1/overview)                  | We use webhooks to send you updates about payment status updates, newly available reports, and other events that you can subscribe to. For more information, refer to our documentation                                                                                             | [Notification](src/Adyen/Service/Notification.php)             | **v1**            |
-| [Tokenization Webhooks](https://docs.adyen.com/api-explorer/Tokenization-webhooks/1/overview)      | Adyen sends webhooks to inform you about the creation and changes to the recurring tokens.                                                                                                                         | [TokenizationWebhooks](src/Adyen/Model/TokenizationWebhooks)   | **v1**            |
-For more information, refer to our [documentation](https://docs.adyen.com/) or the [API Explorer](https://docs.adyen.com/api-explorer/).
+| Webhooks | Description | Handler | Supported version |
+|----------|-------------|---------|-------------------|
+| [Authentication webhooks](https://docs.adyen.com/api-explorer/acs-webhook/1/overview) | Sent when the process of cardholder authentication is finalized, whether it completed successfully, failed, or expired. | [AcsWebhooksHandler](src/Adyen/Model/AcsWebhooks) | **v1** |
+| [Balance webhooks](https://docs.adyen.com/api-explorer/balance-webhooks/1/overview) | Inform you of balance changes in your balance platform. | [BalanceWebhooksHandler](src/Adyen/Model/BalanceWebhooks) | **v1** |
+| [Configuration webhooks](https://docs.adyen.com/api-explorer/balanceplatform-webhooks/2/overview) | Inform you about changes to account holders, balance accounts, cards and other resources, such as a capability status change. | [ConfigurationWebhooksHandler](src/Adyen/Model/ConfigurationWebhooks) | **v2** |
+| [Dispute webhooks](https://docs.adyen.com/api-explorer/dispute-webhooks/latest/overview) | Inform you about disputes raised on your balance platform. | [DisputeWebhooksHandler](src/Adyen/Model/DisputeWebhooks) | **v1** |
+| [Management webhooks](https://docs.adyen.com/api-explorer/ManagementNotification/3/overview) | Inform you about events that happen with your Adyen company and merchant accounts, stores, payment terminals, and payment methods. | [ManagementWebhooksHandler](src/Adyen/Model/ManagementWebhooks) | **v3** |
+| [Negative balance warning webhooks](https://docs.adyen.com/api-explorer/negative-balance-compensation-warning-webhooks/1/overview) | Inform you about a balance account whose balance has been negative for a given number of days. | [NegativeBalanceWarningWebhooksHandler](src/Adyen/Model/NegativeBalanceWarningWebhooks) | **v1** |
+| [Relayed authorization webhooks](https://docs.adyen.com/api-explorer/relayed-authorisation-webhooks/4/overview) | Inform you about events related to transaction authorizations. | [RelayedAuthorizationWebhooksHandler](src/Adyen/Model/RelayedAuthorizationWebhooks) | **v4** |
+| [Report webhooks](https://docs.adyen.com/api-explorer/report-webhooks/1/overview) | Inform you when a new report is available in your Balance Platform Customer Area. | [ReportWebhooksHandler](src/Adyen/Model/ReportWebhooks) | **v1** |
+| [Tokenization webhooks](https://docs.adyen.com/api-explorer/Tokenization-webhooks/1/overview) | Inform you about the creation of and changes to recurring tokens. | [TokenizationWebhooksHandler](src/Adyen/Model/TokenizationWebhooks) | **v1** |
+| [Transaction webhooks](https://docs.adyen.com/api-explorer/transaction-webhooks/4/overview) | Inform you about incoming and outgoing transfers in your platform. | [TransactionWebhooksHandler](src/Adyen/Model/TransactionWebhooks) | **v4** |
+| [Transfer webhooks](https://docs.adyen.com/api-explorer/transfer-webhooks/4/overview) | Inform you about transfers, for example to update balances in your own dashboards or track incoming funds. | [TransferWebhooksHandler](src/Adyen/Model/TransferWebhooks) | **v4** |
+| [Payment webhooks](https://docs.adyen.com/api-explorer/Webhooks/1/overview) | Inform you about payment status updates, newly available reports, and other events you subscribe to. See [our documentation](https://docs.adyen.com/development-resources/webhooks). | [HmacSignature](src/Adyen/Util/HmacSignature.php) | **v1** |
 
+For more information, refer to our [documentation](https://docs.adyen.com/) or the [API Explorer](https://docs.adyen.com/api-explorer/).
 
 ## Prerequisites
 
-- [Adyen test account](https://docs.adyen.com/get-started-with-adyen)
-- [API key](https://docs.adyen.com/development-resources/api-credentials#generate-api-key). For testing, your API credential needs to have the [API PCI Payments role](https://docs.adyen.com/development-resources/api-credentials#roles).
-- PHP 7.3 or later
-- cURL with SSL support.
-- The PHP extensions: ctype, curl, json, mbstring and openssl.
-- See [composer require list](https://github.com/Adyen/adyen-php-api-library/blob/main/composer.json#L10) for the complete list of dependencies.
+- An [Adyen test account](https://docs.adyen.com/get-started-with-adyen).
+- An [API key](https://docs.adyen.com/development-resources/api-credentials#generate-api-key). For testing, your API credential needs the [API PCI Payments role](https://docs.adyen.com/development-resources/api-credentials#roles).
+- PHP 8.1 or later.
+- The PHP extensions ctype, curl, json and mbstring.
+- See the [composer require list](composer.json) for the complete list of dependencies. Composer installs [Guzzle 7](https://docs.guzzlephp.org/), which the library uses to send HTTP requests.
 
 ### Legacy version support
 
-If using PHP versions 7.2 or lower, download our library version [6.3.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/6.3.0).
+- For PHP 7.3 to 8.0, use version [30.x](https://github.com/Adyen/adyen-php-api-library/releases?q=v30).
+- For PHP 5.6 to 7.2, use version [10.1.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/10.1.0).
+- For PHP 5.3 to 5.5, use version [6.3.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/6.3.0).
 
 ## Installation
 
-You can use [Composer](https://getcomposer.org/). Follow the [installation instructions](https://getcomposer.org/doc/00-intro.md) if you do not already have composer installed.
+Install the library with [Composer](https://getcomposer.org/). If you don't have Composer yet, follow the [installation instructions](https://getcomposer.org/doc/00-intro.md).
 
 ~~~~ bash
 composer require adyen/php-api-library
 ~~~~
 
-In your PHP script, make sure you include the autoloader:
+In your PHP script, include the Composer autoloader:
 
 ~~~~ php
 require __DIR__ . '/vendor/autoload.php';
 ~~~~
 
-Alternatively, you can download the [release on GitHub](https://github.com/Adyen/adyen-php-api-library/releases).
-
 ## Using the library
 
-### General use with API key
+The library has two kinds of services:
 
-Set up the client as a singleton resource; you'll use it for the API calls that you make to Adyen:
+- **Generated services**, the `...Api` classes in the folders under `src/Adyen/Service`, such as `Adyen\Service\Checkout\PaymentsApi`. These use `Adyen\Configuration` and send requests with Guzzle. Most of this section is about them.
+- **Handwritten services**, such as the Cloud Terminal API service `PosPayment`. These use `Adyen\Client`. See [Handwritten services and `Adyen\Client`](#handwritten-services-and-adyenclient).
+
+### Configuration
+
+Create one `Adyen\Configuration` and reuse it for every generated service. It holds your credentials, the environment and the HTTP settings.
 
 ~~~~ php
+use Adyen\Configuration;
+use Adyen\Environment;
 
-$client = new \Adyen\Client();
+$config = new Configuration();
+$config->setAdyenApiKey("YOUR_API_KEY");
+$config->setEnvironment(Environment::TEST);
+~~~~
 
-$client->setXApiKey("YOUR API KEY");
-$client->setEnvironment(\Adyen\Environment::TEST);
-$client->setTimeout(30);
+You can also pass the options as an array. Most keys match a setter, for example `adyenApiKey` uses `setAdyenApiKey()`. An unknown key throws an `InvalidArgumentException`.
 
-$service = new \Adyen\Service\Checkout\PaymentsApi($client);
+~~~~ php
+$config = new Configuration([
+    'adyenApiKey' => "YOUR_API_KEY",
+    'environment' => Environment::TEST,
+    'timeout' => 30,
+]);
+~~~~
 
-// Create PaymentMethod object
-$paymentMethod = new \Adyen\Model\Checkout\CardDetails();
+### Making a payment
+
+For every API, one or more service classes live in the folder with the same name. See [Supported API versions](#supported-api-versions). Create a service with your configuration, build the request model, and call the method for the endpoint.
+
+~~~~ php
+use Adyen\Model\Checkout\Amount;
+use Adyen\Model\Checkout\CardDetails;
+use Adyen\Model\Checkout\PaymentRequest;
+use Adyen\Service\Checkout\PaymentsApi;
+
+$service = new PaymentsApi($config);
+
+$paymentMethod = new CardDetails();
 $paymentMethod
     ->setType("scheme")
     ->setEncryptedCardNumber("test_4111111111111111")
     ->setEncryptedExpiryMonth("test_03")
     ->setEncryptedExpiryYear("test_2030")
     ->setEncryptedSecurityCode("test_737");
-// Creating Amount Object
-$amount = new \Adyen\Model\Checkout\Amount();
+
+$amount = new Amount();
 $amount
     ->setValue(1500)
     ->setCurrency("EUR");
-// Create the actual Payments Request
-$paymentRequest = new \Adyen\Model\Checkout\PaymentRequest();
+
+$paymentRequest = new PaymentRequest();
 $paymentRequest
-    ->setMerchantAccount("YOUR MERCHANT ACCOUNT")
+    ->setMerchantAccount("YOUR_MERCHANT_ACCOUNT")
     ->setPaymentMethod($paymentMethod)
     ->setAmount($amount)
     ->setReference("payment-test")
-    ->setReturnUrl("https://your-company.com/...");
+    ->setReturnUrl("https://your-company.example.com/checkout");
 
 $result = $service->payments($paymentRequest);
+
+echo $result->getResultCode();
 ~~~~
 
-### General use with API key for live environment
-~~~~ php
-$client = new \Adyen\Client();
-$client->setXApiKey("YOUR API KEY");
-$client->setEnvironment(\Adyen\Environment::LIVE, 'Your live URL prefix');
-$client->setTimeout(30);
+Path and query parameters are normal method arguments:
 
-...
+~~~~ php
+$sessionResult = $service->getResultOfPaymentSession("YOUR_SESSION_ID", "YOUR_SESSION_RESULT");
+~~~~
+
+Every method also has a `...WithHttpInfo()` version that returns the model, the HTTP status code and the response headers, and an `...Async()` version that returns a Guzzle promise:
+
+~~~~ php
+[$result, $statusCode, $headers] = $service->paymentsWithHttpInfo($paymentRequest);
+
+$result = $service->paymentsAsync($paymentRequest)->wait();
+~~~~
+
+### Live environment
+
+For requests to the live environment, set your [live URL prefix](https://docs.adyen.com/development-resources/live-endpoints#live-url-prefix). The Checkout, POS Mobile and classic (`pal`) APIs need it.
+
+~~~~ php
+$config = new Configuration();
+$config->setAdyenApiKey("YOUR_API_KEY");
+$config->setEnvironment(Environment::LIVE);
+$config->setLiveEndpointUrlPrefix("YOUR_LIVE_URL_PREFIX");
 ~~~~
 
 ### Regional live endpoints
 
-Some APIs, such as the SoftPOS configuration API, have a separate live host per region. Set the region on the configuration to send live requests to the host closest to you. If no region is set, the EU host is used. The test environment always uses a single host.
+Some APIs, such as the SoftPOS configuration API, have a separate live host per region. Set the region to send live requests to the host closest to you. If you don't set a region, the EU host is used. The test environment always uses a single host.
 
 ~~~~ php
-$config = new \Adyen\Configuration();
-$config->setAdyenApiKey("YOUR API KEY");
-$config->setEnvironment(\Adyen\Environment::LIVE);
+$config = new Configuration();
+$config->setAdyenApiKey("YOUR_API_KEY");
+$config->setEnvironment(Environment::LIVE);
 $config->setRegion(\Adyen\Region::AU); // EU, AU, US, APSE or NEA
 ~~~~
 
-### General use with basic auth
-~~~~ php
-$client = new \Adyen\Client();
-$client->setUsername("YOUR USERNAME");
-$client->setPassword("YOUR PASSWORD");
-$client->setEnvironment(\Adyen\Environment::TEST);
-$client->setTimeout(30);
+### Basic authentication
 
-...
+~~~~ php
+$config = new Configuration();
+$config->setUsername("YOUR_USERNAME");
+$config->setPassword("YOUR_PASSWORD");
+$config->setEnvironment(Environment::TEST);
 ~~~~
 
-### Instantiating the request objects through the arrayAccess implementation (for easy migration)
-Although the preferred approach is to instantiate strongly types objects, it is still possible to instantiate request objects using associative arrays to ease migration.
+### Idempotency key and additional headers
+
+Pass an `Adyen\RequestOptions` object as the last argument of a service method to add an [idempotency key](https://docs.adyen.com/development-resources/api-idempotency) or extra headers.
+
 ~~~~ php
-...
+use Adyen\RequestOptions;
 
-$service = new \Adyen\Service\Checkout\PaymentLinksApi($client);
+$requestOptions = (new RequestOptions())
+    ->idempotencyKey("YOUR_IDEMPOTENCY_KEY") // for example, a UUID
+    ->additionalHeaders(["X-Custom-Header" => "custom-value"]);
 
-$params = array(
-    'merchantAccount' => "YourMerchantAccount",
-    'reference' => '12345',
-    'amount' => array('currency' => "BRL", 'value' => 1250),
+$result = $service->payments($paymentRequest, $requestOptions);
+~~~~
+
+### Creating request models from arrays
+
+The preferred approach is to build models with their setters. You can also pass an associative array to the model constructor. Models also support array access.
+
+~~~~ php
+use Adyen\Model\Checkout\PaymentLinkRequest;
+use Adyen\Service\Checkout\PaymentLinksApi;
+
+$service = new PaymentLinksApi($config);
+
+$paymentLinkRequest = new PaymentLinkRequest([
+    'merchantAccount' => "YOUR_MERCHANT_ACCOUNT",
+    'reference' => "12345",
+    'amount' => ['currency' => "BRL", 'value' => 1250],
     'countryCode' => "BR",
-    'shopperReference' => "YourUniqueShopperId",
+    'shopperReference' => "YOUR_UNIQUE_SHOPPER_ID",
     'shopperEmail' => "test@email.com",
     'shopperLocale' => "pt_BR",
-    'billingAddress' => array(...),
-    'deliveryAddress' => array(...),
-);
-$createPaymentLinkRequest = new \Adyen\Model\Checkout\PaymentLinkRequest($params);
+]);
 
-$result = $service->paymentLinks($createPaymentLinkRequest);
+$result = $service->paymentLinks($paymentLinkRequest);
 
-$paymentLink = $result->getUrl(); // or use $result['url'] if you want to use arrayAccess
+$paymentLink = $result->getUrl(); // or $result['url']
 ~~~~
-### Using Banking Webhooks
+
+To turn a model into a plain array, call `toArray()`. To get JSON, use `json_encode($model)`.
+
+### Working with `oneOf` types (payment methods, actions, and other unions)
+
+Some fields accept one of several models, picked by a discriminator field such as `type`. Examples are `CheckoutPaymentMethod`, `PaymentResponseAction`, and `DonationPaymentMethod`. These types are PHP interfaces, so you can't create them directly.
+
+In requests, create the concrete model for the variant you need:
+
 ~~~~ php
-...
+// CardDetails implements CheckoutPaymentMethod
+$paymentMethod = new \Adyen\Model\Checkout\CardDetails();
+$paymentMethod
+    ->setType("scheme")
+    ->setEncryptedCardNumber("test_4111111111111111");
 
-$jsonString = 'webhook_payload';
-$isValid = $hmac->validateHMAC("YOUR_HMAC_KEY", "YOUR_HMAC_SIGN", $jsonString);
+$paymentRequest->setPaymentMethod($paymentMethod);
+~~~~
 
-if ($isValid) {
-    $webhookParser = new \Adyen\Service\BankingWebhookParser($jsonString);
-    $result = $webhookParser->getGenericWebhook();
+In responses, the library uses the discriminator to return the matching concrete model. Use `instanceof` to check which variant you received:
+
+~~~~ php
+$action = $result->getAction();
+
+if ($action instanceof \Adyen\Model\Checkout\CheckoutRedirectAction) {
+    $redirectUrl = $action->getUrl();
+} elseif ($action instanceof \Adyen\Model\Checkout\CheckoutThreeDS2Action) {
+    $token = $action->getToken();
 }
 ~~~~
-### Using Management Webhooks
+
+If Adyen returns a variant that your library version doesn't know yet, the library logs a warning with `error_log` and returns the raw data as an associative array. It doesn't throw. Code that handles these fields should expect either a model or an array. Array access works for both:
+
 ~~~~ php
-...
+$type = $action['type'] ?? null; // works for models and for raw arrays
+~~~~
 
-$jsonString = 'webhook_payload';
-$isValid = $hmac->validateHMAC("YOUR_HMAC_KEY", "YOUR_HMAC_SIGN", $jsonString);
+### Unknown enum values
 
-if ($isValid) {
-    $webhookParser = new \Adyen\Service\ManagementWebhookParser($jsonString);
-    $result = $webhookParser->getGenericWebhook();
+When a response contains an enum value that your library version doesn't know yet, the library keeps the value and logs a warning with `error_log`. It doesn't throw, so your integration keeps working when Adyen adds new values.
+
+### Error handling
+
+Generated services throw `Adyen\Exception\AdyenException` when a request fails. For API errors, the exception contains the HTTP status code and the parsed error response.
+
+~~~~ php
+use Adyen\Exception\AdyenException;
+
+try {
+    $result = $service->payments($paymentRequest);
+} catch (AdyenException $e) {
+    $statusCode = $e->getStatusCode();
+    $responseBody = $e->getResponseBody();
+
+    $error = $e->getError(); // Adyen\Model\ApiError, or null if the body is empty or not JSON
+    if ($error !== null) {
+        $errorCode = $error->getErrorCode();
+        $invalidFields = $error->getInvalidFields();
+    }
 }
 ~~~~
 
-### Example integration
+Connection problems, such as a timeout, also throw an `AdyenException`. In that case `getError()` returns `null` and `getPrevious()` returns the original Guzzle exception.
 
-For a closer look at how our PHP library works, clone our [Laravel example integration](https://github.com/adyen-examples/adyen-php-online-payments). This includes commented code, highlighting key features and concepts, and examples of API calls that can be made using the library.
+### Timeouts
 
-### Running the tests
-For the test cases you need the PCI permission enabled on your account. There are no test cases for CSE because credit card data is encrypted through our javascript library.
-By default the test will then be skipped. If you have these permissions fill in your account details in the config/test.ini file to let the test work.
-To make the automatic testing cases work for your account change the credentials in the config/test.ini file.
+The total request timeout and the connection timeout both default to 60 seconds. Set lower values for production.
+
+~~~~ php
+$config->setTimeout(30);           // seconds to wait for the whole request
+$config->setConnectionTimeout(10); // seconds to wait for the connection
+~~~~
+
+### Custom HTTP client and proxy
+
+The library sends requests with [Guzzle](https://docs.guzzlephp.org/). To use a proxy, custom middleware or other Guzzle options, pass your own client as the second argument of the service. A custom client keeps its own timeout settings; the timeouts on `Configuration` only apply to the client that the library creates.
+
+~~~~ php
+$httpClient = new \GuzzleHttp\Client([
+    'proxy' => 'http://proxy.example.com:8080',
+    'timeout' => 30,
+    'connect_timeout' => 10,
+]);
+
+$service = new PaymentsApi($config, $httpClient);
+~~~~
+
+### Client certificate authentication
+
+To use mutual TLS, set the paths to your client certificate and private key:
+
+~~~~ php
+$config->setCertFile("/path/to/client-certificate.pem");
+$config->setKeyFile("/path/to/client-key.pem");
+~~~~
+
+### Debugging
+
+To log the raw HTTP traffic, turn on debug mode. By default the output goes to `php://output`.
+
+~~~~ php
+$config->setDebug(true);
+$config->setDebugFile("/path/to/adyen-debug.log");
+~~~~
+
+Don't turn on debug mode in production, because the output includes request headers and payment data.
+
+### Using webhooks
+
+Always check that a webhook comes from Adyen before you process it.
+
+For balance platform and Management webhooks, Adyen sends the HMAC signature in the `HmacSignature` HTTP header and calculates it over the whole payload. Validate it, then use the handler for that webhook type to get a model:
+
+~~~~ php
+use Adyen\Model\ConfigurationWebhooks\AccountHolderNotificationRequest;
+use Adyen\Model\ConfigurationWebhooks\ConfigurationWebhooksHandler;
+use Adyen\Util\HmacSignature;
+
+$payload = file_get_contents('php://input');
+$hmacSignature = $_SERVER['HTTP_HMACSIGNATURE'] ?? '';
+
+$hmac = new HmacSignature();
+if (!$hmac->validateHMACSignature("YOUR_HMAC_KEY", $hmacSignature, $payload)) {
+    throw new \RuntimeException("Invalid HMAC signature");
+}
+
+$handler = new ConfigurationWebhooksHandler($payload);
+
+// Get the model for whichever event type the payload contains
+$webhook = $handler->getGenericWebhook();
+
+if ($webhook instanceof AccountHolderNotificationRequest) {
+    $accountHolderId = $webhook->getData()->getAccountHolder()->getId();
+}
+
+// Or ask for a specific event type. This returns null for other event types.
+$accountHolderWebhook = $handler->getAccountHolderNotificationRequest();
+~~~~
+
+Every webhook type has its own handler, for example `ManagementWebhooksHandler` or `TransferWebhooksHandler`. See [Supported webhook versions](#supported-webhook-versions). If the payload isn't valid JSON or has an unknown `type`, the handler logs a warning with `error_log` and returns `null`.
+
+For payment webhooks, Adyen sends the HMAC signature in `additionalData.hmacSignature` of each notification item:
+
+~~~~ php
+use Adyen\Util\HmacSignature;
+
+$payload = json_decode(file_get_contents('php://input'), true);
+$hmac = new HmacSignature();
+
+foreach ($payload['notificationItems'] as $notificationItem) {
+    $item = $notificationItem['NotificationRequestItem'];
+
+    if (!$hmac->isValidNotificationHMAC("YOUR_HMAC_KEY", $item)) {
+        continue; // ignore items with an invalid signature
+    }
+
+    $eventCode = $item['eventCode'];
+    $pspReference = $item['pspReference'];
+}
+~~~~
+
+### Handwritten services and `Adyen\Client`
+
+Some services are written by hand instead of generated, for example the Cloud Terminal API service `PosPayment`. These services use `Adyen\Client` for their configuration and its built-in cURL HTTP client, instead of `Adyen\Configuration` and Guzzle. Create one client and reuse it for these services.
+
+~~~~ php
+$client = new \Adyen\Client();
+$client->setXApiKey("YOUR_API_KEY");
+$client->setEnvironment(\Adyen\Environment::TEST);
+$client->setTimeout(30);
+~~~~
+
+The Cloud Terminal API service needs an API key. Older handwritten services also accept basic authentication with `setUsername()` and `setPassword()`. For the live environment, pass your [live URL prefix](https://docs.adyen.com/development-resources/live-endpoints#live-url-prefix) as the second argument:
+
+~~~~ php
+$client->setEnvironment(\Adyen\Environment::LIVE, "YOUR_LIVE_URL_PREFIX");
+~~~~
+
+To send requests through a proxy, call `$client->setHttpProxy("http://proxy.example.com:8080")`.
+
+These services throw `Adyen\AdyenException` for API errors and `Adyen\ConnectionException` for connection problems.
+
+#### Using the Cloud Terminal API
+
+~~~~ php
+$service = new \Adyen\Service\PosPayment($client);
+
+$result = $service->runTenderSync($terminalApiRequest); // the Terminal API request as an array
+~~~~
+
+For live requests, call `$client->setRegion()` with an `Adyen\Region` constant before you create the service, to use the Terminal API endpoint for your region.
+
+## Example integration
+
+For a closer look at how our PHP library works, clone our [Laravel example integration](https://github.com/adyen-examples/adyen-php-online-payments). It includes commented code that highlights key features and concepts, and examples of API calls that you can make with the library.
+
+## Running the tests
+
+Run the unit tests with:
+
+~~~~ bash
+composer install
+vendor/bin/phpunit --testsuite unit
+~~~~
+
+The integration tests call the Adyen test environment. They read a JSON configuration from the `ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG` environment variable, or from `tests/Integration/resources/test-config.json`:
+
+~~~~ bash
+vendor/bin/phpunit -c phpunit.integration.xml --testsuite integration
+~~~~
 
 ## Feedback
+
 We value your input! Help us enhance our API Libraries and improve the integration experience by providing your feedback. Please take a moment to fill out [our feedback form](https://forms.gle/A4EERrR6CWgKWe5r9) to share your thoughts, suggestions or ideas.
 
 ## Contributing
@@ -219,14 +457,17 @@ We encourage you to contribute to this repository, so everyone can benefit from 
 Have a look at our [contributing guidelines](https://github.com/Adyen/adyen-php-api-library/blob/main/CONTRIBUTING.md) to find out how to raise a pull request.
 
 ## Support
+
 If you have a feature request, or spotted a bug or a technical problem, [create an issue here](https://github.com/Adyen/adyen-php-api-library/issues/new/choose).
 
 For other questions, [contact our Support Team](https://www.adyen.help/hc/en-us/requests/new?ticket_form_id=360000705420).
 
 ## Licence
+
 This repository is available under the [MIT license](https://github.com/Adyen/adyen-php-api-library/blob/main/LICENSE).
 
 ## See also
+
 * [Example integration](https://github.com/adyen-examples/adyen-php-online-payments)
 * [Adyen docs](https://docs.adyen.com/)
 * [API Explorer](https://docs.adyen.com/api-explorer/)
