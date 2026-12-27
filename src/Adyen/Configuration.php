@@ -17,7 +17,7 @@ class Configuration
      * The release script bumps LIB_VERSION here.
      */
     public const LIB_NAME = 'adyen-php-api-library';
-    public const LIB_VERSION = '30.0.2';
+    public const LIB_VERSION = '30.1.0';
 
     /**
      * @var Configuration
@@ -467,7 +467,7 @@ class Configuration
 
     /**
      * Gets the User-Agent for HTTP requests: the application name (if set) followed by
-     * the library name and version, e.g. "MyShopApp adyen-php-api-library/30.0.2"
+     * the library name and version, e.g. "MyShopApp adyen-php-api-library/30.1.0"
      *
      * @return string user agent
      */

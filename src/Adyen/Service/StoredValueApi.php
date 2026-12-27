@@ -18,6 +18,10 @@ use Adyen\Client;
 use Adyen\Service;
 use Adyen\Model\StoredValue\ObjectSerializer;
 
+/**
+ * @deprecated The service has been moved to a different package
+ * @see \Adyen\Service\StoredValue\StoredValueApi
+ */
 class StoredValueApi extends Service
 {
     /**
