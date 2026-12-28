@@ -21,9 +21,15 @@ use \Adyen\Model\Management\ObjectSerializer;
  * @package  Adyen\Model\Management
  * @implements \ArrayAccess<string, mixed>
  */
-class JapaneseLocalizedAddress implements ModelInterface, ArrayAccess, \JsonSerializable
+class JapaneseLocalizedAddress implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    LocalizedInformationLocalizedAddressInner
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.

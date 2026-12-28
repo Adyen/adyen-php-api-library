@@ -323,7 +323,7 @@ class ScheduleTerminalActionsResponse implements ModelInterface, ArrayAccess, \J
     /**
      * Gets actionDetails
      *
-     * @return \Adyen\Model\Management\ScheduleTerminalActionsRequestActionDetails|null
+     * @return \Adyen\Model\Management\ScheduleTerminalActionsRequestActionDetails|array|null
      */
     public function getActionDetails()
     {
