@@ -307,7 +307,7 @@ class MandateBankAccount implements ModelInterface, ArrayAccess, \JsonSerializab
     /**
      * Gets accountIdentification
      *
-     * @return \Adyen\Model\ConfigurationWebhooks\MandateBankAccountAccountIdentification
+     * @return \Adyen\Model\ConfigurationWebhooks\MandateBankAccountAccountIdentification|array
      */
     public function getAccountIdentification()
     {
