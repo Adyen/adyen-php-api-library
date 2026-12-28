@@ -21,9 +21,15 @@ use \Adyen\Model\TransactionWebhooks\ObjectSerializer;
  * @package  Adyen\Model\TransactionWebhooks
  * @implements \ArrayAccess<string, mixed>
  */
-class IssuedCard implements ModelInterface, ArrayAccess, \JsonSerializable
+class IssuedCard implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    TransferViewCategoryData
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
