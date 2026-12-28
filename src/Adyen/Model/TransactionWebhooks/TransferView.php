@@ -291,7 +291,7 @@ class TransferView implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets categoryData
      *
-     * @return \Adyen\Model\TransactionWebhooks\TransferViewCategoryData|null
+     * @return \Adyen\Model\TransactionWebhooks\TransferViewCategoryData|array|null
      */
     public function getCategoryData()
     {
