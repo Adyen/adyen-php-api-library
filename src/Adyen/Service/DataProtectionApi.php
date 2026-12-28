@@ -19,7 +19,7 @@ use Adyen\Service;
 use Adyen\Model\DataProtection\ObjectSerializer;
 
 /**
- * @deprecated The service has been moved to a different package
+ * @deprecated Use the generated service linked below instead.
  * @see \Adyen\Service\DataProtection\DataProtectionApi
  */
 class DataProtectionApi extends Service
