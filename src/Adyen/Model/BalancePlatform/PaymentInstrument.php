@@ -450,7 +450,7 @@ class PaymentInstrument implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Gets additionalBankAccountIdentifications
      *
-     * @return \Adyen\Model\BalancePlatform\PaymentInstrumentAdditionalBankAccountIdentificationsInner[]|null
+     * @return (\Adyen\Model\BalancePlatform\PaymentInstrumentAdditionalBankAccountIdentificationsInner|array)[]|null
      * @deprecated
      */
     public function getAdditionalBankAccountIdentifications()

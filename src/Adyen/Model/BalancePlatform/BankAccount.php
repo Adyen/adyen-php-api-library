@@ -275,7 +275,7 @@ class BankAccount implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets accountIdentification
      *
-     * @return \Adyen\Model\BalancePlatform\BankAccountAccountIdentification
+     * @return \Adyen\Model\BalancePlatform\BankAccountAccountIdentification|array
      */
     public function getAccountIdentification()
     {

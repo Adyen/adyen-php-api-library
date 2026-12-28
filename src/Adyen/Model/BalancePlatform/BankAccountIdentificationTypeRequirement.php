@@ -21,9 +21,15 @@ use \Adyen\Model\BalancePlatform\ObjectSerializer;
  * @package  Adyen\Model\BalancePlatform
  * @implements \ArrayAccess<string, mixed>
  */
-class BankAccountIdentificationTypeRequirement implements ModelInterface, ArrayAccess, \JsonSerializable
+class BankAccountIdentificationTypeRequirement implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    TransferRouteRequirementsInner
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
