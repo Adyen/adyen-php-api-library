@@ -21,9 +21,15 @@ use \Adyen\Model\Transfers\ObjectSerializer;
  * @package  Adyen\Model\Transfers
  * @implements \ArrayAccess<string, mixed>
  */
-class InternalCategoryData implements ModelInterface, ArrayAccess, \JsonSerializable
+class InternalCategoryData implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    TransferCategoryData
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
