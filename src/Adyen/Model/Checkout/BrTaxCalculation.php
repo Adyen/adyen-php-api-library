@@ -21,9 +21,16 @@ use \Adyen\Model\Checkout\ObjectSerializer;
  * @package  Adyen\Model\Checkout
  * @implements \ArrayAccess<string, mixed>
  */
-class BrTaxCalculation implements ModelInterface, ArrayAccess, \JsonSerializable
+class BrTaxCalculation implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    CreateCheckoutSessionRequestTaxCalculation,
+    PaymentRequestTaxCalculation
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.

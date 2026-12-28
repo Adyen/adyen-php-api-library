@@ -2391,7 +2391,7 @@ class CreateCheckoutSessionRequest implements ModelInterface, ArrayAccess, \Json
     /**
      * Gets taxCalculation
      *
-     * @return \Adyen\Model\Checkout\CreateCheckoutSessionRequestTaxCalculation|null
+     * @return \Adyen\Model\Checkout\CreateCheckoutSessionRequestTaxCalculation|array|null
      */
     public function getTaxCalculation()
     {

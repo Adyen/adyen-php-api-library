@@ -1173,7 +1173,7 @@ class DonationPaymentRequest implements ModelInterface, ArrayAccess, \JsonSerial
     /**
      * Gets paymentMethod
      *
-     * @return \Adyen\Model\Checkout\DonationPaymentMethod|null
+     * @return \Adyen\Model\Checkout\DonationPaymentMethod|array|null
      */
     public function getPaymentMethod()
     {

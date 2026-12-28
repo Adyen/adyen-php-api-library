@@ -450,7 +450,7 @@ class PaymentDetailsResponse implements ModelInterface, ArrayAccess, \JsonSerial
     /**
      * Gets action
      *
-     * @return \Adyen\Model\Checkout\PaymentDetailsResponseAction|null
+     * @return \Adyen\Model\Checkout\PaymentDetailsResponseAction|array|null
      */
     public function getAction()
     {
