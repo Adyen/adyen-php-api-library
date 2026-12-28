@@ -21,9 +21,15 @@ use \Adyen\Model\LegalEntityManagement\ObjectSerializer;
  * @package  Adyen\Model\LegalEntityManagement
  * @implements \ArrayAccess<string, mixed>
  */
-class PLLocalAccountIdentification implements ModelInterface, ArrayAccess, \JsonSerializable
+class PLLocalAccountIdentification implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    BankAccountInfoAccountIdentification
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.

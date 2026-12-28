@@ -307,7 +307,7 @@ class BankAccountInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets accountIdentification
      *
-     * @return \Adyen\Model\LegalEntityManagement\BankAccountInfoAccountIdentification|null
+     * @return \Adyen\Model\LegalEntityManagement\BankAccountInfoAccountIdentification|array|null
      */
     public function getAccountIdentification()
     {
