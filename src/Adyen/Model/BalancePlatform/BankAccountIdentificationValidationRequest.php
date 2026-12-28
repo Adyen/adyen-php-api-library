@@ -275,7 +275,7 @@ class BankAccountIdentificationValidationRequest implements ModelInterface, Arra
     /**
      * Gets accountIdentification
      *
-     * @return \Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequestAccountIdentification
+     * @return \Adyen\Model\BalancePlatform\BankAccountIdentificationValidationRequestAccountIdentification|array
      */
     public function getAccountIdentification()
     {

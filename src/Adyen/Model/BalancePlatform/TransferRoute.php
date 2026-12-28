@@ -483,7 +483,7 @@ class TransferRoute implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets requirements
      *
-     * @return \Adyen\Model\BalancePlatform\TransferRouteRequirementsInner[]|null
+     * @return (\Adyen\Model\BalancePlatform\TransferRouteRequirementsInner|array)[]|null
      */
     public function getRequirements()
     {
