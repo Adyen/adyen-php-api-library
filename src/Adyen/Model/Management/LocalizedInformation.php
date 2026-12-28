@@ -339,7 +339,7 @@ class LocalizedInformation implements ModelInterface, ArrayAccess, \JsonSerializ
     /**
      * Gets localizedAddress
      *
-     * @return \Adyen\Model\Management\LocalizedInformationLocalizedAddressInner[]|null
+     * @return (\Adyen\Model\Management\LocalizedInformationLocalizedAddressInner|array)[]|null
      */
     public function getLocalizedAddress()
     {

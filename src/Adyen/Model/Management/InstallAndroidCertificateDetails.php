@@ -21,9 +21,15 @@ use \Adyen\Model\Management\ObjectSerializer;
  * @package  Adyen\Model\Management
  * @implements \ArrayAccess<string, mixed>
  */
-class InstallAndroidCertificateDetails implements ModelInterface, ArrayAccess, \JsonSerializable
+class InstallAndroidCertificateDetails implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    ScheduleTerminalActionsRequestActionDetails
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.

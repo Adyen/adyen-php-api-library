@@ -1,8 +1,8 @@
 {
   "service": "management",
   "project": "php",
-  "generatedAt": "2026-12-21T12:31:33Z",
-  "openapiCommitSha": "a773487ff6fcdb3bffdf32bb2b13a7a88d840724",
-  "automationCommitSha": "015f1548cd932998a850aef76013c5b3dc012db4",
-  "libraryCommitSha": "41099a99745bc45a0ea08bbf3414b2b25fe1d9e4"
+  "generatedAt": "2026-12-28T16:31:36Z",
+  "openapiCommitSha": "7af05afbcbf828ce292349c2797387a1f47c8f9a",
+  "automationCommitSha": "fc786dd67f32c2fda04b97ab5f9cbfc154deb135",
+  "libraryCommitSha": "475ecf47103666d52fd26340b05953e44e6cfee4"
 }
