@@ -1,8 +1,8 @@
 {
   "service": "checkout",
   "project": "php",
-  "generatedAt": "2026-12-21T11:01:30Z",
-  "openapiCommitSha": "a773487ff6fcdb3bffdf32bb2b13a7a88d840724",
-  "automationCommitSha": "591ba33ab3a6c34e0e16425744a83b43a8f962b9",
-  "libraryCommitSha": "1fba632b0999c8d6a4d762ea875be0c901643231"
+  "generatedAt": "2026-12-28T16:33:07Z",
+  "openapiCommitSha": "7af05afbcbf828ce292349c2797387a1f47c8f9a",
+  "automationCommitSha": "fc786dd67f32c2fda04b97ab5f9cbfc154deb135",
+  "libraryCommitSha": "475ecf47103666d52fd26340b05953e44e6cfee4"
 }

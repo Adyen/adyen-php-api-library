@@ -21,15 +21,23 @@ use \Adyen\Model\Checkout\ObjectSerializer;
  * @package  Adyen\Model\Checkout
  * @implements \ArrayAccess<string, mixed>
  */
-class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
+class WeChatPayDetails implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    CheckoutPaymentMethod
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
      */
     public const JSON_PROPERTY_CHECKOUT_ATTEMPT_ID = 'checkoutAttemptId';
+    public const JSON_PROPERTY_RECURRING_DETAIL_REFERENCE = 'recurringDetailReference';
     public const JSON_PROPERTY_SDK_DATA = 'sdkData';
+    public const JSON_PROPERTY_STORED_PAYMENT_METHOD_ID = 'storedPaymentMethodId';
     public const JSON_PROPERTY_TYPE = 'type';
 
     /**
@@ -46,7 +54,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
       */
     protected static array $openAPITypes = [
         'checkoutAttemptId' => 'string',
+        'recurringDetailReference' => 'string',
         'sdkData' => 'string',
+        'storedPaymentMethodId' => 'string',
         'type' => 'string'
     ];
 
@@ -59,7 +69,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
       */
     protected static array $openAPIFormats = [
         'checkoutAttemptId' => null,
+        'recurringDetailReference' => null,
         'sdkData' => null,
+        'storedPaymentMethodId' => null,
         'type' => null
     ];
 
@@ -70,7 +82,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
       */
     protected static array $openAPINullables = [
         'checkoutAttemptId' => false,
+        'recurringDetailReference' => false,
         'sdkData' => false,
+        'storedPaymentMethodId' => false,
         'type' => false
     ];
 
@@ -176,7 +190,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static array $attributeMap = [
         'checkoutAttemptId' => 'checkoutAttemptId',
+        'recurringDetailReference' => 'recurringDetailReference',
         'sdkData' => 'sdkData',
+        'storedPaymentMethodId' => 'storedPaymentMethodId',
         'type' => 'type'
     ];
 
@@ -187,7 +203,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static array $setters = [
         'checkoutAttemptId' => 'setCheckoutAttemptId',
+        'recurringDetailReference' => 'setRecurringDetailReference',
         'sdkData' => 'setSdkData',
+        'storedPaymentMethodId' => 'setStoredPaymentMethodId',
         'type' => 'setType'
     ];
 
@@ -198,7 +216,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static array $getters = [
         'checkoutAttemptId' => 'getCheckoutAttemptId',
+        'recurringDetailReference' => 'getRecurringDetailReference',
         'sdkData' => 'getSdkData',
+        'storedPaymentMethodId' => 'getStoredPaymentMethodId',
         'type' => 'getType'
     ];
 
@@ -275,7 +295,9 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
     public function __construct(?array $data = null)
     {
         $this->setIfExists('checkoutAttemptId', $data ?? [], null);
+        $this->setIfExists('recurringDetailReference', $data ?? [], null);
         $this->setIfExists('sdkData', $data ?? [], null);
+        $this->setIfExists('storedPaymentMethodId', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], 'wechatpay');
     }
 
@@ -328,6 +350,32 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     /**
+     * Gets recurringDetailReference
+     *
+     * @return string|null
+     * @deprecated
+     */
+    public function getRecurringDetailReference()
+    {
+        return $this->container['recurringDetailReference'] ?? null;
+    }
+
+    /**
+     * Sets recurringDetailReference
+     *
+     * @param string|null $recurringDetailReference This is the `recurringDetailReference` returned in the response when you created the token.
+     *
+     * @return self
+     * @deprecated
+     */
+    public function setRecurringDetailReference($recurringDetailReference): self
+    {
+        $this->container['recurringDetailReference'] = $recurringDetailReference;
+
+        return $this;
+    }
+
+    /**
      * Gets sdkData
      *
      * @return string|null
@@ -347,6 +395,30 @@ class WeChatPayDetails implements ModelInterface, ArrayAccess, \JsonSerializable
     public function setSdkData($sdkData): self
     {
         $this->container['sdkData'] = $sdkData;
+
+        return $this;
+    }
+
+    /**
+     * Gets storedPaymentMethodId
+     *
+     * @return string|null
+     */
+    public function getStoredPaymentMethodId()
+    {
+        return $this->container['storedPaymentMethodId'] ?? null;
+    }
+
+    /**
+     * Sets storedPaymentMethodId
+     *
+     * @param string|null $storedPaymentMethodId This is the `recurringDetailReference` returned in the response when you created the token.
+     *
+     * @return self
+     */
+    public function setStoredPaymentMethodId($storedPaymentMethodId): self
+    {
+        $this->container['storedPaymentMethodId'] = $storedPaymentMethodId;
 
         return $this;
     }

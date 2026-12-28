@@ -442,7 +442,7 @@ class PaymentResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets action
      *
-     * @return \Adyen\Model\Checkout\PaymentResponseAction|null
+     * @return \Adyen\Model\Checkout\PaymentResponseAction|array|null
      */
     public function getAction()
     {

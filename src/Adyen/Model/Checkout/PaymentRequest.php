@@ -2041,7 +2041,7 @@ class PaymentRequest implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets paymentMethod
      *
-     * @return \Adyen\Model\Checkout\CheckoutPaymentMethod
+     * @return \Adyen\Model\Checkout\CheckoutPaymentMethod|array
      */
     public function getPaymentMethod()
     {
@@ -2739,7 +2739,7 @@ class PaymentRequest implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets taxCalculation
      *
-     * @return \Adyen\Model\Checkout\PaymentRequestTaxCalculation|null
+     * @return \Adyen\Model\Checkout\PaymentRequestTaxCalculation|array|null
      */
     public function getTaxCalculation()
     {

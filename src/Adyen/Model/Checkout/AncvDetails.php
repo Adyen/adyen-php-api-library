@@ -21,9 +21,15 @@ use \Adyen\Model\Checkout\ObjectSerializer;
  * @package  Adyen\Model\Checkout
  * @implements \ArrayAccess<string, mixed>
  */
-class AncvDetails implements ModelInterface, ArrayAccess, \JsonSerializable
+class AncvDetails implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    CheckoutPaymentMethod
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
