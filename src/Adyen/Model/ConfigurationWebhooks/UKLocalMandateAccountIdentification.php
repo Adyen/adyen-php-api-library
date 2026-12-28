@@ -21,9 +21,15 @@ use \Adyen\Model\ConfigurationWebhooks\ObjectSerializer;
  * @package  Adyen\Model\ConfigurationWebhooks
  * @implements \ArrayAccess<string, mixed>
  */
-class UKLocalMandateAccountIdentification implements ModelInterface, ArrayAccess, \JsonSerializable
+class UKLocalMandateAccountIdentification implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    MandateBankAccountAccountIdentification
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
