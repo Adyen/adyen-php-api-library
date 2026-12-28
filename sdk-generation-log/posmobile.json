@@ -1,8 +1,8 @@
 {
   "service": "posmobile",
   "project": "php",
-  "generatedAt": "2026-12-15T14:06:12Z",
-  "openapiCommitSha": "ed4694bce0337dc7a9b175d8b640a17ceb7fbfd4",
-  "automationCommitSha": "9872e44709a9bc04da59f3d6e48b97f33a3fbf97",
-  "libraryCommitSha": "8d0ca1f4c607900eb23f815ef45496a75ed4b951"
+  "generatedAt": "2026-12-28T16:32:25Z",
+  "openapiCommitSha": "7af05afbcbf828ce292349c2797387a1f47c8f9a",
+  "automationCommitSha": "fc786dd67f32c2fda04b97ab5f9cbfc154deb135",
+  "libraryCommitSha": "475ecf47103666d52fd26340b05953e44e6cfee4"
 }
