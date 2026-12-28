@@ -2,9 +2,11 @@
 
 # Adyen PHP API Library
 
-This is the officially supported PHP library for using Adyen's APIs.
-
 [![Packagist version](https://img.shields.io/packagist/v/adyen/php-api-library.svg?color=blue&style=popout)](https://packagist.org/packages/adyen/php-api-library)
+[![PHP CI](https://github.com/Adyen/adyen-php-api-library/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Adyen/adyen-php-api-library/actions/workflows/main.yml)
+[![Integration Tests](https://github.com/Adyen/adyen-php-api-library/actions/workflows/integration-tests.yml/badge.svg?branch=main)](https://github.com/Adyen/adyen-php-api-library/actions/workflows/integration-tests.yml)
+
+This is the officially supported PHP library for using Adyen's APIs.
 
 ## Supported API versions
 
@@ -67,7 +69,7 @@ For more information, refer to our [documentation](https://docs.adyen.com/) or t
 
 ### Legacy version support
 
-- For PHP 7.3 to 8.0, use version [30.x](https://github.com/Adyen/adyen-php-api-library/releases?q=v30).
+- For PHP 7.3 to 8.0, use [v30.1.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/v30.1.0).
 - For PHP 5.6 to 7.2, use version [10.1.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/10.1.0).
 - For PHP 5.3 to 5.5, use version [6.3.0](https://github.com/Adyen/adyen-php-api-library/releases/tag/6.3.0).
 
