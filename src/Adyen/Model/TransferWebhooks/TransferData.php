@@ -1157,7 +1157,7 @@ class TransferData implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets categoryData
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferDataCategoryData|null
+     * @return \Adyen\Model\TransferWebhooks\TransferDataCategoryData|array|null
      */
     public function getCategoryData()
     {
@@ -1678,7 +1678,7 @@ class TransferData implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets tracing
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferDataTracing|null
+     * @return \Adyen\Model\TransferWebhooks\TransferDataTracing|array|null
      */
     public function getTracing()
     {
@@ -1702,7 +1702,7 @@ class TransferData implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets tracking
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferDataTracking|null
+     * @return \Adyen\Model\TransferWebhooks\TransferDataTracking|array|null
      */
     public function getTracking()
     {

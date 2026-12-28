@@ -315,7 +315,7 @@ class BankAccountV3 implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets accountIdentification
      *
-     * @return \Adyen\Model\TransferWebhooks\BankAccountV3AccountIdentification
+     * @return \Adyen\Model\TransferWebhooks\BankAccountV3AccountIdentification|array
      */
     public function getAccountIdentification()
     {

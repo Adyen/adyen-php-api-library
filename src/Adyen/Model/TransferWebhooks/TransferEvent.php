@@ -898,7 +898,7 @@ class TransferEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets eventsData
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferEventEventsDataInner[]|null
+     * @return (\Adyen\Model\TransferWebhooks\TransferEventEventsDataInner|array)[]|null
      */
     public function getEventsData()
     {
@@ -1116,7 +1116,7 @@ class TransferEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets tracingData
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferEventTracingData|null
+     * @return \Adyen\Model\TransferWebhooks\TransferEventTracingData|array|null
      */
     public function getTracingData()
     {
@@ -1140,7 +1140,7 @@ class TransferEvent implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets trackingData
      *
-     * @return \Adyen\Model\TransferWebhooks\TransferEventTrackingData|null
+     * @return \Adyen\Model\TransferWebhooks\TransferEventTrackingData|array|null
      */
     public function getTrackingData()
     {

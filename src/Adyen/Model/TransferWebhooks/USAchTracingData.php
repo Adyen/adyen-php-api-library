@@ -21,9 +21,16 @@ use \Adyen\Model\TransferWebhooks\ObjectSerializer;
  * @package  Adyen\Model\TransferWebhooks
  * @implements \ArrayAccess<string, mixed>
  */
-class USAchTracingData implements ModelInterface, ArrayAccess, \JsonSerializable
+class USAchTracingData implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    TransferDataTracing,
+    TransferEventTracingData
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
