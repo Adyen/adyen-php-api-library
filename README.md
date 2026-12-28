@@ -334,14 +334,14 @@ $config->setKeyFile("/path/to/client-key.pem");
 
 ### Debugging
 
-To log the raw HTTP traffic, turn on debug mode. By default the output goes to `php://output`.
+To log the raw HTTP traffic, turn on debug mode and write the output to a file. By default it goes to `php://output`, which in a web app prints it into the HTTP response.
 
 ~~~~ php
 $config->setDebug(true);
 $config->setDebugFile("/path/to/adyen-debug.log");
 ~~~~
 
-Don't turn on debug mode in production, because the output includes request headers and payment data.
+Don't turn on debug mode in production. The output includes your API key (or basic auth credentials) and payment data.
 
 ### Using webhooks
 
