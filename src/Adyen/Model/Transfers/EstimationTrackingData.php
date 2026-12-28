@@ -21,9 +21,16 @@ use \Adyen\Model\Transfers\ObjectSerializer;
  * @package  Adyen\Model\Transfers
  * @implements \ArrayAccess<string, mixed>
  */
-class EstimationTrackingData implements ModelInterface, ArrayAccess, \JsonSerializable
+class EstimationTrackingData implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    TransferDataTracking,
+    TransferEventTrackingData
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
