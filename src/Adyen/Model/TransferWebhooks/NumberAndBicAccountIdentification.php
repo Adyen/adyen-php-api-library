@@ -21,9 +21,15 @@ use \Adyen\Model\TransferWebhooks\ObjectSerializer;
  * @package  Adyen\Model\TransferWebhooks
  * @implements \ArrayAccess<string, mixed>
  */
-class NumberAndBicAccountIdentification implements ModelInterface, ArrayAccess, \JsonSerializable
+class NumberAndBicAccountIdentification implements
+    ModelInterface,
+    ArrayAccess,
+    \JsonSerializable,
+    BankAccountV3AccountIdentification
 {
     public const DISCRIMINATOR = null;
+
+    public const DISCRIMINATOR_MAPPING = [];
 
     /**
      * JSON field names of this model's properties.
