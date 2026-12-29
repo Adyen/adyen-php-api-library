@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Modification;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Payments\ModificationsApi
+ */
 class AdjustAuthorisation extends \Adyen\Service\AbstractResource
 {
     /**

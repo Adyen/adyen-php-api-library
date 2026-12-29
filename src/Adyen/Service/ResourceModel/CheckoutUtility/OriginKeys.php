@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\CheckoutUtility;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Checkout\UtilityApi
+ */
 class OriginKeys extends \Adyen\Service\AbstractCheckoutResource
 {
     /**

@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Payment;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Payments\PaymentsApi
+ */
 class Authorise3DS2 extends \Adyen\Service\AbstractResource
 {
     /**

@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Management;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Management\
+ */
 class CompanyWebhooks extends \Adyen\Service\AbstractResource
 {
     /**

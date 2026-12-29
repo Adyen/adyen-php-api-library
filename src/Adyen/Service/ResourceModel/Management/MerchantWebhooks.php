@@ -6,6 +6,10 @@ namespace Adyen\Service\ResourceModel\Management;
 use Adyen\AdyenException;
 use Adyen\Service\AbstractResource;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Management\
+ */
 class MerchantWebhooks extends AbstractResource
 {
     const MERCHANTS = "/merchants/";
