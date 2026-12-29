@@ -19,7 +19,7 @@ use Adyen\Service;
 use Adyen\Model\Recurring\ObjectSerializer;
 
 /**
- * @deprecated Use the generated service linked below instead.
+ * @deprecated The service has been moved to a different package
  * @see \Adyen\Service\Recurring\RecurringApi
  */
 class RecurringApi extends Service

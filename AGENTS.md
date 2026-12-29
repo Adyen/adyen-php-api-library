@@ -95,6 +95,6 @@ vendor/bin/phpunit -c phpunit.integration.xml --testsuite integration --no-cover
 
 The release process is automated via GitHub Actions (`.github/workflows/release.yml`). When a release is triggered:
 1.  A script determines the next version number (major, minor, or patch).
-2.  The version is updated in `VERSION`, `src/Adyen/Client.php`, `src/Adyen/Configuration.php`, and `README.md`.
+2.  The version is updated in `VERSION` and `src/Adyen/Configuration.php`. `Client::LIB_VERSION` refers to `Configuration::LIB_VERSION`, so don't edit either by hand.
 3.  A pull request is created with the version bump for review.
 4.  Once merged, a GitHub release is created, and the new version is published to [Packagist](https://packagist.org/packages/adyen/php-api-library).
