@@ -1056,7 +1056,7 @@ class DonationCampaignsApi extends BaseService
      * @param  string|null $searchTerm A query to return nonprofit organizations for, maximum 100 characters. For example, &#x60;&amp;searchTerm&#x3D;clean%20water&#x60;. (optional)
      * @param  int|null $pageNumber The number of the page to fetch. (optional)
      * @param  int|null $pageSize The number of items to have on a page, maximum 100. The default is 10 items on a page. (optional, default to 10)
-     * @param  string[]|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;&amp;goal&#x3D;unsdg_6&amp;goal&#x3D;unsdg_2&#x60;. (optional)
+     * @param  string|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;?goal&#x3D;unsdg_6,unsdg_2&#x60;. (optional)
      * @param  \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest listNonprofitsRequest (required)
      * @param  \Adyen\RequestOptions|null $requestOptions Additional request options (optional)
      *
@@ -1064,7 +1064,7 @@ class DonationCampaignsApi extends BaseService
      * @throws \InvalidArgumentException
      * @return \Adyen\Model\Management\ListNonprofitsResponse|null
      */
-    public function listNonprofits(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?array $goal = null, ?\Adyen\RequestOptions $requestOptions = null): ?\Adyen\Model\Management\ListNonprofitsResponse
+    public function listNonprofits(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?string $goal = null, ?\Adyen\RequestOptions $requestOptions = null): ?\Adyen\Model\Management\ListNonprofitsResponse
     {
         list($response) = $this->listNonprofitsWithHttpInfo($companyId, $listNonprofitsRequest, $searchTerm, $pageNumber, $pageSize, $goal, $requestOptions);
         return $response;
@@ -1079,7 +1079,7 @@ class DonationCampaignsApi extends BaseService
      * @param  string|null $searchTerm A query to return nonprofit organizations for, maximum 100 characters. For example, &#x60;&amp;searchTerm&#x3D;clean%20water&#x60;. (optional)
      * @param  int|null $pageNumber The number of the page to fetch. (optional)
      * @param  int|null $pageSize The number of items to have on a page, maximum 100. The default is 10 items on a page. (optional, default to 10)
-     * @param  string[]|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;&amp;goal&#x3D;unsdg_6&amp;goal&#x3D;unsdg_2&#x60;. (optional)
+     * @param  string|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;?goal&#x3D;unsdg_6,unsdg_2&#x60;. (optional)
      * @param  \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest (required)
      * @param  \Adyen\RequestOptions|null $requestOptions Additional request options (optional)
      *
@@ -1087,7 +1087,7 @@ class DonationCampaignsApi extends BaseService
      * @throws \InvalidArgumentException
      * @return array of \Adyen\Model\Management\ListNonprofitsResponse|null, HTTP status code, HTTP response headers (array of strings)
      */
-    public function listNonprofitsWithHttpInfo(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?array $goal = null, ?\Adyen\RequestOptions $requestOptions = null): array
+    public function listNonprofitsWithHttpInfo(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?string $goal = null, ?\Adyen\RequestOptions $requestOptions = null): array
     {
         $contentType = self::CONTENT_TYPES['listNonprofits'][0];
 
@@ -1152,14 +1152,14 @@ class DonationCampaignsApi extends BaseService
      * @param  string|null $searchTerm A query to return nonprofit organizations for, maximum 100 characters. For example, &#x60;&amp;searchTerm&#x3D;clean%20water&#x60;. (optional)
      * @param  int|null $pageNumber The number of the page to fetch. (optional)
      * @param  int|null $pageSize The number of items to have on a page, maximum 100. The default is 10 items on a page. (optional, default to 10)
-     * @param  string[]|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;&amp;goal&#x3D;unsdg_6&amp;goal&#x3D;unsdg_2&#x60;. (optional)
+     * @param  string|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;?goal&#x3D;unsdg_6,unsdg_2&#x60;. (optional)
      * @param  \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest (required)
      * @param  \Adyen\RequestOptions|null $requestOptions Additional request options (optional)
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function listNonprofitsAsync(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?array $goal = null, ?\Adyen\RequestOptions $requestOptions = null): \GuzzleHttp\Promise\PromiseInterface
+    public function listNonprofitsAsync(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?string $goal = null, ?\Adyen\RequestOptions $requestOptions = null): \GuzzleHttp\Promise\PromiseInterface
     {
         return $this->listNonprofitsAsyncWithHttpInfo($companyId, $listNonprofitsRequest, $searchTerm, $pageNumber, $pageSize, $goal, $requestOptions)
             ->then(
@@ -1178,14 +1178,14 @@ class DonationCampaignsApi extends BaseService
      * @param  string|null $searchTerm A query to return nonprofit organizations for, maximum 100 characters. For example, &#x60;&amp;searchTerm&#x3D;clean%20water&#x60;. (optional)
      * @param  int|null $pageNumber The number of the page to fetch. (optional)
      * @param  int|null $pageSize The number of items to have on a page, maximum 100. The default is 10 items on a page. (optional, default to 10)
-     * @param  string[]|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;&amp;goal&#x3D;unsdg_6&amp;goal&#x3D;unsdg_2&#x60;. (optional)
+     * @param  string|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;?goal&#x3D;unsdg_6,unsdg_2&#x60;. (optional)
      * @param  \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest (required)
      * @param  \Adyen\RequestOptions|null $requestOptions Additional request options (optional)
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function listNonprofitsAsyncWithHttpInfo(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?array $goal = null, ?\Adyen\RequestOptions $requestOptions = null): \GuzzleHttp\Promise\PromiseInterface
+    public function listNonprofitsAsyncWithHttpInfo(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?string $goal = null, ?\Adyen\RequestOptions $requestOptions = null): \GuzzleHttp\Promise\PromiseInterface
     {
         $contentType = self::CONTENT_TYPES['listNonprofits'][0];
 
@@ -1242,7 +1242,7 @@ class DonationCampaignsApi extends BaseService
      * @param  string|null $searchTerm A query to return nonprofit organizations for, maximum 100 characters. For example, &#x60;&amp;searchTerm&#x3D;clean%20water&#x60;. (optional)
      * @param  int|null $pageNumber The number of the page to fetch. (optional)
      * @param  int|null $pageSize The number of items to have on a page, maximum 100. The default is 10 items on a page. (optional, default to 10)
-     * @param  string[]|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;&amp;goal&#x3D;unsdg_6&amp;goal&#x3D;unsdg_2&#x60;. (optional)
+     * @param  string|null $goal One or more United Nations Sustainable Development Goals to return nonprofit organizations for. Format: &#x60;unsdg_&lt;number&gt;&#x60;, for example, &#x60;?goal&#x3D;unsdg_6,unsdg_2&#x60;. (optional)
      * @param  \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest (required)
      * @param  string $contentType The value for the Content-Type header. Check self::CONTENT_TYPES['listNonprofits'] to see the possible values for this operation
      * @param \Adyen\RequestOptions|null $requestOptions
@@ -1250,7 +1250,7 @@ class DonationCampaignsApi extends BaseService
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function listNonprofitsRequest(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?array $goal = null, string $contentType = self::CONTENT_TYPES['listNonprofits'][0], ?\Adyen\RequestOptions $requestOptions = null): Request
+    public function listNonprofitsRequest(string $companyId, \Adyen\Model\Management\ListNonprofitsRequest $listNonprofitsRequest, ?string $searchTerm = null, ?int $pageNumber = null, ?int $pageSize = 10, ?string $goal = null, string $contentType = self::CONTENT_TYPES['listNonprofits'][0], ?\Adyen\RequestOptions $requestOptions = null): Request
     {
 
         // verify the required parameter 'companyId' is set
@@ -1318,9 +1318,9 @@ class DonationCampaignsApi extends BaseService
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $goal,
             'goal', // param base name
-            'array', // openApiType
+            'string', // openApiType
             'form', // style
-            true, // explode
+            false, // explode
             false, // required
             $this->config
         ) ?? []);

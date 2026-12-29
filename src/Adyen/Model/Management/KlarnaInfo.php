@@ -254,6 +254,8 @@ class KlarnaInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     public const REGION_EU = 'EU';
     public const REGION_CH = 'CH';
     public const REGION_AU = 'AU';
+    public const REGION_US = 'US';
+    public const REGION_CA = 'CA';
 
     /**
      * Gets allowable values of the enum
@@ -267,6 +269,8 @@ class KlarnaInfo implements ModelInterface, ArrayAccess, \JsonSerializable
             self::REGION_EU,
             self::REGION_CH,
             self::REGION_AU,
+            self::REGION_US,
+            self::REGION_CA,
         ];
     }
 
@@ -376,7 +380,7 @@ class KlarnaInfo implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets region
      *
-     * @param string $region The region of operation. For example, **NA**, **EU**, **CH**, **AU**.
+     * @param string $region The region of operation.  Possible values: *  **NA**: North America. *  **EU**: Europe. *  **CH**: Switzerland. *  **AU**: Australia. *  **US**: United States. *  **CA**: Canada.
      *
      * @return self
      */
