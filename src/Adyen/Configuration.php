@@ -18,7 +18,7 @@ class Configuration
      * Don't edit it by hand: the release workflow (Adyen/release-automation-action) updates it.
      */
     public const LIB_NAME = 'adyen-php-api-library';
-    public const LIB_VERSION = '30.1.0';
+    public const LIB_VERSION = '31.0.0';
 
     /**
      * @var Configuration
