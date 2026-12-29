@@ -251,9 +251,11 @@ class KlarnaResponseInfo implements ModelInterface, ArrayAccess, \JsonSerializab
     }
 
     public const REGION_AU = 'AU';
+    public const REGION_CA = 'CA';
     public const REGION_CH = 'CH';
     public const REGION_EU = 'EU';
     public const REGION_NA = 'NA';
+    public const REGION_US = 'US';
 
     /**
      * Gets allowable values of the enum
@@ -264,9 +266,11 @@ class KlarnaResponseInfo implements ModelInterface, ArrayAccess, \JsonSerializab
     {
         return [
             self::REGION_AU,
+            self::REGION_CA,
             self::REGION_CH,
             self::REGION_EU,
             self::REGION_NA,
+            self::REGION_US,
         ];
     }
 
@@ -376,7 +380,7 @@ class KlarnaResponseInfo implements ModelInterface, ArrayAccess, \JsonSerializab
     /**
      * Sets region
      *
-     * @param string|null $region The region of operation.
+     * @param string|null $region The region of operation.  Possible values: *  **NA**: North America. *  **EU**: Europe. *  **CH**: Switzerland. *  **AU**: Australia. *  **US**: United States. *  **CA**: Canada.
      *
      * @return self
      */

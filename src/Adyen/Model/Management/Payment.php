@@ -30,7 +30,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     public const JSON_PROPERTY_CONTACTLESS_CURRENCY = 'contactlessCurrency';
     public const JSON_PROPERTY_HIDE_MINOR_UNITS_IN_CURRENCIES = 'hideMinorUnitsInCurrencies';
+    public const JSON_PROPERTY_MANUAL_KEY_ENTRY = 'manualKeyEntry';
+    public const JSON_PROPERTY_PRE_AUTHORIZATION = 'preAuthorization';
     public const JSON_PROPERTY_PREFERRED_ALTERNATIVE_PAYMENT_METHOD = 'preferredAlternativePaymentMethod';
+    public const JSON_PROPERTY_TRANSACTION_LIMITS = 'transactionLimits';
 
     /**
       * The original name of the model.
@@ -47,7 +50,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $openAPITypes = [
         'contactlessCurrency' => 'string',
         'hideMinorUnitsInCurrencies' => 'string[]',
-        'preferredAlternativePaymentMethod' => 'string'
+        'manualKeyEntry' => '\Adyen\Model\Management\ManualKeyEntry',
+        'preAuthorization' => '\Adyen\Model\Management\PreAuthorization',
+        'preferredAlternativePaymentMethod' => 'string',
+        'transactionLimits' => '\Adyen\Model\Management\TransactionLimits'
     ];
 
     /**
@@ -60,7 +66,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $openAPIFormats = [
         'contactlessCurrency' => null,
         'hideMinorUnitsInCurrencies' => null,
-        'preferredAlternativePaymentMethod' => null
+        'manualKeyEntry' => null,
+        'preAuthorization' => null,
+        'preferredAlternativePaymentMethod' => null,
+        'transactionLimits' => null
     ];
 
     /**
@@ -71,7 +80,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $openAPINullables = [
         'contactlessCurrency' => false,
         'hideMinorUnitsInCurrencies' => false,
-        'preferredAlternativePaymentMethod' => false
+        'manualKeyEntry' => true,
+        'preAuthorization' => true,
+        'preferredAlternativePaymentMethod' => false,
+        'transactionLimits' => true
     ];
 
     /**
@@ -177,7 +189,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $attributeMap = [
         'contactlessCurrency' => 'contactlessCurrency',
         'hideMinorUnitsInCurrencies' => 'hideMinorUnitsInCurrencies',
-        'preferredAlternativePaymentMethod' => 'preferredAlternativePaymentMethod'
+        'manualKeyEntry' => 'manualKeyEntry',
+        'preAuthorization' => 'preAuthorization',
+        'preferredAlternativePaymentMethod' => 'preferredAlternativePaymentMethod',
+        'transactionLimits' => 'transactionLimits'
     ];
 
     /**
@@ -188,7 +203,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $setters = [
         'contactlessCurrency' => 'setContactlessCurrency',
         'hideMinorUnitsInCurrencies' => 'setHideMinorUnitsInCurrencies',
-        'preferredAlternativePaymentMethod' => 'setPreferredAlternativePaymentMethod'
+        'manualKeyEntry' => 'setManualKeyEntry',
+        'preAuthorization' => 'setPreAuthorization',
+        'preferredAlternativePaymentMethod' => 'setPreferredAlternativePaymentMethod',
+        'transactionLimits' => 'setTransactionLimits'
     ];
 
     /**
@@ -199,7 +217,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     protected static array $getters = [
         'contactlessCurrency' => 'getContactlessCurrency',
         'hideMinorUnitsInCurrencies' => 'getHideMinorUnitsInCurrencies',
-        'preferredAlternativePaymentMethod' => 'getPreferredAlternativePaymentMethod'
+        'manualKeyEntry' => 'getManualKeyEntry',
+        'preAuthorization' => 'getPreAuthorization',
+        'preferredAlternativePaymentMethod' => 'getPreferredAlternativePaymentMethod',
+        'transactionLimits' => 'getTransactionLimits'
     ];
 
     /**
@@ -261,7 +282,10 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     {
         $this->setIfExists('contactlessCurrency', $data ?? [], null);
         $this->setIfExists('hideMinorUnitsInCurrencies', $data ?? [], null);
+        $this->setIfExists('manualKeyEntry', $data ?? [], null);
+        $this->setIfExists('preAuthorization', $data ?? [], null);
         $this->setIfExists('preferredAlternativePaymentMethod', $data ?? [], null);
+        $this->setIfExists('transactionLimits', $data ?? [], null);
     }
 
     /**
@@ -337,6 +361,56 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     /**
+     * Gets manualKeyEntry
+     *
+     * @return \Adyen\Model\Management\ManualKeyEntry|null
+     */
+    public function getManualKeyEntry()
+    {
+        return $this->container['manualKeyEntry'] ?? null;
+    }
+
+    /**
+     * Sets manualKeyEntry
+     *
+     * @param \Adyen\Model\Management\ManualKeyEntry|null $manualKeyEntry Settings for Manual Key Entry (MKE).
+     *
+     * @return self
+     */
+    public function setManualKeyEntry($manualKeyEntry): self
+    {
+        $this->updateNullableSetToNull('manualKeyEntry', is_null($manualKeyEntry));
+        $this->container['manualKeyEntry'] = $manualKeyEntry;
+
+        return $this;
+    }
+
+    /**
+     * Gets preAuthorization
+     *
+     * @return \Adyen\Model\Management\PreAuthorization|null
+     */
+    public function getPreAuthorization()
+    {
+        return $this->container['preAuthorization'] ?? null;
+    }
+
+    /**
+     * Sets preAuthorization
+     *
+     * @param \Adyen\Model\Management\PreAuthorization|null $preAuthorization Settings for smart pre-authorization.
+     *
+     * @return self
+     */
+    public function setPreAuthorization($preAuthorization): self
+    {
+        $this->updateNullableSetToNull('preAuthorization', is_null($preAuthorization));
+        $this->container['preAuthorization'] = $preAuthorization;
+
+        return $this;
+    }
+
+    /**
      * Gets preferredAlternativePaymentMethod
      *
      * @return string|null
@@ -356,6 +430,31 @@ class Payment implements ModelInterface, ArrayAccess, \JsonSerializable
     public function setPreferredAlternativePaymentMethod($preferredAlternativePaymentMethod): self
     {
         $this->container['preferredAlternativePaymentMethod'] = $preferredAlternativePaymentMethod;
+
+        return $this;
+    }
+
+    /**
+     * Gets transactionLimits
+     *
+     * @return \Adyen\Model\Management\TransactionLimits|null
+     */
+    public function getTransactionLimits()
+    {
+        return $this->container['transactionLimits'] ?? null;
+    }
+
+    /**
+     * Sets transactionLimits
+     *
+     * @param \Adyen\Model\Management\TransactionLimits|null $transactionLimits Settings for transaction amount limits.
+     *
+     * @return self
+     */
+    public function setTransactionLimits($transactionLimits): self
+    {
+        $this->updateNullableSetToNull('transactionLimits', is_null($transactionLimits));
+        $this->container['transactionLimits'] = $transactionLimits;
 
         return $this;
     }

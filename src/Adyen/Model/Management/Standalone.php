@@ -397,7 +397,7 @@ class Standalone implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets merchantReference
      *
-     * @param string|null $merchantReference The merchant reference to be sent with every transaction when the terminal is in standalone mode. Used for reconciliation.  This property also accepts one or more variables as input, together with plain text. When this property reaches the terminal, the terminal replaces the variables with the values that apply to it. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).
+     * @param string|null $merchantReference The merchant reference to be sent with every transaction that is initiated from a standalone payment terminal. Used for reconciliation.  This parameter accepts one or more variables as input, together with plain text. The terminal replaces the variables with the values that apply at the time of the transaction. For the list of allowed variables, see [Configure the merchant reference](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#configure-merchant-reference).  If you do not set a custom reference, the terminal uses the current timestamp as the merchant reference.
      *
      * @return self
      */
