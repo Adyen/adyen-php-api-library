@@ -4,11 +4,6 @@ namespace Adyen\Service\ResourceModel\Account;
 
 use Adyen\Service;
 
-/**
- * @deprecated Please consider using the BalancePlatform and LegalEntityManagement services instead
- * @see \Adyen\Service\BalancePlatform\
- * @see \Adyen\Service\LegalEntityManagement\
- */
 class CheckAccountHolder extends \Adyen\Service\AbstractResource
 {
     /**
