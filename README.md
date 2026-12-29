@@ -89,10 +89,10 @@ require __DIR__ . '/vendor/autoload.php';
 
 ## Using the library
 
-The library has two kinds of services:
+Choose the service for the API you're calling:
 
 - **Generated services**, the `...Api` classes in the folders under `src/Adyen/Service`, such as `Adyen\Service\Checkout\PaymentsApi`. These use `Adyen\Configuration` and send requests with Guzzle. Most of this section is about them.
-- **Handwritten services**, such as the Cloud Terminal API service `PosPayment`. These use `Adyen\Client`. See [Handwritten services and `Adyen\Client`](#handwritten-services-and-adyenclient).
+- **Cloud Terminal API** uses the `PosPayment` service with `Adyen\Client`. See [Cloud Terminal API](#cloud-terminal-api).
 
 ### Configuration
 
@@ -390,6 +390,10 @@ $hmac = new HmacSignature();
 foreach ($payload['notificationItems'] as $notificationItem) {
     $item = $notificationItem['NotificationRequestItem'];
 
+    if (empty($item['additionalData']['hmacSignature'])) {
+        continue; // ignore items without a signature
+    }
+
     if (!$hmac->isValidNotificationHMAC("YOUR_HMAC_KEY", $item)) {
         continue; // ignore items with an invalid signature
     }
@@ -399,36 +403,30 @@ foreach ($payload['notificationItems'] as $notificationItem) {
 }
 ~~~~
 
-### Handwritten services and `Adyen\Client`
+### Cloud Terminal API
 
-Some services are written by hand instead of generated, for example the Cloud Terminal API service `PosPayment`. These services use `Adyen\Client` for their configuration and its built-in cURL HTTP client, instead of `Adyen\Configuration` and Guzzle. Create one client and reuse it for these services.
+The Cloud Terminal API service, `PosPayment`, uses `Adyen\Client` and its default cURL HTTP client instead of `Adyen\Configuration` and Guzzle. Set your API key on the client before creating the service.
 
 ~~~~ php
 $client = new \Adyen\Client();
 $client->setXApiKey("YOUR_API_KEY");
 $client->setEnvironment(\Adyen\Environment::TEST);
 $client->setTimeout(30);
+
+$service = new \Adyen\Service\PosPayment($client);
+$result = $service->runTenderSync($terminalApiRequest); // the Terminal API request as an array
 ~~~~
 
-The Cloud Terminal API service needs an API key. Older handwritten services also accept basic authentication with `setUsername()` and `setPassword()`. For the live environment, pass your [live URL prefix](https://docs.adyen.com/development-resources/live-endpoints#live-url-prefix) as the second argument:
+For live requests, use a live API key, set the environment to `LIVE`, and choose your Terminal API region before creating `PosPayment`. For example, for the US:
 
 ~~~~ php
-$client->setEnvironment(\Adyen\Environment::LIVE, "YOUR_LIVE_URL_PREFIX");
+$client->setEnvironment(\Adyen\Environment::LIVE);
+$client->setRegion(\Adyen\Region::US);
 ~~~~
 
 To send requests through a proxy, call `$client->setHttpProxy("http://proxy.example.com:8080")`.
 
-These services throw `Adyen\AdyenException` for API errors and `Adyen\ConnectionException` for connection problems.
-
-#### Using the Cloud Terminal API
-
-~~~~ php
-$service = new \Adyen\Service\PosPayment($client);
-
-$result = $service->runTenderSync($terminalApiRequest); // the Terminal API request as an array
-~~~~
-
-For live requests, call `$client->setRegion()` with an `Adyen\Region` constant before you create the service, to use the Terminal API endpoint for your region.
+With the default cURL client, API errors throw `Adyen\AdyenException` and connection problems throw `Adyen\ConnectionException`.
 
 ## Example integration
 
