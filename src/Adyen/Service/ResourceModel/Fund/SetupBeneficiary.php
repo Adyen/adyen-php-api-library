@@ -2,11 +2,6 @@
 
 namespace Adyen\Service\ResourceModel\Fund;
 
-/**
- * @deprecated Please consider using the BalancePlatform and Transfers services instead
- * @see \Adyen\Service\BalancePlatform\
- * @see \Adyen\Service\Transfers\
- */
 class SetupBeneficiary extends \Adyen\Service\AbstractResource
 {
     /**

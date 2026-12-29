@@ -25,15 +25,11 @@ class Client
     const API_CHECKOUT_VERSION = "v71";
     /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_CHECKOUT_UTILITY_VERSION = "v1";
-    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_NOTIFICATION_VERSION = "v6";
-    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_ACCOUNT_VERSION = "v6";
-    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_FUND_VERSION = "v6";
     /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_DISPUTE_SERVICE_VERSION = "v30";
-    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_HOP_VERSION = "v6";
     const ENDPOINT_TERMINAL_CLOUD_TEST = "https://terminal-api-test.adyen.com";
     const ENDPOINT_TERMINAL_CLOUD_LIVE = "https://terminal-api-live.adyen.com";
