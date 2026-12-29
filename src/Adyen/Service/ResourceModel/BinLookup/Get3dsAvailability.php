@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\BinLookup;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\BinLookup\BinLookupApi
+ */
 class Get3dsAvailability extends \Adyen\Service\AbstractResource
 {
     /**

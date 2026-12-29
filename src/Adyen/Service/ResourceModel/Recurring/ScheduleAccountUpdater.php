@@ -3,6 +3,10 @@
 
 namespace Adyen\Service\ResourceModel\Recurring;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Recurring\RecurringApi
+ */
 class ScheduleAccountUpdater extends \Adyen\Service\AbstractResource
 {
     /**

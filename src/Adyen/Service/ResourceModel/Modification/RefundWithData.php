@@ -3,6 +3,10 @@
 
 namespace Adyen\Service\ResourceModel\Modification;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Payments\ModificationsApi
+ */
 class RefundWithData extends \Adyen\Service\AbstractResource
 {
     /**

@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Payout;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Payout\
+ */
 class Confirm extends \Adyen\Service\AbstractResource
 {
     /**

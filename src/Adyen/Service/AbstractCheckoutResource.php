@@ -4,6 +4,10 @@ namespace Adyen\Service;
 
 use Adyen\AdyenException;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Checkout\
+ */
 class AbstractCheckoutResource extends AbstractResource
 {
     /**

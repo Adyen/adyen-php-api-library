@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Hop;
 
+/**
+ * @deprecated Please consider using the LegalEntityManagement services instead
+ * @see \Adyen\Service\LegalEntityManagement\
+ */
 class GetPciQuestionnaireUrl extends \Adyen\Service\AbstractResource
 {
     /**

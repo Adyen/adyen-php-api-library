@@ -2,6 +2,11 @@
 
 namespace Adyen\Service\ResourceModel\Account;
 
+/**
+ * @deprecated Please consider using the BalancePlatform and LegalEntityManagement services instead
+ * @see \Adyen\Service\BalancePlatform\
+ * @see \Adyen\Service\LegalEntityManagement\
+ */
 class CreateAccountHolder extends \Adyen\Service\AbstractResource
 {
     /**

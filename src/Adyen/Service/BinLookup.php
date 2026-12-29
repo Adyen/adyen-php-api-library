@@ -4,7 +4,7 @@ namespace Adyen\Service;
 
 /**
  * @deprecated Please consider using the model based services instead (suffix -Api.php)
- * @see \Adyen\Service\BinLookupApi
+ * @see \Adyen\Service\BinLookup\BinLookupApi
  */
 class BinLookup extends \Adyen\Service
 {

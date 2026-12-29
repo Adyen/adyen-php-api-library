@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Checkout;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Checkout\
+ */
 class PaymentMethodsBalance extends \Adyen\Service\AbstractCheckoutResource
 {
     /**

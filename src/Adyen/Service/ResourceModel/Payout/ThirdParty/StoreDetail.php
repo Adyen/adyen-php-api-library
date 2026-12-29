@@ -2,6 +2,10 @@
 
 namespace Adyen\Service\ResourceModel\Payout\ThirdParty;
 
+/**
+ * @deprecated Please consider using the model based services instead (suffix -Api.php)
+ * @see \Adyen\Service\Payout\
+ */
 class StoreDetail extends \Adyen\Service\AbstractResource
 {
     /**

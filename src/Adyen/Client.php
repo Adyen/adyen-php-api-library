@@ -13,16 +13,27 @@ class Client
     const ENDPOINT_TEST = "https://pal-test.adyen.com";
     const ENDPOINT_LIVE = "https://pal-live.adyen.com";
     const ENDPOINT_LIVE_SUFFIX = "-pal-live.adyenpayments.com";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_PAYMENT_VERSION = "v51";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_BIN_LOOKUP_VERSION = "v50";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_PAYOUT_VERSION = "v51";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_RECURRING_VERSION = "v49";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_CHECKOUT_VERSION = "v71";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_CHECKOUT_UTILITY_VERSION = "v1";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_NOTIFICATION_VERSION = "v6";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_ACCOUNT_VERSION = "v6";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_FUND_VERSION = "v6";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_DISPUTE_SERVICE_VERSION = "v30";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const API_HOP_VERSION = "v6";
     const ENDPOINT_TERMINAL_CLOUD_TEST = "https://terminal-api-test.adyen.com";
     const ENDPOINT_TERMINAL_CLOUD_LIVE = "https://terminal-api-live.adyen.com";
@@ -47,6 +58,7 @@ class Client
     const ENDPOINT_HOP_LIVE = "https://cal-live.adyen.com/cal/services/Hop";
     const MANAGEMENT_API_TEST = "https://management-test.adyen.com";
     const MANAGEMENT_API_LIVE = "https://management-live.adyen.com";
+    /** @deprecated Only used by the deprecated legacy services. The generated services set their own API version. */
     const MANAGEMENT_API = "v1";
     const DEFAULT_CURLOPT_TIMEOUT = 60;
     const DEFAULT_CURLOPT_CONNECTTIMEOUT = 30;
