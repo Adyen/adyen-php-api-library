@@ -1,0 +1,29 @@
+{{^hasChildren}}
+{{#allVars.0}}
+    /**
+     * Creates an instance of {{classname}} from named arguments.
+     *
+     * Every argument is optional, like the array constructor; the API validates
+     * required fields. Arguments left out, or passed as null, are not set; use
+     * the setter to send an explicit null. Call this method with named
+     * arguments only, because the parameter order can change between releases.
+     *
+{{#allVars}}
+     * @param {{#isEnumRef}}string|null ${{name}} One of the {{{dataType}}} constants{{/isEnumRef}}{{^isEnumRef}}{{{dataType}}}|null ${{name}}{{/isEnumRef}}
+{{/allVars}}
+     *
+     * @return self
+     */
+    public static function create(
+{{#allVars}}
+        {{#isEnumRef}}?string {{/isEnumRef}}{{^isEnumRef}}{{#isContainer}}?array {{/isContainer}}{{^isContainer}}{{^isAnyType}}{{^isFreeFormObject}}{{#isDateTime}}?\DateTime {{/isDateTime}}{{^isDateTime}}{{#isDate}}?\DateTime {{/isDate}}{{^isDate}}{{#isModel}}?{{{dataType}}} {{/isModel}}{{^isModel}}{{#isString}}?string {{/isString}}{{#isInteger}}?int {{/isInteger}}{{#isLong}}?int {{/isLong}}{{#isNumber}}?float {{/isNumber}}{{#isBoolean}}?bool {{/isBoolean}}{{^isNumber}}{{#isFloat}}?float {{/isFloat}}{{#isDouble}}?float {{/isDouble}}{{/isNumber}}{{^isString}}{{#isByteArray}}?string {{/isByteArray}}{{/isString}}{{/isModel}}{{/isDate}}{{/isDateTime}}{{/isFreeFormObject}}{{/isAnyType}}{{/isContainer}}{{/isEnumRef}}${{name}} = null,
+{{/allVars}}
+    ): self {
+        return new self(array_filter([
+{{#allVars}}
+            '{{name}}' => ${{name}},
+{{/allVars}}
+        ], static fn ($argument): bool => $argument !== null));
+    }
+{{/allVars.0}}
+{{/hasChildren}}
