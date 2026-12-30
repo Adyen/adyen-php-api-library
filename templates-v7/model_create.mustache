@@ -5,6 +5,7 @@
      *
      * Required properties come first. Optional arguments left out, or passed
      * as null, are not set; use the setter to send an explicit null.
+     * Required arguments without defaults preserve an explicitly passed null.
      *
 {{#allVars}}
 {{#required}}
@@ -45,14 +46,30 @@
 {{/required}}
 {{/allVars}}
     ): self {
-        return new self(array_filter(
-            [
+        $data = [];
 {{#allVars}}
-                '{{name}}' => ${{name}},
+{{#required}}
+{{^defaultValue}}
+        $data['{{name}}'] = ${{name}};
+{{/defaultValue}}
+{{/required}}
 {{/allVars}}
-            ],
-            static fn ($argument): bool => $argument !== null
-        ));
+{{#allVars}}
+{{^required}}
+        if (${{name}} !== null) {
+            $data['{{name}}'] = ${{name}};
+        }
+{{/required}}
+{{#required}}
+{{#defaultValue}}
+        if (${{name}} !== null) {
+            $data['{{name}}'] = ${{name}};
+        }
+{{/defaultValue}}
+{{/required}}
+{{/allVars}}
+
+        return new self($data);
     }
 {{/allVars.0}}
 {{/hasChildren}}
