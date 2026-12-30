@@ -288,6 +288,33 @@ class AbstractResourceTest extends TestCase
         $this->assertArrayHasKey("adyenLibrary", $resultArray['applicationInfo']);
     }
 
+    public function testHandleApplicationInfoInRequestPOSKeepsDotsInQueryStringKeys()
+    {
+        $queryString = 'split.api=1&split.item1.amount=1000&metadata.employeeNumber=1&metadata.a.b=x%26y'
+            . '&applicationInfo.merchantApplication.name=POS&applicationInfo.adyenLibrary=1'
+            . '&shopperStatement=YOUR+STATEMENT&list[]=1&list[]=2';
+        $params['SaleToPOIRequest']['PaymentRequest']['SaleData']['SaleToAcquirerData'] = $queryString;
+
+        $mockedClass = $this->getMockForAbstractClass(
+            $this->className,
+            array((new Service($this->createClientWithoutTestIni())), "", true)
+        );
+        $method = $this->getMethod($this->className, "handleApplicationInfoInRequestPOS");
+        $result = $method->invokeArgs($mockedClass, array($params));
+
+        $data = $result['SaleToPOIRequest']['PaymentRequest']['SaleData']['SaleToAcquirerData'];
+        $resultArray = json_decode(base64_decode($data), true);
+        $this->assertSame(
+            ['split.api' => '1', 'split.item1.amount' => '1000', 'applicationInfo.adyenLibrary' => '1'],
+            $resultArray['additionalData']
+        );
+        $this->assertSame(['employeeNumber' => '1', 'a.b' => 'x&y'], $resultArray['metadata']);
+        $this->assertSame(['name' => 'POS'], $resultArray['applicationInfo']['merchantApplication']);
+        $this->assertArrayHasKey('adyenLibrary', $resultArray['applicationInfo']);
+        $this->assertSame('YOUR STATEMENT', $resultArray['shopperStatement']);
+        $this->assertSame(['1', '2'], $resultArray['list']);
+    }
+
     /**
      * @test
      */

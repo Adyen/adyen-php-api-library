@@ -189,7 +189,7 @@ abstract class AbstractResource
                 //If SaleToAcquirerData is a base64encoded string decode it and convert it to array
                 $saleToAcquirerData = json_decode(base64_decode($saleToAcquirerData, true), true);
             } elseif (!empty($queryString) && !empty($queryStringValues[0])) {
-                $saleToAcquirerData = $queryString;
+                $saleToAcquirerData = $this->parseSaleToAcquirerData($saleToAcquirerData);
             }
         }
 
@@ -199,6 +199,37 @@ abstract class AbstractResource
         $params['SaleToPOIRequest']['PaymentRequest']['SaleData']['SaleToAcquirerData'] = $saleToAcquirerData;
 
         return $params;
+    }
+
+    /**
+     * Converts key-value pairs to the documented JSON structure.
+     * parse_str() replaces dots in keys with underscores, except inside brackets, so dotted keys are rewritten first.
+     *
+     * @param string $data
+     * @return array
+     */
+    private function parseSaleToAcquirerData(string $data): array
+    {
+        $pairs = [];
+        foreach (explode('&', $data) as $pair) {
+            [$key, $value] = explode('=', $pair, 2) + [1 => ''];
+            $key = urldecode($key);
+            if (strpos($key, '.') !== false && strpos($key, '[') === false) {
+                if (strpos($key, 'metadata.') === 0) {
+                    $key = 'metadata[' . substr($key, strlen('metadata.')) . ']';
+                } elseif (preg_match('/^applicationInfo(\.[^.\]\x00]+){2,}$/', $key)) {
+                    $path = substr($key, strlen('applicationInfo.'));
+                    $key = 'applicationInfo[' . str_replace('.', '][', $path) . ']';
+                } else {
+                    $key = 'additionalData[' . $key . ']';
+                }
+                $pair = urlencode($key) . '=' . $value;
+            }
+            $pairs[] = $pair;
+        }
+        parse_str(implode('&', $pairs), $result);
+
+        return $result;
     }
 
     /**
