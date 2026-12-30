@@ -1,0 +1,12 @@
+{
+    "data": [
+        {
+            "actionType": "actionType value",
+            "config": "config value",
+            "confirmedAt": "2026-01-24T14:59:11+01:00",
+            "id": "ID_01",
+            "result": "result value",
+            "scheduledAt": "2026-01-24T14:59:11+01:00"
+        }
+    ]
+}

@@ -1,0 +1,51 @@
+name: Integration Tests
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-tests
+  cancel-in-progress: false
+
+jobs:
+  integration-tests:
+    name: PHP Integration Tests (TEST)
+    runs-on: ubuntu-latest
+    environment: integration-tests
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run automated integration tests
+        run: |
+          mkdir -p build
+          vendor/bin/phpunit -c phpunit.integration.xml --testsuite integration --no-coverage --log-junit build/integration.xml
+        env:
+          ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG: ${{ secrets.ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG }}
+
+      - name: Upload JUnit failure report
+        if: failure() && hashFiles('build/integration.xml') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: integration-junit-php-8.2
+          path: build/integration.xml
+          retention-days: 7

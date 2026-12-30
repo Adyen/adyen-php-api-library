@@ -1,0 +1,26 @@
+{
+    "problems": [
+        {
+            "entity": {
+                "id": "LE123",
+                "type": "LegalEntity"
+            },
+            "verificationErrors": [
+                {
+                    "code": "1_100",
+                    "message": "Required information is missing",
+                    "type": "dataMissing",
+                    "capabilities": [
+                        "receivePayments"
+                    ],
+                    "remediatingActions": [
+                        {
+                            "code": "1_100",
+                            "message": "Provide the missing information"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "accountHolderId": "AH_01",
+    "amount": {
+        "currency": "EUR",
+        "value": 10000
+    },
+    "contractType": "loan",
+    "expiresAt": "2026-02-01T12:00:00+01:00",
+    "fee": {
+        "amount": {
+            "currency": "EUR",
+            "value": 500
+        },
+        "aprBasisPoints": 1200
+    },
+    "id": "GO_01",
+    "repayment": {
+        "basisPoints": 1000,
+        "term": {
+            "estimatedDays": 90,
+            "maximumDays": 180
+        },
+        "threshold": {
+            "amount": {
+                "currency": "EUR",
+                "value": 100
+            }
+        }
+    },
+    "startsAt": "2026-01-01T12:00:00+01:00"
+}

@@ -18,6 +18,10 @@ use Adyen\Client;
 use Adyen\Service;
 use Adyen\Model\Disputes\ObjectSerializer;
 
+/**
+ * @deprecated The service has been moved to a different package
+ * @see \Adyen\Service\Disputes\DisputesApi
+ */
 class DisputesApi extends Service
 {
     /**

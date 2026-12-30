@@ -1,0 +1,19 @@
+{
+    "actionDetails": {
+        "type": "ForceReboot"
+    },
+    "items": [
+        {
+            "id": "ID_01",
+            "terminalId": "terminalId value"
+        }
+    ],
+    "scheduledAt": "scheduledAt value",
+    "storeId": "storeId value",
+    "terminalsWithErrors": {
+        "source": [
+            "unit-test"
+        ]
+    },
+    "totalErrors": 100
+}

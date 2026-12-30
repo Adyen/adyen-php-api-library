@@ -1,0 +1,23 @@
+{
+    "data": [
+        {
+            "createdAt": "2026-01-24T14:59:11+01:00",
+            "entityId": "PI_01",
+            "entityType": "paymentInstrument",
+            "scaDeviceId": "DEVICE_01",
+            "scaDeviceName": "Browser device",
+            "scaDeviceType": "browser",
+            "status": "active"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100,
+    "_links": {
+        "next": {
+            "href": "https://example.test/next"
+        },
+        "previous": {
+            "href": "https://example.test/previous"
+        }
+    }
+}

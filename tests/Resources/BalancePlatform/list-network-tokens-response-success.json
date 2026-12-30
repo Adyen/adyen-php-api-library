@@ -1,0 +1,13 @@
+{
+    "networkTokens": [
+        {
+            "brandVariant": "visa",
+            "creationDate": "2026-01-24T14:59:11+01:00",
+            "id": "NT_01",
+            "paymentInstrumentId": "PI_01",
+            "status": "active",
+            "tokenLastFour": "1234",
+            "type": "networkToken"
+        }
+    ]
+}

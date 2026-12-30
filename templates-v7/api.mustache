@@ -1,0 +1,919 @@
+<?php
+
+{{>partial_header}}
+namespace {{apiPackage}};
+
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\MultipartStream;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\RequestOptions;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use {{invokerPackage}}\Configuration;
+use {{invokerPackage}}\HeaderSelector;
+use {{invokerPackage}}\BaseService;
+use {{invokerPackage}}\Exception\AdyenException;
+use {{modelPackage}}\ObjectSerializer;
+
+/**
+ * {{classname}} Class
+ *
+ * @package  {{invokerPackage}}
+ */
+{{#operations}}class {{classname}} extends BaseService
+{
+
+    private const BASE_URL = '{{basePath}}';
+
+    /**
+     * @var ClientInterface
+     */
+    protected $client;
+
+    /**
+     * @var bool Whether the HTTP client uses the SDK's timeout settings.
+     */
+    protected bool $usesDefaultHttpClient;
+
+    /**
+     * @var Configuration
+     */
+    protected $config;
+
+    /**
+     * @var HeaderSelector
+     */
+    protected $headerSelector;
+
+    /**
+     * @var string Base url
+     */
+    protected $baseURL;
+
+    /** @var array<string, string[]> */
+    public const CONTENT_TYPES = [{{#operation}}
+        '{{{operationId}}}' => [{{#consumes}}
+            '{{{mediaType}}}',{{/consumes}}
+        {{^consumes}}
+            'application/json',
+{{/consumes}}        ],{{/operation}}
+    ];
+
+    /**
+     * {{classname}} constructor
+     *
+     * @param Configuration|null $config
+     * @param ClientInterface|null $client Custom HTTP client. Its timeout settings are preserved.
+     * @param HeaderSelector|null $selector
+     * @throws \{{invokerPackage}}\Exception\AdyenException
+     */
+    public function __construct(
+        ?Configuration $config = null,
+        ?ClientInterface $client = null,
+        ?HeaderSelector $selector = null
+    ) {
+        $this->config = $config ?: Configuration::getDefaultConfiguration();
+        parent::__construct($this->config);
+        $this->usesDefaultHttpClient = $client === null;
+        $this->client = $client ?: new Client([
+            \GuzzleHttp\RequestOptions::TIMEOUT => $this->config->getTimeout(),
+            \GuzzleHttp\RequestOptions::CONNECT_TIMEOUT => $this->config->getConnectionTimeout(),
+        ]);
+        $this->headerSelector = $selector ?: new HeaderSelector();
+
+        // Create the baseUrl based on live/test and optional live-url-prefix
+        $this->baseURL = $this->createBaseUrl(self::BASE_URL);
+    }
+
+    /**
+     * @return Configuration
+     */
+    public function getConfig()
+    {
+        return $this->config;
+    }
+
+{{#operation}}
+    /**
+     * Operation {{{operationId}}}
+{{#summary}}
+     *
+     * {{.}}
+{{/summary}}
+     *
+{{#description}}
+     * {{.}}
+     *
+{{/description}}
+{{#exts.x-group-parameters}}
+     * Note: the input parameter is an associative array with the keys listed as the parameter name below
+     *
+{{/exts.x-group-parameters}}
+{{#servers}}
+{{#-first}}
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+{{/-first}}
+     * URL: {{{url}}}
+{{#variables}}
+{{#-first}}
+     *  Variables:
+{{/-first}}
+     *    - {{{name}}}: {{{description}}}{{^description}} No description provided{{/description}}{{#enumValues}}
+{{#-first}}
+     *      Allowed values:
+{{/-first}}
+     *        - {{{.}}}{{/enumValues}}
+{{/variables}}
+{{#-last}}
+     *
+{{/-last}}
+{{/servers}}
+{{#allParams}}
+{{^isHeaderParam}}
+     * @param  {{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{^isBodyParam}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}{{/isBodyParam}} ${{paramName}}{{#description}} {{.}}{{/description}}{{^description}} {{paramName}}{{/description}} {{#isBodyParam}}(required){{/isBodyParam}}{{^isBodyParam}}{{#required}}(required){{/required}}{{^required}}(optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{/isBodyParam}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/isHeaderParam}}
+{{/allParams}}
+{{#servers}}
+{{#-first}}
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, the host matching the configured environment is selected
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+{{/-first}}
+{{/servers}}
+     * @param  \{{invokerPackage}}\RequestOptions|null $requestOptions Additional request options (optional)
+     *
+     * @throws \{{invokerPackage}}\Exception\AdyenException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return {{#returnType}}{{.}}{{#returnProperty.isModel}}|null{{/returnProperty.isModel}}{{/returnType}}{{^returnType}}void{{/returnType}}
+    {{#isDeprecated}}
+     * @deprecated
+    {{/isDeprecated}}
+     */
+    public function {{operationId}}({{^exts.x-group-parameters}}{{#pathParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/pathParams}}{{#bodyParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}?int $hostIndex = null, array $variables = [], {{/-first}}{{/servers}}?\{{invokerPackage}}\RequestOptions $requestOptions = null{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}): {{#returnType}}{{#returnProperty.isModel}}?{{/returnProperty.isModel}}{{.}}{{/returnType}}{{^returnType}}void{{/returnType}}
+    {
+        {{#returnType}}list($response) = {{/returnType}}$this->{{operationId}}WithHttpInfo({{^exts.x-group-parameters}}{{#pathParams}}${{paramName}}, {{/pathParams}}{{#bodyParams}}${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}${{paramName}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}$hostIndex, $variables, {{/-first}}{{/servers}}$requestOptions{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}});{{#returnType}}
+        return $response;{{/returnType}}
+    }
+
+    /**
+     * Operation {{{operationId}}}WithHttpInfo
+{{#summary}}
+     *
+     * {{.}}
+{{/summary}}
+     *
+{{#description}}
+     * {{.}}
+     *
+{{/description}}
+{{#exts.x-group-parameters}}
+     * Note: the input parameter is an associative array with the keys listed as the parameter name below
+     *
+{{/exts.x-group-parameters}}
+{{#servers}}
+{{#-first}}
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+{{/-first}}
+     * URL: {{{url}}}
+{{#variables}}
+{{#-first}}
+     *  Variables:
+{{/-first}}
+     *    - {{{name}}}: {{{description}}}{{^description}} No description provided{{/description}}{{#enumValues}}
+{{#-first}}
+     *      Allowed values:
+{{/-first}}
+     *        - {{{.}}}{{/enumValues}}
+{{/variables}}
+{{#-last}}
+     *
+{{/-last}}
+{{/servers}}
+{{#allParams}}
+{{^isHeaderParam}}
+     * @param  {{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{^isBodyParam}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}{{/isBodyParam}} ${{paramName}}{{#description}} {{.}}{{/description}} {{#isBodyParam}}(required){{/isBodyParam}}{{^isBodyParam}}{{#required}}(required){{/required}}{{^required}}(optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{/isBodyParam}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/isHeaderParam}}
+{{/allParams}}
+{{#servers}}
+{{#-first}}
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, the host matching the configured environment is selected
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+{{/-first}}
+{{/servers}}
+     * @param  \{{invokerPackage}}\RequestOptions|null $requestOptions Additional request options (optional)
+     *
+     * @throws \{{invokerPackage}}\Exception\AdyenException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of {{#returnType}}{{.}}{{#returnProperty.isModel}}|null{{/returnProperty.isModel}}{{/returnType}}{{^returnType}}null{{/returnType}}, HTTP status code, HTTP response headers (array of strings)
+    {{#isDeprecated}}
+     * @deprecated
+    {{/isDeprecated}}
+     */
+    public function {{operationId}}WithHttpInfo({{^exts.x-group-parameters}}{{#pathParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/pathParams}}{{#bodyParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}?int $hostIndex = null, array $variables = [], {{/-first}}{{/servers}}?\{{invokerPackage}}\RequestOptions $requestOptions = null{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}): array
+    {
+        $contentType = self::CONTENT_TYPES['{{{operationId}}}'][0];
+
+        $request = $this->{{operationId}}Request({{^exts.x-group-parameters}}{{#pathParams}}${{paramName}}, {{/pathParams}}{{#bodyParams}}${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}${{paramName}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}$hostIndex, $variables, {{/-first}}{{/servers}}$contentType{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}, $requestOptions);
+
+        $options = $this->createHttpClientOption();
+        try {
+            $response = $this->client->send($request, $options);
+        } catch (RequestException $e) {
+            if ($e->hasResponse()) {
+                $response = $e->getResponse();
+                throw AdyenException::fromResponse(
+                    $response->getStatusCode(),
+                    $response->getHeaders(),
+                    (string) $response->getBody(),
+                    $e
+                );
+            }
+
+            throw new AdyenException(
+                "[{$e->getCode()}] {$e->getMessage()}",
+                (int) $e->getCode(),
+                [],
+                null,
+                $e
+            );
+        } catch (ConnectException $e) {
+            throw new AdyenException(
+                "[{$e->getCode()}] {$e->getMessage()}",
+                (int) $e->getCode(),
+                [],
+                null,
+                $e
+            );
+        }
+
+        $statusCode = $response->getStatusCode();
+        if ($statusCode < 200 || $statusCode > 299) {
+            throw AdyenException::fromResponse(
+                $statusCode,
+                $response->getHeaders(),
+                (string) $response->getBody()
+            );
+        }
+
+        {{#returnType}}
+        return $this->handleSuccessfulResponse(
+            $request,
+            $response,
+            [
+                {{#responses}}
+                {{#is2xx}}
+                {{^isWildcard}}
+                '{{code}}' => {{#dataType}}'{{{dataType}}}'{{/dataType}}{{^dataType}}null{{/dataType}},
+                {{/isWildcard}}
+                {{/is2xx}}
+                {{/responses}}
+            ],
+            '{{{returnType}}}'
+        );
+        {{/returnType}}
+        {{^returnType}}
+
+        return [null, $statusCode, $response->getHeaders()];
+        {{/returnType}}
+    }
+
+    /**
+     * Operation {{{operationId}}}Async
+     *
+{{#summary}}
+     * {{.}}
+     *
+{{/summary}}
+{{#description}}
+     * {{.}}
+     *
+{{/description}}
+{{#exts.x-group-parameters}}
+     * Note: the input parameter is an associative array with the keys listed as the parameter name below
+     *
+{{/exts.x-group-parameters}}
+{{#servers}}
+{{#-first}}
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+{{/-first}}
+     * URL: {{{url}}}
+{{#variables}}
+{{#-first}}
+     *  Variables:
+{{/-first}}
+     *    - {{{name}}}: {{{description}}}{{^description}} No description provided{{/description}}{{#enumValues}}
+{{#-first}}
+     *      Allowed values:
+{{/-first}}
+     *        - {{{.}}}{{/enumValues}}
+{{/variables}}
+{{#-last}}
+     *
+{{/-last}}
+{{/servers}}
+{{#allParams}}
+{{^isHeaderParam}}
+     * @param  {{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{^isBodyParam}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}{{/isBodyParam}} ${{paramName}}{{#description}} {{.}}{{/description}} {{#isBodyParam}}(required){{/isBodyParam}}{{^isBodyParam}}{{#required}}(required){{/required}}{{^required}}(optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{/isBodyParam}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/isHeaderParam}}
+{{/allParams}}
+{{#servers}}
+{{#-first}}
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, the host matching the configured environment is selected
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+{{/-first}}
+{{/servers}}
+     * @param  \{{invokerPackage}}\RequestOptions|null $requestOptions Additional request options (optional)
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+    {{#isDeprecated}}
+     * @deprecated
+    {{/isDeprecated}}
+     */
+    public function {{operationId}}Async({{^exts.x-group-parameters}}{{#pathParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/pathParams}}{{#bodyParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}?int $hostIndex = null, array $variables = [], {{/-first}}{{/servers}}?\{{invokerPackage}}\RequestOptions $requestOptions = null{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}): \GuzzleHttp\Promise\PromiseInterface
+    {
+        return $this->{{operationId}}AsyncWithHttpInfo({{^exts.x-group-parameters}}{{#pathParams}}${{paramName}}, {{/pathParams}}{{#bodyParams}}${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}${{paramName}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}$hostIndex, $variables, {{/-first}}{{/servers}}$requestOptions{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}})
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation {{{operationId}}}AsyncWithHttpInfo
+     *
+{{#summary}}
+     * {{.}}
+     *
+{{/summary}}
+{{#description}}
+     * {{.}}
+     *
+{{/description}}
+{{#exts.x-group-parameters}}
+     * Note: the input parameter is an associative array with the keys listed as the parameter name below
+     *
+{{/exts.x-group-parameters}}
+{{#servers}}
+{{#-first}}
+     * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+     * if needed, use the 'variables' parameter to pass variables to the host.
+{{/-first}}
+     * URL: {{{url}}}
+{{#variables}}
+{{#-first}}
+     *  Variables:
+{{/-first}}
+     *    - {{{name}}}: {{{description}}}{{^description}} No description provided{{/description}}{{#enumValues}}
+{{#-first}}
+     *      Allowed values:
+{{/-first}}
+     *        - {{{.}}}{{/enumValues}}
+{{/variables}}
+{{#-last}}
+     *
+{{/-last}}
+{{/servers}}
+{{#allParams}}
+{{^isHeaderParam}}
+     * @param  {{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{^isBodyParam}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}{{/isBodyParam}} ${{paramName}}{{#description}} {{.}}{{/description}} {{#isBodyParam}}(required){{/isBodyParam}}{{^isBodyParam}}{{#required}}(required){{/required}}{{^required}}(optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{/isBodyParam}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/isHeaderParam}}
+{{/allParams}}
+{{#servers}}
+{{#-first}}
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, the host matching the configured environment is selected
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+{{/-first}}
+{{/servers}}
+     * @param  \{{invokerPackage}}\RequestOptions|null $requestOptions Additional request options (optional)
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+    {{#isDeprecated}}
+     * @deprecated
+    {{/isDeprecated}}
+     */
+    public function {{operationId}}AsyncWithHttpInfo({{^exts.x-group-parameters}}{{#pathParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/pathParams}}{{#bodyParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{dataType}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}?int $hostIndex = null, array $variables = [], {{/-first}}{{/servers}}?\{{invokerPackage}}\RequestOptions $requestOptions = null{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}): \GuzzleHttp\Promise\PromiseInterface
+    {
+        $contentType = self::CONTENT_TYPES['{{{operationId}}}'][0];
+
+        $request = $this->{{operationId}}Request({{^exts.x-group-parameters}}{{#pathParams}}${{paramName}}, {{/pathParams}}{{#bodyParams}}${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}${{paramName}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}$hostIndex, $variables, {{/-first}}{{/servers}}$contentType, $requestOptions{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}});
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($request) {
+                    $statusCode = $response->getStatusCode();
+                    if ($statusCode < 200 || $statusCode > 299) {
+                        throw AdyenException::fromResponse(
+                            $statusCode,
+                            $response->getHeaders(),
+                            (string) $response->getBody()
+                        );
+                    }
+
+                    {{#returnType}}
+                    return $this->handleSuccessfulResponse(
+                        $request,
+                        $response,
+                        [
+                            {{#responses}}
+                            {{#is2xx}}
+                            {{^isWildcard}}
+                            '{{code}}' => {{#dataType}}'{{{dataType}}}'{{/dataType}}{{^dataType}}null{{/dataType}},
+                            {{/isWildcard}}
+                            {{/is2xx}}
+                            {{/responses}}
+                        ],
+                        '{{{returnType}}}'
+                    );
+                    {{/returnType}}
+                    {{^returnType}}
+                    return [null, $response->getStatusCode(), $response->getHeaders()];
+                    {{/returnType}}
+                },
+                function ($exception) {
+                    if ($exception instanceof RequestException && $exception->hasResponse()) {
+                        $response = $exception->getResponse();
+                        throw AdyenException::fromResponse(
+                            $response->getStatusCode(),
+                            $response->getHeaders(),
+                            (string) $response->getBody(),
+                            $exception
+                        );
+                    }
+
+                    throw new AdyenException(
+                        "[{$exception->getCode()}] {$exception->getMessage()}",
+                        (int) $exception->getCode(),
+                        [],
+                        null,
+                        $exception
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation '{{{operationId}}}'
+     *
+{{#exts.x-group-parameters}}
+     * Note: the input parameter is an associative array with the keys listed as the parameter name below
+     *
+{{/exts.x-group-parameters}}
+{{#servers}}
+{{#-first}}
+    * This operation contains host(s) defined in the OpenAPI spec. Use 'hostIndex' to select the host.
+    * if needed, use the 'variables' parameter to pass variables to the host.
+{{/-first}}
+     * URL: {{{url}}}
+{{#variables}}
+{{#-first}}
+     *  Variables:
+{{/-first}}
+    *    - {{{name}}}: {{{description}}}{{^description}} No description provided{{/description}}{{#enumValues}}
+{{#-first}}
+     *      Allowed values:
+{{/-first}}
+     *        - {{{.}}}{{/enumValues}}
+{{/variables}}
+{{#-last}}
+     *
+{{/-last}}
+{{/servers}}
+{{#allParams}}
+{{^isHeaderParam}}
+     * @param  {{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{^isBodyParam}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}{{/isBodyParam}} ${{paramName}}{{#description}} {{.}}{{/description}} {{#isBodyParam}}(required){{/isBodyParam}}{{^isBodyParam}}{{#required}}(required){{/required}}{{^required}}(optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{/isBodyParam}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+{{/isHeaderParam}}
+{{/allParams}}
+{{#servers}}
+{{#-first}}
+     * @param  null|int $hostIndex Host index. Defaults to null. If null, the host matching the configured environment is selected
+     * @param  array $variables Associative array of variables to pass to the host. Defaults to empty array.
+{{/-first}}
+{{/servers}}
+     * @param  string $contentType The value for the Content-Type header. Check self::CONTENT_TYPES['{{{operationId}}}'] to see the possible values for this operation
+     * @param \Adyen\RequestOptions|null $requestOptions
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+    {{#isDeprecated}}
+     * @deprecated
+    {{/isDeprecated}}
+     */
+    public function {{operationId}}Request({{^exts.x-group-parameters}}{{#pathParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/pathParams}}{{#bodyParams}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/bodyParams}}{{#formParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/formParams}}{{#queryParams}}{{#required}}{{#notRequiredOrIsNullable}}?{{/notRequiredOrIsNullable}}{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}}, {{/required}}{{/queryParams}}{{#formParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/formParams}}{{#queryParams}}{{^required}}?{{#isContainer}}array{{/isContainer}}{{^isContainer}}{{#isEnumOrRef}}string{{/isEnumOrRef}}{{^isEnumOrRef}}{{#isDateTime}}\DateTimeInterface{{/isDateTime}}{{^isDateTime}}{{{dataType}}}{{/isDateTime}}{{/isEnumOrRef}}{{/isContainer}} ${{paramName}} = {{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}, {{/required}}{{/queryParams}}{{#servers}}{{#-first}}?int $hostIndex = null, array $variables = [], {{/-first}}{{/servers}}string $contentType = self::CONTENT_TYPES['{{{operationId}}}'][0]{{/exts.x-group-parameters}}{{#exts.x-group-parameters}}$associative_array{{/exts.x-group-parameters}}, ?\Adyen\RequestOptions $requestOptions = null): Request
+    {
+    {{#exts.x-group-parameters}}
+        // unbox the parameters from the associative array
+{{#allParams}}{{^isHeaderParam}}
+        ${{paramName}} = array_key_exists('{{paramName}}', $associative_array) ? $associative_array['{{paramName}}'] : {{{defaultValue}}}{{^defaultValue}}null{{/defaultValue}};
+{{/isHeaderParam}}{{/allParams}}{{#servers.0}}
+        $hostIndex = $associative_array['hostIndex'];
+        $variables = array_key_exists('variables', $associative_array) ? $associative_array['variables'] : [];
+{{/servers.0}}
+        $contentType = $associative_array['contentType'] ?? self::CONTENT_TYPES['{{{operationId}}}'][0];
+        {{/exts.x-group-parameters}}{{#allParams}}{{^isHeaderParam}}{{#required}}
+        // verify the required parameter '{{paramName}}' is set
+        if (${{paramName}} === null || (is_array(${{paramName}}) && count(${{paramName}}) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter ${{paramName}} when calling {{operationId}}'
+            );
+        }
+        {{/required}}
+        {{#hasValidation}}
+        {{#maxLength}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}strlen(${{paramName}}) > {{maxLength}}) {
+            throw new \InvalidArgumentException('invalid length for "${{paramName}}" when calling {{classname}}.{{operationId}}, must be smaller than or equal to {{maxLength}}.');
+        }
+        {{/maxLength}}
+        {{#minLength}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}strlen(${{paramName}}) < {{minLength}}) {
+            throw new \InvalidArgumentException('invalid length for "${{paramName}}" when calling {{classname}}.{{operationId}}, must be bigger than or equal to {{minLength}}.');
+        }
+        {{/minLength}}
+        {{#maximum}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}${{paramName}} >{{#exclusiveMaximum}}={{/exclusiveMaximum}} {{maximum}}) {
+            throw new \InvalidArgumentException('invalid value for "${{paramName}}" when calling {{classname}}.{{operationId}}, must be smaller than {{^exclusiveMaximum}}or equal to {{/exclusiveMaximum}}{{maximum}}.');
+        }
+        {{/maximum}}
+        {{#minimum}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}${{paramName}} <{{#exclusiveMinimum}}={{/exclusiveMinimum}} {{minimum}}) {
+            throw new \InvalidArgumentException('invalid value for "${{paramName}}" when calling {{classname}}.{{operationId}}, must be bigger than {{^exclusiveMinimum}}or equal to {{/exclusiveMinimum}}{{minimum}}.');
+        }
+        {{/minimum}}
+        {{#pattern}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}!preg_match("{{{pattern}}}", ${{paramName}})) {
+            throw new \InvalidArgumentException("invalid value for \"{{paramName}}\" when calling {{classname}}.{{operationId}}, must conform to the pattern {{{pattern}}}.");
+        }
+        {{/pattern}}
+        {{#maxItems}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}count(${{paramName}}) > {{maxItems}}) {
+            throw new \InvalidArgumentException('invalid value for "${{paramName}}" when calling {{classname}}.{{operationId}}, number of items must be less than or equal to {{maxItems}}.');
+        }
+        {{/maxItems}}
+        {{#minItems}}
+        if ({{^required}}${{paramName}} !== null && {{/required}}count(${{paramName}}) < {{minItems}}) {
+            throw new \InvalidArgumentException('invalid value for "${{paramName}}" when calling {{classname}}.{{operationId}}, number of items must be greater than or equal to {{minItems}}.');
+        }
+        {{/minItems}}{{/hasValidation}}{{/isHeaderParam}}{{/allParams}}
+        $resourcePath = '{{{path}}}';
+        $formParams = [];
+        $queryParams = [];
+        $httpBody = '';
+        $multipart = false;
+        {{#queryParams}}
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            ${{paramName}},
+            '{{baseName}}', // param base name
+            '{{#schema}}{{openApiType}}{{/schema}}', // openApiType
+            '{{style}}', // style
+            {{#isExplode}}true{{/isExplode}}{{^isExplode}}false{{/isExplode}}, // explode
+            {{required}}, // required
+            $this->config
+        ) ?? []);
+        {{/queryParams}}
+        {{#pathParams}}
+
+        // path params
+        {{#collectionFormat}}
+        if (is_array(${{paramName}})) {
+            ${{paramName}} = ObjectSerializer::serializeCollection(${{paramName}}, '{{collectionFormat}}');
+        }
+        {{/collectionFormat}}
+        if (${{paramName}} !== null) {
+            $resourcePath = str_replace(
+                '{' . '{{baseName}}' . '}',
+                ObjectSerializer::toPathValue(${{paramName}}),
+                $resourcePath
+            );
+        }
+        {{/pathParams}}
+        {{#formParams}}
+        // form params
+        if (${{paramName}} !== null) {
+            {{#isFile}}
+            $multipart = true;
+            $formParams['{{baseName}}'] = [];
+            $paramFiles = is_array(${{paramName}}) ? ${{paramName}} : [${{paramName}}];
+            foreach ($paramFiles as $paramFile) {
+                $formParams['{{baseName}}'][] = [
+                    'contents' => \GuzzleHttp\Psr7\Utils::tryFopen(
+                        ObjectSerializer::toFormValue($paramFile),
+                        'rb'
+                    ),
+                    'filename' => $paramFile->getBasename(),
+                ];
+            }
+            {{/isFile}}
+            {{^isFile}}
+            $formParams['{{baseName}}'] = ObjectSerializer::toFormValue(${{paramName}});
+            {{/isFile}}
+        }
+        {{/formParams}}
+
+        {{#isMultipart}}
+        $multipart = true;
+        {{/isMultipart}}
+        $headers = $this->headerSelector->selectHeaders(
+            [{{#produces}}'{{{mediaType}}}', {{/produces}}],
+            $contentType,
+            $multipart,
+            $requestOptions
+        );
+        $contentType = implode(', ', (array) ($headers['Content-Type'] ?? []));
+
+        $headers['adyen-library-name'] = $this->config->getLibraryName();
+        $headers['adyen-library-version'] = $this->config->getLibraryVersion();
+
+        // for model (json/xml)
+        {{#bodyParams}}
+        if (isset(${{paramName}})) {
+            ${{paramName}} = $this->injectApplicationInfo(${{paramName}});
+            if (stripos($contentType, 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization(${{paramName}}));
+            } else {
+                $httpBody = ${{paramName}};
+            }
+        } elseif (count($formParams) > 0) {
+        {{/bodyParams}}
+        {{^bodyParams}}
+        if (count($formParams) > 0) {
+        {{/bodyParams}}
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        // File params are pre-built ['contents' => ..., 'filename' => ...] elements.
+                        $multipartContents[] = is_array($formParamValueItem)
+                            ? ['name' => $formParamName] + $formParamValueItem
+                            : ['name' => $formParamName, 'contents' => $formParamValueItem];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+            } elseif (stripos($contentType, 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams, PHP_QUERY_RFC3986, $this->config);
+            }
+        }
+
+        {{#authMethods}}
+        {{#isApiKey}}
+        {{^isKeyInCookie}}
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('{{keyParamName}}');
+        if ($apiKey !== null) {
+            {{#isKeyInHeader}}
+            $hasApiKey = false;
+            foreach (array_keys($headers) as $headerName) {
+                if (strcasecmp($headerName, 'x-api-key') === 0) {
+                    $hasApiKey = true;
+                    break;
+                }
+            }
+            if (!$hasApiKey) {
+                $headers['x-api-key'] = $apiKey;
+            }
+            {{/isKeyInHeader}}
+            {{#isKeyInQuery}}
+            $queryParams['{{keyParamName}}'] = $apiKey;
+            {{/isKeyInQuery}}
+        }
+        {{/isKeyInCookie}}
+        {{/isApiKey}}
+        {{#isBasic}}
+        {{#isBasicBasic}}
+        // this endpoint requires HTTP basic authentication
+        if (!empty($this->config->getUsername()) && !(empty($this->config->getPassword()))) {
+            $headers['Authorization'] = 'Basic ' . base64_encode($this->config->getUsername() . ":" . $this->config->getPassword());
+        }
+        {{/isBasicBasic}}
+        {{#isBasicBearer}}
+        // this endpoint requires Bearer{{#bearerFormat}} ({{{.}}}){{/bearerFormat}} authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+        {{/isBasicBearer}}
+        {{/isBasic}}
+        {{#isOAuth}}
+        // this endpoint requires OAuth (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+        {{/isOAuth}}
+        {{/authMethods}}
+        {{^authMethods}}
+        // The specification omitted security, but Adyen operations still require credentials.
+        $apiKey = $this->config->getAdyenApiKey();
+        $username = $this->config->getUsername();
+        $password = $this->config->getPassword();
+        if (!empty($apiKey)) {
+            $hasApiKey = false;
+            foreach (array_keys($headers) as $headerName) {
+                if (strcasecmp($headerName, 'x-api-key') === 0) {
+                    $hasApiKey = true;
+                    break;
+                }
+            }
+            if (!$hasApiKey) {
+                $headers['x-api-key'] = $apiKey;
+            }
+        } elseif (!empty($username) && !empty($password)) {
+            $headers['Authorization'] = 'Basic ' . base64_encode($username . ':' . $password);
+        }
+        {{/authMethods}}
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = $this->headerSelector->mergeHeaders(
+            $defaultHeaders,
+            $headers
+        );
+
+        {{#servers.0}}
+        $hostSettings = $this->getHostSettingsFor{{operationId}}();
+        $operationHost = $this->resolveOperationHost(
+            $hostSettings,
+            $hostIndex,
+            $variables,
+            self::BASE_URL
+        );
+        {{/servers.0}}
+        {{^servers.0}}
+        $operationHost = $this->baseURL;
+        {{/servers.0}}
+        $query = ObjectSerializer::buildQuery($queryParams, PHP_QUERY_RFC3986, $this->config);
+        return new Request(
+            '{{httpMethod}}',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    {{#servers.0}}
+    /**
+     * Returns an array of host settings for Operation {{operationId}}
+     *
+     * @return array an array of host settings
+     */
+    protected function getHostSettingsFor{{operationId}}(): array
+    {
+        return [
+        {{#servers}}
+            [
+                "url" => "{{{url}}}",
+                "description" => "{{{description}}}{{^description}}No description provided{{/description}}",
+                {{#variables}}
+                {{#-first}}
+                "variables" => [
+                {{/-first}}
+                    "{{{name}}}" => [
+                    "description" => "{{{description}}}{{^description}}No description provided{{/description}}",
+                    "default_value" => "{{{defaultValue}}}",
+                    {{#enumValues}}
+                    {{#-first}}
+                    "enum_values" => [
+                    {{/-first}}
+                        "{{{.}}}",
+                    {{#-last}}
+                    ]
+                    {{/-last}}
+                    {{/enumValues}}
+                    ]{{^-last}},{{/-last}}
+                {{#-last}}
+                ]
+                {{/-last}}
+                {{/variables}}
+            ]{{^-last}},{{/-last}}
+        {{/servers}}
+        ];
+    }
+
+    {{/servers.0}}
+    {{/operation}}
+    /**
+     * Create http client option
+     *
+     * @throws \RuntimeException on file opening failure
+     * @return array of http client options
+     */
+    protected function createHttpClientOption()
+    {
+        $options = [
+            RequestOptions::HTTP_ERRORS => false // prevent Guzzle default behaviour throwing exceptions on 4xx/5xx responses
+        ];
+        if ($this->usesDefaultHttpClient) {
+            $options[RequestOptions::TIMEOUT] = $this->config->getTimeout();
+            $options[RequestOptions::CONNECT_TIMEOUT] = $this->config->getConnectionTimeout();
+        }
+
+        if ($this->config->getDebug()) {
+            $options[RequestOptions::DEBUG] = fopen($this->config->getDebugFile(), 'a');
+            if (!$options[RequestOptions::DEBUG]) {
+                throw new \RuntimeException('Failed to open the debug file: ' . $this->config->getDebugFile());
+            }
+        }
+
+        if ($this->config->getCertFile()) {
+            $options[RequestOptions::CERT] = $this->config->getCertFile();
+        }
+
+        if ($this->config->getKeyFile()) {
+            $options[RequestOptions::SSL_KEY] = $this->config->getKeyFile();
+        }
+
+        return $options;
+    }
+
+    /**
+     * @param array<int|string, string|null> $responseTypes Documented success status codes and response types.
+     */
+    private function handleSuccessfulResponse(
+        RequestInterface $request,
+        ResponseInterface $response,
+        array $responseTypes,
+        string $fallbackType
+    ): array {
+        $statusCode = $response->getStatusCode();
+        $dataType = $fallbackType;
+
+        if (array_key_exists($statusCode, $responseTypes)) {
+            $dataType = $responseTypes[$statusCode];
+        } else {
+            foreach ($responseTypes as $responseCode => $responseType) {
+                if (is_string($responseCode) && $this->responseWithinRangeCode($responseCode, $statusCode)) {
+                    $dataType = $responseType;
+                    break;
+                }
+            }
+        }
+
+        if ($dataType === null) {
+            return [null, $statusCode, $response->getHeaders()];
+        }
+
+        return $this->handleResponseWithDataType($dataType, $request, $response);
+    }
+
+    private function handleResponseWithDataType(
+        string $dataType,
+        RequestInterface $request,
+        ResponseInterface $response
+    ): array {
+        if ($dataType === '\SplFileObject') {
+            $content = $response->getBody(); //stream goes to serializer
+        } else {
+            $content = (string) $response->getBody();
+            if ($dataType !== 'string') {
+                try {
+                    $content = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
+                } catch (\JsonException $exception) {
+                    // unexpected parsing error
+                    throw new AdyenException(
+                        sprintf(
+                            'Error JSON decoding server response (%s)',
+                            $request->getUri()
+                        ),
+                        $response->getStatusCode(),
+                        $response->getHeaders(),
+                        $content
+                    );
+                }
+            }
+        }
+
+        return [
+            ObjectSerializer::deserialize($content, $dataType, [], $this->config),
+            $response->getStatusCode(),
+            $response->getHeaders()
+        ];
+    }
+
+    private function responseWithinRangeCode(
+        string $rangeCode,
+        int $statusCode
+    ): bool {
+        $left = (int) ($rangeCode[0].'00');
+        $right = (int) ($rangeCode[0].'99');
+
+        return $statusCode >= $left && $statusCode <= $right;
+    }
+}
+{{/operations}}

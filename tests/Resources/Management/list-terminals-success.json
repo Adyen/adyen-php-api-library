@@ -1,0 +1,62 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "data": [
+        {
+            "applicationFirmwareVersion": "applicationFirmwareVersion value",
+            "assignment": {
+                "companyId": "companyId value",
+                "merchantId": "merchantId value",
+                "reassignmentTarget": {
+                    "companyId": "companyId value",
+                    "inventory": true,
+                    "merchantId": "merchantId value",
+                    "storeId": "storeId value"
+                },
+                "status": "boarded",
+                "storeId": "storeId value"
+            },
+            "bluetoothFirmwareVersion": "bluetoothFirmwareVersion value",
+            "cloudDeviceApiEndpoint": "cloudDeviceApiEndpoint value",
+            "connectivity": {
+                "bluetooth": {
+                    "ipAddress": "ipAddress value",
+                    "macAddress": "macAddress value"
+                },
+                "cellular": {
+                    "iccid": "iccid value",
+                    "iccid2": "iccid2 value",
+                    "status": "activated"
+                },
+                "ethernet": {
+                    "ipAddress": "ipAddress value",
+                    "linkNegotiation": "linkNegotiation value",
+                    "macAddress": "macAddress value"
+                },
+                "wifi": {
+                    "ipAddress": "ipAddress value",
+                    "macAddress": "macAddress value",
+                    "ssid": "ssid value"
+                }
+            },
+            "countryCode": "NL"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100
+}

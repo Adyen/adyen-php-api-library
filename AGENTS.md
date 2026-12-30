@@ -1,16 +1,19 @@
 ## Overview
 
-This is the Adyen PHP API Library, providing PHP developers with an easy way to interact with the Adyen API. The library is a wrapper around the Adyen API, with services and models generated from OpenAPI specifications.
+This is the Adyen PHP API Library, providing PHP developers with an easy way to interact with the Adyen API. Most services and models are generated from Adyen's OpenAPI specifications; a few older services are handwritten.
 
 ## Code Generation
 
-A significant portion of this library, particularly the API services and models, is automatically generated.
-
-- **Engine**: We use [OpenAPI Generator](https://openapi-generator.tech/) with custom [Mustache](https://mustache.github.io/) templates to convert Adyen's OpenAPI specifications into PHP code.
-- **Templates**: The custom templates are located in the `/templates` directory. These templates are tailored to generate models and services that integrate with our custom HTTP client and overall library structure.
+- **Engine**: We use [OpenAPI Generator](https://openapi-generator.tech/) with custom [Mustache](https://mustache.github.io/) templates and a custom generator class (`com.adyen.sdk.AdyenPhpCodegen` in the automation repository) to convert Adyen's OpenAPI specifications into PHP code.
+- **Templates**: The generator uses the templates in `/templates-v7`. `/templates-old` and `/templates-v7-old` are older copies that the generator does not use; don't edit them.
+- **Generated output**:
+    - Services: `src/Adyen/Service/<Package>/*Api.php` (for example `Service/Checkout/PaymentsApi.php`).
+    - Models: `src/Adyen/Model/<Package>/`. Each package has its own `ObjectSerializer.php` and `ModelInterface.php`.
+    - Webhooks: each webhook package also gets a `<Package>Handler.php` (for example `Model/ConfigurationWebhooks/ConfigurationWebhooksHandler.php`), generated from `templates-v7/webhook_handler.mustache`.
+- **Don't edit generated files by hand.** Generation deletes and recreates `src/Adyen/Service/<Package>` and `src/Adyen/Model/<Package>`, so manual changes are lost. Change the templates (or the generator) and regenerate instead.
 - **Automation**:
     - **Centralized**: The primary generation process is managed in a separate repository, [`adyen-sdk-automation`](https://github.com/Adyen/adyen-sdk-automation). Changes to the OpenAPI specs trigger a GitHub workflow in that repository, which generates the code and opens Pull Requests in this library.
-    - **Local**: For development and testing, you must use the [`adyen-sdk-automation`](https://github.com/Adyen/adyen-sdk-automation) repository.
+    - **Local**: For development and testing, you must use the [`adyen-sdk-automation`](https://github.com/Adyen/adyen-sdk-automation) repository. Its `php/build.gradle.kts` sets the template directory and copies the generated files into this repository.
 
 ### Local Code Generation
 
@@ -24,7 +27,7 @@ To test new features or changes to the templates, you must run the generation pr
 2.  **Link this library**: The automation project needs to target your local clone of `adyen-php-api-library`. From inside the `adyen-sdk-automation` directory, run the following commands. This will replace the `php/repo` directory with a symlink to your local project. For example, if you cloned both repositories in the same parent directory:
     ```bash
     rm -rf php/repo
-    ln -s ../adyen-php-api-library php/repo
+    ln -s ../../adyen-php-api-library php/repo
     ```
 
 3.  **Run the generator**: You can now run the Gradle commands to generate code.
@@ -43,11 +46,19 @@ To test new features or changes to the templates, you must run the generation pr
 
 ## Core Components
 
-- **`Adyen\Client`**: The main class for configuring the library (API key, environment, etc.) and making API calls. It acts as the entry point for accessing different services.
-- **`Adyen\HttpClient\ClientInterface`**: An interface for the HTTP client, allowing developers to inject their own client implementation.
-- **`Adyen\HttpClient\CurlClient`**: The default HTTP client implementation using cURL.
-- **`Adyen\Service\*`**: This directory contains the generated service classes (e.g., `Checkout`, `Management`) that expose methods for specific API endpoints.
-- **`Adyen\Model\*`**: This directory contains the generated model classes used for request and response data structures, ensuring type safety and easier object construction.
+### Adyen\Configuration-based services
+
+- **`Adyen\Configuration`**: Holds the settings for generated services (API key or basic auth, environment, live URL prefix, timeouts, debug).
+- **Guzzle**: Generated services send requests with `GuzzleHttp\Client`. Callers can pass their own Guzzle client as the second constructor argument.
+- **`Adyen\BaseService`** and **`Adyen\HeaderSelector`**: Shared base class and header handling for generated services.
+- **`Adyen\Exception\AdyenException`**: Thrown by these services for API and connection errors. `getError()` returns the parsed `Adyen\Model\ApiError`, when available.
+
+### Adyen\Client-based services
+
+- **`Adyen\Client`**: Configuration for legacy services, including the handwritten Cloud Terminal API service `Adyen\Service\PosPayment` and older generated services.
+- **`Adyen\HttpClient\ClientInterface`** and **`Adyen\HttpClient\CurlClient`**: The HTTP client interface and default cURL implementation used by `Adyen\Client`.
+- **Legacy exceptions**: The default cURL client throws `Adyen\AdyenException` for API errors and `Adyen\ConnectionException` for connection failures. Neither is caught by a handler for `Adyen\Exception\AdyenException`.
+- Several top-level service classes (for example `Service\BalanceControlApi.php` and `Service\DisputeService.php`) are deprecated in favour of the generated classes in `Service/<Package>/`.
 
 ## Development Workflow
 
@@ -62,16 +73,28 @@ composer install
 
 ### Running Tests
 
-You can run the unit tests using the following command:
+Run the unit tests (offline, defined in `phpunit.xml`):
 ```bash
 vendor/bin/phpunit --testsuite unit
 ```
-This command executes the test suite defined in `phpunit.xml`. For some tests to pass, you may need to configure your test credentials in `tests/config/test.ini`, as described in the main `README.md`.
+
+Unit tests for generated services live in `tests/Unit/<Package>/*ApiTest.php`, with JSON fixtures in `tests/Resources/<Package>/`.
+Webhook handler tests live in `tests/Unit/Webhooks/`, with JSON fixtures in `tests/Resources/Webhooks/`.
+
+Run the code style check that CI uses:
+```bash
+vendor/bin/phpcs --exclude=Generic.Files.LineLength
+```
+
+The integration tests call the Adyen TEST environment and use `phpunit.integration.xml`. Copy `tests/Integration/resources/test-config.example.json` to `tests/Integration/resources/test-config.json` and fill in TEST credentials, or set the `ADYEN_API_LIBRARIES_INTEGRATION_TEST_CONFIG` environment variable. See `tests/Integration/README.md` for details.
+```bash
+vendor/bin/phpunit -c phpunit.integration.xml --testsuite integration --no-coverage
+```
 
 ## Release Process
 
-The release process is automated via GitHub Actions. When a release is triggered:
+The release process is automated via GitHub Actions (`.github/workflows/release.yml`). When a release is triggered:
 1.  A script determines the next version number (major, minor, or patch).
-2.  The `src/Adyen/Client.php` and `README.md` are updated.
+2.  The version is updated in `VERSION` and `src/Adyen/Configuration.php`. `Client::LIB_VERSION` refers to `Configuration::LIB_VERSION`, so don't edit either by hand.
 3.  A pull request is created with the version bump for review.
 4.  Once merged, a GitHub release is created, and the new version is published to [Packagist](https://packagist.org/packages/adyen/php-api-library).

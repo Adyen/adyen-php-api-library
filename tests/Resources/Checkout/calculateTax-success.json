@@ -1,0 +1,36 @@
+{
+  "taxCalculation": {
+    "merchantAccount": "YOUR_MERCHANT_ACCOUNT",
+    "taxCalculationContext": {
+      "calculationType": "lrsTcs",
+      "lrs": {
+        "remittancePurpose": "education",
+        "sublimitStatus": "notExceeded"
+      },
+      "taxCountryCode": "IN"
+    },
+    "taxCalculations": [
+      {
+        "taxAmount": {
+          "currency": "INR",
+          "value": 50000
+        },
+        "type": "lrsTcs"
+      }
+    ],
+    "taxableAmount": {
+      "currency": "INR",
+      "value": 1000000
+    },
+    "totalAmount": {
+      "currency": "INR",
+      "value": 1050000
+    },
+    "totalTaxAmount": {
+      "currency": "INR",
+      "value": 50000
+    }
+  },
+  "taxCalculationReference": "TCR0000000000000001",
+  "taxCalculationToken": "TCT_0123456789abcdef"
+}

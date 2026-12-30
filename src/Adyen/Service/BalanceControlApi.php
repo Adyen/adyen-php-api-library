@@ -18,6 +18,10 @@ use Adyen\Client;
 use Adyen\Service;
 use Adyen\Model\BalanceControl\ObjectSerializer;
 
+/**
+ * @deprecated The service has been moved to a different package
+ * @see \Adyen\Service\BalanceControl\BalanceControlApi
+ */
 class BalanceControlApi extends Service
 {
     /**

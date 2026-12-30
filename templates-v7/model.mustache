@@ -1,0 +1,42 @@
+<?php
+
+{{#models}}
+{{#model}}
+{{>partial_header}}
+namespace {{modelPackage}};
+
+{{#oneOf}}
+{{#-first}}
+{{#discriminator}}
+/**
+ * {{classname}} Interface Doc Comment
+ *
+{{#description}}
+ * @description {{.}}
+{{/description}}
+ * @package  {{modelPackage}}
+ * @extends \ArrayAccess<string, mixed>
+ */
+interface {{classname}} extends ModelInterface, \ArrayAccess, \JsonSerializable
+{
+{{>model_discriminator}}
+    /**
+     * Returns an associative array of the model properties.
+     *
+     * @return array
+     */
+    public function toArray(): array;
+}
+{{/discriminator}}
+{{^discriminator}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}
+{{/isEnum}}
+{{/discriminator}}
+{{/-first}}
+{{/oneOf}}
+{{^oneOf}}
+{{>model_class_header}}{{#isEnum}}{{>model_enum}}{{/isEnum}}{{^isEnum}}{{>model_generic}}
+{{/isEnum}}
+{{/oneOf}}
+{{/model}}
+{{/models}}

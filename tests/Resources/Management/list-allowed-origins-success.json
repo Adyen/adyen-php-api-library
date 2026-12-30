@@ -1,0 +1,13 @@
+{
+    "data": [
+        {
+            "_links": {
+                "self": {
+                    "href": "href value"
+                }
+            },
+            "domain": "https://adyen.com",
+            "id": "ID_01"
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "https://docs.adyen.com/errors/unauthorized",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Invalid API key",
+  "errorCode": "000",
+  "requestId": "Request001"
+}

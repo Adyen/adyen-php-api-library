@@ -1,0 +1,27 @@
+{
+    "category": "internal",
+    "counterparty": {
+        "balanceAccountId": "BA_DESTINATION_01"
+    },
+    "currency": "EUR",
+    "description": "Daily sweep",
+    "id": "SWEEP_01",
+    "reference": "SWEEP_REF_01",
+    "schedule": {
+        "type": "daily"
+    },
+    "status": "active",
+    "sweepAmount": {
+        "currency": "EUR",
+        "value": 10000
+    },
+    "targetAmount": {
+        "currency": "EUR",
+        "value": 1000
+    },
+    "triggerAmount": {
+        "currency": "EUR",
+        "value": 20000
+    },
+    "type": "push"
+}

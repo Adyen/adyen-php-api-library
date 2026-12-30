@@ -1,0 +1,10 @@
+{
+    "scaAssociations": [
+        {
+            "entityId": "PI_01",
+            "entityType": "paymentInstrument",
+            "scaDeviceId": "DEVICE_01",
+            "status": "active"
+        }
+    ]
+}

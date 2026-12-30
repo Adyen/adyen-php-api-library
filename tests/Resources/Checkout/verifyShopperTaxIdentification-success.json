@@ -1,0 +1,10 @@
+{
+  "result": "valid",
+  "taxVerificationReference": "TVR0000000000000001",
+  "verifiedShopperTaxIdentification": {
+    "maskedName": "J*** D**",
+    "taxCountryCode": "IN",
+    "taxIdentificationType": "PAN"
+  },
+  "verifiedShopperTaxIdentificationToken": "VSTI_0123456789abcdef"
+}

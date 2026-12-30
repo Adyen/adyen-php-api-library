@@ -1,0 +1,15 @@
+{
+  "type": "balancePlatform.dispute.updated",
+  "data": {
+    "id": "DS00000000000000000002",
+    "balancePlatform": "YOUR_BALANCE_PLATFORM",
+    "disputedAmount": {
+      "currency": "USD",
+      "value": 2500
+    },
+    "status": "open",
+    "description": "Goods differ from their description",
+    "transactionId": "EV00000000000000000002",
+    "type": "notAsDescribed"
+  }
+}

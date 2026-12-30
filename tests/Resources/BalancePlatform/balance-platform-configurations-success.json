@@ -1,0 +1,24 @@
+{
+    "balancePlatformPayoutSchedules": [
+        {
+            "automaticApplication": true,
+            "balancePlatformId": "BP_01",
+            "countryCode": "NL",
+            "createdAt": "2026-01-24T14:59:11+01:00",
+            "currency": "EUR",
+            "defaultDescription": "Daily payout",
+            "defaultFrequency": "daily",
+            "defaultReference": "PAYOUT_REF_01",
+            "enabled": true,
+            "id": "SCHEDULE_01",
+            "maxPayoutAmount": 100000,
+            "minPayoutAmount": 1000,
+            "payoutScheduleDescription": "Default payout schedule",
+            "retainedAmount": 500,
+            "updatedAt": "2026-01-24T14:59:11+01:00",
+            "userSettlementDelay": 1,
+            "userSettlementTime": "23:00",
+            "userSettlementTimeZone": "Europe/Amsterdam"
+        }
+    ]
+}

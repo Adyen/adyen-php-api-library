@@ -7,7 +7,7 @@ use Adyen\HttpClient\CurlClient;
 
 class Client
 {
-    const LIB_VERSION = "30.0.2";
+    const LIB_VERSION = Configuration::LIB_VERSION;
     const LIB_NAME = "adyen-php-api-library";
     const USER_AGENT_SUFFIX = "adyen-php-api-library/";
     const ENDPOINT_TEST = "https://pal-test.adyen.com";
@@ -29,6 +29,7 @@ class Client
     const ENDPOINT_TERMINAL_CLOUD_US_LIVE = "https://terminal-api-live-us.adyen.com";
     const ENDPOINT_TERMINAL_CLOUD_AU_LIVE = "https://terminal-api-live-au.adyen.com";
     const ENDPOINT_TERMINAL_CLOUD_APSE_LIVE = "https://terminal-api-live-apse.adyen.com";
+    const ENDPOINT_TERMINAL_CLOUD_NEA_LIVE = "https://terminal-api-live-nea.adyen.com";
     const ENDPOINT_CHECKOUT_TEST = "https://checkout-test.adyen.com";
     const ENDPOINT_CHECKOUT_LIVE_SUFFIX = "-checkout-live.adyenpayments.com/checkout";
     const ENDPOINT_PROTOCOL = "https://";
@@ -179,13 +180,20 @@ class Client
         $this->config->set('terminalApiCloudEndpoint', $endpoint);
     }
 
+    public function setRegion(string $region): void
+    {
+        $this->config->set('region', $region);
+    }
+
     /**
      * Retrieve the cloud endpoint for a given region and environment.
      *
-     * @param string|null $region The region for which the endpoint is requested. Defaults to the EU endpoint if null or unsupported.
+     * @param string|null $region The region for which the endpoint is requested.
+     * Defaults to the EU endpoint if null or unsupported.
      * @param string $environment The environment, either 'test' or 'live'.
      * @return string The endpoint URL.
      * @throws AdyenException
+     * @deprecated
      */
     public function retrieveCloudEndpoint(?string $region, string $environment): string
     {
@@ -196,13 +204,11 @@ class Client
 
         // Check if the environment is LIVE
         if ($environment === Environment::LIVE) {
-            if ($environment === Environment::LIVE) {
                 $region = $region ?? Region::EU;
-                if (!array_key_exists($region, Region::TERMINAL_API_ENDPOINTS_MAPPING)) {
-                    throw new AdyenException("TerminalAPI endpoint for $region is not supported yet");
-                }
-                return Region::TERMINAL_API_ENDPOINTS_MAPPING[$region];
+            if (!array_key_exists($region, Region::TERMINAL_API_ENDPOINTS_MAPPING)) {
+                throw new AdyenException("TerminalAPI endpoint for $region is not supported yet");
             }
+                return Region::TERMINAL_API_ENDPOINTS_MAPPING[$region];
         }
         // Default to TEST endpoint if no valid environment is specified
         return self::ENDPOINT_TERMINAL_CLOUD_TEST;

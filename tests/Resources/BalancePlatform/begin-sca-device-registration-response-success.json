@@ -1,0 +1,8 @@
+{
+    "scaDevice": {
+        "id": "DEVICE_01",
+        "name": "Browser device",
+        "type": "browser"
+    },
+    "sdkInput": "mock-sdk-input"
+}

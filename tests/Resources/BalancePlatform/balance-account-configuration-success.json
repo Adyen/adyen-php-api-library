@@ -1,0 +1,16 @@
+{
+    "balanceAccountId": "BA_01",
+    "balancePlatformPayoutScheduleId": "SCHEDULE_01",
+    "createdAt": "2026-01-24T14:59:11+01:00",
+    "currency": "EUR",
+    "description": "Daily payout",
+    "enabled": true,
+    "frequency": "daily",
+    "id": "PAYOUT_01",
+    "maxPayoutAmount": 100000,
+    "minPayoutAmount": 1000,
+    "reference": "PAYOUT_REF_01",
+    "retainedAmount": 500,
+    "transferInstrumentId": "TI_01",
+    "updatedAt": "2026-01-24T14:59:11+01:00"
+}

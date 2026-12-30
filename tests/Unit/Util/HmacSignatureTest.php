@@ -285,4 +285,63 @@ JSON
         );
         self::assertTrue($result);
     }
+
+    /**
+     * Validates the HMAC signature for a recurring token webhook
+     * (recurring.token.disabled), calculated over the entire raw request body.
+     *
+     * @see https://docs.adyen.com/development-resources/webhooks/verify-hmac-signatures/
+     */
+    public function testValidateHMACSignatureForRecurringTokenWebhook()
+    {
+        $payload = file_get_contents(
+            __DIR__ . '/../../Resources/Webhooks/tokenization-webhook-recurring-token-disabled.json'
+        );
+        $this->assertIsString($payload);
+        $hmacKey = "6D5BADA576A73109D879220DCB793FFD67DEF7AA18C74CCC0AB66FD87AC8AEEA";
+        $hmacSignature = "dbulfoKoa38vfE3uo55Wiicf2dJU8qsf4TUvtgisnt8=";
+        $hmac = new HmacSignature();
+
+        $this->assertTrue($hmac->validateHMACSignature($hmacKey, $hmacSignature, $payload));
+        $this->assertFalse($hmac->validateHMACSignature(
+            $hmacKey,
+            $hmacSignature,
+            str_replace("M5N7TQ4TG5PFWR50", "M5N7TQ4TG5PFWR51", $payload)
+        ));
+    }
+
+    /**
+     * A malformed key (here with quotes left around it) must not end up in the
+     * exception message, where it would be written to logs.
+     */
+    public function testInvalidHmacKeyIsNotInExceptionMessage()
+    {
+        $key = "D7DD5BA6146493707BF0BE7496F6404EC7A63616B7158EC927B9F54BB436765F";
+        $badKey = "\"" . $key . "\"";
+        $signature = "9Qz9S/0xpar1klkniKdshxpAhRKbiSAewPpWoxKefQA=";
+        $hmac = new HmacSignature();
+        $calls = array(
+            function () use ($hmac, $badKey, $signature) {
+                $hmac->validateHMACSignature($badKey, $signature, "{}");
+            },
+            function () use ($hmac, $badKey, $signature) {
+                $hmac->validateHMAC($signature, $badKey, "{}");
+            },
+            function () use ($hmac, $badKey) {
+                $hmac->calculateHmacSignature($badKey, "{}");
+            },
+            function () use ($hmac, $badKey) {
+                $hmac->calculateNotificationHMAC($badKey, array('pspReference' => 'ref'));
+            },
+        );
+        foreach ($calls as $call) {
+            try {
+                $call();
+                $this->fail("Expected an AdyenException for a malformed HMAC key");
+            } catch (AdyenException $e) {
+                $this->assertStringStartsWith("Invalid HMAC key", $e->getMessage());
+                $this->assertStringNotContainsString($key, $e->getMessage());
+            }
+        }
+    }
 }

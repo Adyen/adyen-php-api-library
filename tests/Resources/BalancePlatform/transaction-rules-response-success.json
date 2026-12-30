@@ -1,0 +1,38 @@
+{
+    "transactionRules": [
+        {
+            "description": "Daily transaction limit",
+            "entityKey": {
+                "entityReference": "BA_01",
+                "entityType": "balanceAccount"
+            },
+            "id": "RULE_01",
+            "interval": {
+                "type": "daily",
+                "timeZone": "Europe/Amsterdam"
+            },
+            "outcomeType": "hardBlock",
+            "purpose": "internalPolicy",
+            "reference": "RULE_REF_01",
+            "requestType": "authorization",
+            "ruleRestrictions": {
+                "countries": {
+                    "operation": "in",
+                    "value": [
+                        "NL",
+                        "BE"
+                    ]
+                },
+                "totalAmount": {
+                    "operation": "greaterThan",
+                    "value": {
+                        "currency": "EUR",
+                        "value": 10000
+                    }
+                }
+            },
+            "status": "active",
+            "type": "velocity"
+        }
+    ]
+}

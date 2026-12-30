@@ -1,0 +1,18 @@
+{
+  "type": "balancePlatform.dispute.created",
+  "data": {
+    "id": "DS00000000000000000001",
+    "balancePlatform": "YOUR_BALANCE_PLATFORM",
+    "arn": "12345678901234567890123",
+    "creationDate": "2026-01-15T10:30:00+01:00",
+    "description": "Goods not received",
+    "disputedAmount": {
+      "currency": "EUR",
+      "value": 10000
+    },
+    "status": "open",
+    "statusDetail": "Dispute opened",
+    "transactionId": "EV00000000000000000001",
+    "type": "notDelivered"
+  }
+}

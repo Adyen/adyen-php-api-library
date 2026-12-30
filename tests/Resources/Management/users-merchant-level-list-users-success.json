@@ -1,0 +1,44 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "data": [
+        {
+            "_links": {
+                "self": {
+                    "href": "href value"
+                }
+            },
+            "accountGroups": [
+                "VALUE_01"
+            ],
+            "active": true,
+            "apps": [
+                "VALUE_01"
+            ],
+            "email": "email value",
+            "id": "ID_01",
+            "roles": [
+                "VALUE_01"
+            ],
+            "timeZoneCode": "timeZoneCode value",
+            "username": "username value"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100
+}

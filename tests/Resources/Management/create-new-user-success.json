@@ -1,0 +1,33 @@
+{
+    "_links": {
+        "self": {
+            "href": "href value"
+        }
+    },
+    "accountAccess": {
+        "accountGroups": [
+            "VALUE_01"
+        ],
+        "company": true,
+        "merchantAccounts": [
+            "VALUE_01"
+        ]
+    },
+    "accountGroups": [
+        "VALUE_01"
+    ],
+    "active": true,
+    "apps": [
+        "VALUE_01"
+    ],
+    "associatedMerchantAccounts": [
+        "VALUE_01"
+    ],
+    "email": "email value",
+    "id": "ID_01",
+    "roles": [
+        "VALUE_01"
+    ],
+    "timeZoneCode": "timeZoneCode value",
+    "username": "username value"
+}

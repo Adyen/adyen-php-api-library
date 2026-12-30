@@ -1,0 +1,49 @@
+{
+    "_links": {
+        "first": {
+            "href": "href value"
+        },
+        "last": {
+            "href": "href value"
+        },
+        "next": {
+            "href": "href value"
+        },
+        "prev": {
+            "href": "href value"
+        },
+        "self": {
+            "href": "href value"
+        }
+    },
+    "data": [
+        {
+            "_links": {
+                "apiCredentials": {
+                    "href": "href value"
+                },
+                "self": {
+                    "href": "href value"
+                },
+                "users": {
+                    "href": "href value"
+                },
+                "webhooks": {
+                    "href": "href value"
+                }
+            },
+            "captureDelay": "captureDelay value",
+            "companyId": "companyId value",
+            "dataCenters": [
+                {
+                    "livePrefix": "livePrefix value",
+                    "name": "Test device"
+                }
+            ],
+            "defaultShopperInteraction": "defaultShopperInteraction value",
+            "description": "Unit test configuration"
+        }
+    ],
+    "itemsTotal": 100,
+    "pagesTotal": 100
+}

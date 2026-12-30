@@ -1,0 +1,18 @@
+{
+    "data": [
+        {
+            "address": {
+                "city": "city value",
+                "companyName": "companyName value",
+                "country": "NL",
+                "postalCode": "postalCode value",
+                "stateOrProvince": "stateOrProvince value",
+                "streetAddress": "streetAddress value"
+            },
+            "email": "email value",
+            "id": "ID_01",
+            "name": "Test device",
+            "taxId": "taxId value"
+        }
+    ]
+}

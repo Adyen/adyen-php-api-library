@@ -1,0 +1,8 @@
+{
+    "allowed": true,
+    "enabled": true,
+    "enabledFromDate": "enabledFromDate value",
+    "id": "ID_01",
+    "priority": "first",
+    "transferInstrumentId": "TI_01"
+}

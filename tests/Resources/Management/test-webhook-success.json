@@ -1,0 +1,12 @@
+{
+    "data": [
+        {
+            "merchantId": "merchantId value",
+            "output": "output value",
+            "requestSent": "requestSent value",
+            "responseCode": "200",
+            "responseTime": "responseTime value",
+            "status": "status value"
+        }
+    ]
+}
