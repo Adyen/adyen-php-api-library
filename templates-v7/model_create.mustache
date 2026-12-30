@@ -3,73 +3,27 @@
     /**
      * Creates an instance of {{classname}} from named arguments.
      *
-     * Required properties come first. Optional arguments left out, or passed
-     * as null, are not set; use the setter to send an explicit null.
-     * Required arguments without defaults preserve an explicitly passed null.
+     * Every argument is optional, like the array constructor; the API validates
+     * required fields. Arguments left out, or passed as null, are not set; use
+     * the setter to send an explicit null. Call this method with named
+     * arguments only, because the parameter order can change between releases.
      *
 {{#allVars}}
-{{#required}}
-{{^defaultValue}}
-     * @param {{{dataType}}}{{#isNullable}}|null{{/isNullable}} ${{name}}
-{{/defaultValue}}
-{{/required}}
-{{/allVars}}
-{{#allVars}}
-{{^required}}
      * @param {{{dataType}}}|null ${{name}}
-{{/required}}
-{{#required}}
-{{#defaultValue}}
-     * @param {{{dataType}}}|null ${{name}}
-{{/defaultValue}}
-{{/required}}
 {{/allVars}}
      *
      * @return self
      */
     public static function create(
 {{#allVars}}
-{{#required}}
-{{^defaultValue}}
-        {{^isEnumRef}}{{#isContainer}}{{#isNullable}}?{{/isNullable}}array {{/isContainer}}{{^isContainer}}{{^isAnyType}}{{^isFreeFormObject}}{{#isDateTime}}{{#isNullable}}?{{/isNullable}}\DateTime {{/isDateTime}}{{^isDateTime}}{{#isDate}}{{#isNullable}}?{{/isNullable}}\DateTime {{/isDate}}{{^isDate}}{{#isModel}}{{#isNullable}}?{{/isNullable}}{{{dataType}}} {{/isModel}}{{^isModel}}{{#isString}}{{#isNullable}}?{{/isNullable}}string {{/isString}}{{#isInteger}}{{#isNullable}}?{{/isNullable}}int {{/isInteger}}{{#isLong}}{{#isNullable}}?{{/isNullable}}int {{/isLong}}{{#isNumber}}{{#isNullable}}?{{/isNullable}}float {{/isNumber}}{{#isBoolean}}{{#isNullable}}?{{/isNullable}}bool {{/isBoolean}}{{^isNumber}}{{#isFloat}}{{#isNullable}}?{{/isNullable}}float {{/isFloat}}{{#isDouble}}{{#isNullable}}?{{/isNullable}}float {{/isDouble}}{{/isNumber}}{{^isString}}{{#isByteArray}}{{#isNullable}}?{{/isNullable}}string {{/isByteArray}}{{/isString}}{{/isModel}}{{/isDate}}{{/isDateTime}}{{/isFreeFormObject}}{{/isAnyType}}{{/isContainer}}{{/isEnumRef}}${{name}},
-{{/defaultValue}}
-{{/required}}
-{{/allVars}}
-{{#allVars}}
-{{^required}}
         {{^isEnumRef}}{{#isContainer}}?array {{/isContainer}}{{^isContainer}}{{^isAnyType}}{{^isFreeFormObject}}{{#isDateTime}}?\DateTime {{/isDateTime}}{{^isDateTime}}{{#isDate}}?\DateTime {{/isDate}}{{^isDate}}{{#isModel}}?{{{dataType}}} {{/isModel}}{{^isModel}}{{#isString}}?string {{/isString}}{{#isInteger}}?int {{/isInteger}}{{#isLong}}?int {{/isLong}}{{#isNumber}}?float {{/isNumber}}{{#isBoolean}}?bool {{/isBoolean}}{{^isNumber}}{{#isFloat}}?float {{/isFloat}}{{#isDouble}}?float {{/isDouble}}{{/isNumber}}{{^isString}}{{#isByteArray}}?string {{/isByteArray}}{{/isString}}{{/isModel}}{{/isDate}}{{/isDateTime}}{{/isFreeFormObject}}{{/isAnyType}}{{/isContainer}}{{/isEnumRef}}${{name}} = null,
-{{/required}}
-{{#required}}
-{{#defaultValue}}
-        {{^isEnumRef}}{{#isContainer}}?array {{/isContainer}}{{^isContainer}}{{^isAnyType}}{{^isFreeFormObject}}{{#isDateTime}}?\DateTime {{/isDateTime}}{{^isDateTime}}{{#isDate}}?\DateTime {{/isDate}}{{^isDate}}{{#isModel}}?{{{dataType}}} {{/isModel}}{{^isModel}}{{#isString}}?string {{/isString}}{{#isInteger}}?int {{/isInteger}}{{#isLong}}?int {{/isLong}}{{#isNumber}}?float {{/isNumber}}{{#isBoolean}}?bool {{/isBoolean}}{{^isNumber}}{{#isFloat}}?float {{/isFloat}}{{#isDouble}}?float {{/isDouble}}{{/isNumber}}{{^isString}}{{#isByteArray}}?string {{/isByteArray}}{{/isString}}{{/isModel}}{{/isDate}}{{/isDateTime}}{{/isFreeFormObject}}{{/isAnyType}}{{/isContainer}}{{/isEnumRef}}${{name}} = null,
-{{/defaultValue}}
-{{/required}}
 {{/allVars}}
     ): self {
-        $data = [];
+        return new self(array_filter([
 {{#allVars}}
-{{#required}}
-{{^defaultValue}}
-        $data['{{name}}'] = ${{name}};
-{{/defaultValue}}
-{{/required}}
+            '{{name}}' => ${{name}},
 {{/allVars}}
-{{#allVars}}
-{{^required}}
-        if (${{name}} !== null) {
-            $data['{{name}}'] = ${{name}};
-        }
-{{/required}}
-{{#required}}
-{{#defaultValue}}
-        if (${{name}} !== null) {
-            $data['{{name}}'] = ${{name}};
-        }
-{{/defaultValue}}
-{{/required}}
-{{/allVars}}
-
-        return new self($data);
+        ], static fn ($argument): bool => $argument !== null));
     }
 {{/allVars.0}}
 {{/hasChildren}}
