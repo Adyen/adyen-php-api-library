@@ -6,7 +6,6 @@ use Adyen\Model\Checkout\CheckoutPaymentMethod;
 use Adyen\Model\Checkout\CheckoutRedirectAction;
 use Adyen\Model\Checkout\CheckoutThreeDS2Action;
 use Adyen\Model\Checkout\CreateCheckoutSessionRequest;
-use Adyen\Model\Checkout\DonationPaymentMethod;
 use Adyen\Model\Checkout\ObjectSerializer as CheckoutObjectSerializer;
 use Adyen\Model\Checkout\PaymentDetailsResponseAction;
 use Adyen\Model\Checkout\PaymentResponseAction;
@@ -15,7 +14,6 @@ use Adyen\Model\Checkout\ShopperIdPaymentMethod;
 use Adyen\Model\ConfigurationWebhooks\MandateBankAccountAccountIdentification;
 use Adyen\Model\ConfigurationWebhooks\ObjectSerializer as ConfigurationWebhooksObjectSerializer;
 use Adyen\Model\ConfigurationWebhooks\UKLocalMandateAccountIdentification;
-use Adyen\Model\TransferWebhooks\BankAccountV3AccountIdentification;
 use Adyen\Model\TransferWebhooks\IbanAccountIdentification;
 use Adyen\Model\TransferWebhooks\TransferNotificationRequest;
 use Adyen\Tests\Support\CapturesErrorLogTrait;
@@ -112,58 +110,36 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('40-00-04', $decoded['sortCode']);
     }
 
-    // Unknown wire value: raw array on interface unions, fall back on concrete models.
+    // Unknown wire value on an interface union returns the raw array and logs a warning.
     public function testUnknownDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"type":"someFutureType","accountNumber":"12345678"}');
 
-        if (interface_exists(MandateBankAccountAccountIdentification::class)) {
-            $log = $this->captureErrorLog(function () use ($payload, &$result) {
-                $result = ConfigurationWebhooksObjectSerializer::deserialize(
-                    $payload,
-                    MandateBankAccountAccountIdentification::class
-                );
-            });
+        $log = $this->captureErrorLog(function () use ($payload, &$result) {
+            $result = ConfigurationWebhooksObjectSerializer::deserialize(
+                $payload,
+                MandateBankAccountAccountIdentification::class
+            );
+        });
 
-            $this->assertSame(['type' => 'someFutureType', 'accountNumber' => '12345678'], $result);
-            $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
-            return;
-        }
-
-        $result = ConfigurationWebhooksObjectSerializer::deserialize(
-            $payload,
-            MandateBankAccountAccountIdentification::class
-        );
-
-        $this->assertInstanceOf(MandateBankAccountAccountIdentification::class, $result);
-        $this->assertSame('12345678', $result->getAccountNumber());
+        $this->assertSame(['type' => 'someFutureType', 'accountNumber' => '12345678'], $result);
+        $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
     }
 
-    // Missing wire value: raw array on interface unions, stay on concrete models.
+    // Missing wire value on an interface union returns the raw array and logs a warning.
     public function testMissingDiscriminatorValueBehavior(): void
     {
         $payload = json_decode('{"accountNumber":"12345678"}');
 
-        if (interface_exists(MandateBankAccountAccountIdentification::class)) {
-            $log = $this->captureErrorLog(function () use ($payload, &$result) {
-                $result = ConfigurationWebhooksObjectSerializer::deserialize(
-                    $payload,
-                    MandateBankAccountAccountIdentification::class
-                );
-            });
+        $log = $this->captureErrorLog(function () use ($payload, &$result) {
+            $result = ConfigurationWebhooksObjectSerializer::deserialize(
+                $payload,
+                MandateBankAccountAccountIdentification::class
+            );
+        });
 
-            $this->assertSame(['accountNumber' => '12345678'], $result);
-            $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
-            return;
-        }
-
-        $result = ConfigurationWebhooksObjectSerializer::deserialize(
-            $payload,
-            MandateBankAccountAccountIdentification::class
-        );
-
-        $this->assertInstanceOf(MandateBankAccountAccountIdentification::class, $result);
-        $this->assertSame('12345678', $result->getAccountNumber());
+        $this->assertSame(['accountNumber' => '12345678'], $result);
+        $this->assertStringContainsString(MandateBankAccountAccountIdentification::class, $log);
     }
 
     // Cross-namespace dispatch: nested TransferWebhooks models resolve correctly
@@ -209,23 +185,12 @@ class DiscriminatorDeserializationTest extends TestCase
         $this->assertSame('ukLocal', $model->getType());
     }
 
-    // Concrete allOf base models (and pre-regeneration union wrappers) carry no
-    // default type: neither a class name, an internal generator name, nor a
-    // default inherited from one of the alternatives.
+    // Concrete allOf base models carry no default type: neither a class name
+    // nor an internal generator name.
     public function testUnionModelHasNoDefaultType(): void
     {
         $this->assertNull((new ShopperIdPaymentMethod())->getType());
-        foreach ([
-            PaymentResponseAction::class,
-            CheckoutPaymentMethod::class,
-            DonationPaymentMethod::class,
-        ] as $unionClass) {
-            if (!interface_exists($unionClass)) {
-                $this->assertNull((new $unionClass())->getType());
-            }
-        }
     }
-
 
     /**
      * @dataProvider unsupportedCheckoutPaymentMethodProvider
@@ -234,10 +199,6 @@ class DiscriminatorDeserializationTest extends TestCase
         string $paymentMethodJson,
         string $expectedLogFragment
     ): void {
-        if (!interface_exists(CheckoutPaymentMethod::class)) {
-            $this->markTestSkipped('CheckoutPaymentMethod is not yet generated as an interface');
-        }
-
         $log = $this->captureErrorLog(function () use ($paymentMethodJson, &$result) {
             $result = CheckoutObjectSerializer::deserialize(
                 json_decode($paymentMethodJson),
@@ -266,26 +227,5 @@ class DiscriminatorDeserializationTest extends TestCase
     {
         $this->assertSame('embedded', (new CreateCheckoutSessionRequest())->getMode());
         $this->assertNull((new CreateCheckoutSessionRequest(['mode' => null]))->getMode());
-    }
-
-    // Alternative-derived property defaults must not leak onto the declared
-    // union wrapper: the IBAN variant has no `accountType`, so a wrapper built
-    // with an IBAN type must not acquire the default owned by other
-    // account-identification alternatives.
-    public function testUnionWrapperDoesNotInheritAlternativePropertyDefaults(): void
-    {
-        if (interface_exists(BankAccountV3AccountIdentification::class)) {
-            $this->markTestSkipped('BankAccountV3AccountIdentification is an interface with no properties');
-        }
-
-        $model = new BankAccountV3AccountIdentification(
-            ['type' => 'iban', 'iban' => 'TEST-IBAN']
-        );
-
-        $this->assertNull($model->getAccountType());
-        $this->assertSame(
-            '{"type":"iban","iban":"TEST-IBAN"}',
-            (string) json_encode($model)
-        );
     }
 }

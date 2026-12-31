@@ -32,9 +32,9 @@ class UnionTypeTest extends TestCase
     use CapturesErrorLogTrait;
 
     /**
-     * Union fallback models retain the shared model contract.
+     * Union interfaces retain the shared model contract.
      */
-    public function testUnionFallbackModelsImplementModelInterface(): void
+    public function testUnionInterfacesExtendModelInterface(): void
     {
         foreach ([
             PaymentResponseAction::class,
@@ -42,6 +42,7 @@ class UnionTypeTest extends TestCase
             CheckoutPaymentMethod::class,
             DonationPaymentMethod::class,
         ] as $model) {
+            self::assertTrue(interface_exists($model));
             self::assertTrue(is_a($model, ModelInterface::class, true));
             self::assertTrue(is_a($model, \ArrayAccess::class, true));
             self::assertTrue(is_a($model, \JsonSerializable::class, true));
@@ -59,6 +60,7 @@ class UnionTypeTest extends TestCase
         $action = $response->getAction();
 
         self::assertInstanceOf(CheckoutRedirectAction::class, $action);
+        self::assertInstanceOf(PaymentResponseAction::class, $action);
         self::assertSame('https://example.com', $action->getUrl());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($response));
         self::assertSame(
@@ -68,25 +70,17 @@ class UnionTypeTest extends TestCase
     }
 
     /**
-     * Unknown and missing action types come back as raw arrays with a logged warning once
-     * PaymentResponseAction is an interface, and fall back to the concrete union class before regeneration.
+     * Unknown and missing action types come back as raw arrays with a logged warning.
      */
     public function testUnknownAndMissingActionsHandleUnmappedTypes(): void
     {
         foreach ([(object) ['type' => 'future-action'], (object) []] as $data) {
-            if (interface_exists(PaymentResponseAction::class)) {
-                $log = $this->captureErrorLog(function () use ($data, &$action) {
-                    $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
-                });
-
-                self::assertSame((array) $data, $action);
-                self::assertStringContainsString(PaymentResponseAction::class, $log);
-            } else {
+            $log = $this->captureErrorLog(function () use ($data, &$action) {
                 $action = CheckoutObjectSerializer::deserialize($data, PaymentResponseAction::class);
+            });
 
-                self::assertInstanceOf(PaymentResponseAction::class, $action);
-                self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($action));
-            }
+            self::assertSame((array) $data, $action);
+            self::assertStringContainsString(PaymentResponseAction::class, $log);
         }
     }
 
@@ -96,10 +90,6 @@ class UnionTypeTest extends TestCase
      */
     public function testUnknownActionInPaymentResponseIsKeptAsArray(): void
     {
-        if (!interface_exists(PaymentResponseAction::class)) {
-            self::markTestSkipped('PaymentResponseAction is not yet generated as an interface');
-        }
-
         $json = '{"action":{"type":"future-action","url":"https://example.com","data":{"MD":"abc"}},'
             . '"resultCode":"RedirectShopper"}';
         $log = $this->captureErrorLog(function () use ($json, &$response) {
@@ -128,6 +118,7 @@ class UnionTypeTest extends TestCase
             $action = CheckoutObjectSerializer::deserialize($data, $type);
 
             self::assertInstanceOf(CheckoutThreeDS2Action::class, $action);
+            self::assertInstanceOf($type, $action);
             self::assertSame('threeDS2', $action->getType());
             self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($action));
         }
@@ -142,9 +133,7 @@ class UnionTypeTest extends TestCase
         $method = CheckoutObjectSerializer::deserialize($data, CheckoutPaymentMethod::class);
 
         self::assertInstanceOf(CardDetails::class, $method);
-        if (interface_exists(CheckoutPaymentMethod::class)) {
-            self::assertInstanceOf(CheckoutPaymentMethod::class, $method);
-        }
+        self::assertInstanceOf(CheckoutPaymentMethod::class, $method);
         self::assertSame('test-card', $method->getEncryptedCardNumber());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($method));
     }
@@ -158,6 +147,7 @@ class UnionTypeTest extends TestCase
         $method = CheckoutObjectSerializer::deserialize($data, DonationPaymentMethod::class);
 
         self::assertInstanceOf(CardDonations::class, $method);
+        self::assertInstanceOf(DonationPaymentMethod::class, $method);
         self::assertSame('test-card', $method->getEncryptedCardNumber());
         self::assertEquals($data, CheckoutObjectSerializer::sanitizeForSerialization($method));
     }
