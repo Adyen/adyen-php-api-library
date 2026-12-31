@@ -575,7 +575,7 @@ class ObjectSerializer
      * @param string $property the property name
      * @param mixed  $value    the property value; arrays and maps are checked item by item
      */
-    public static function warnOnUnknownEnumValues(object $model, string $property, $value): void
+    public static function warnOnUnknownEnumValues(object $model, string $property, mixed $value): void
     {
         if ($value === null) {
             return;
@@ -612,7 +612,7 @@ class ObjectSerializer
      *
      * @return string
      */
-    private static function describeLoggedValue($value): string
+    private static function describeLoggedValue(mixed $value): string
     {
         $description = is_scalar($value) ? var_export($value, true) : gettype($value);
         if (mb_strlen($description) > 100) {
