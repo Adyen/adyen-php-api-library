@@ -60,22 +60,6 @@ class ObjectSerializer
                 foreach ($data::openAPITypes() as $property => $openAPIType) {
                     $getter = $data::getters()[$property];
                     $value = $data->$getter();
-                    if ($value !== null && !in_array($openAPIType, [{{&primitives}}], true)) {
-                        $callable = [$openAPIType, 'getAllowableEnumValues'];
-                        if (is_callable($callable)) {
-                            /** array $callable */
-                            $allowedEnumTypes = $callable();
-                            if (!in_array($value, $allowedEnumTypes, true)) {
-                                error_log(
-                                    sprintf(
-                                        "%s: unexpected enum value - Supported values are [%s]",
-                                        $openAPIType,
-                                        implode(', ', $allowedEnumTypes)
-                                    )
-                                );
-                            }
-                        }
-                    }
                     if (($data::isNullable($property) && $data->isNullableSetToNull($property)) || $value !== null) {
                         $values[$data::attributeMap()[$property]] = self::sanitizeForSerialization($value, $openAPIType, $formats[$property]);
                     }
@@ -510,17 +494,8 @@ class ObjectSerializer
 
 
         if (method_exists($class, 'getAllowableEnumValues')) {
-            $allowedValues = $class::getAllowableEnumValues();
-            if (!in_array($data, $allowedValues, true)) {
-                error_log(
-                    sprintf(
-                        "%s: unexpected enum value - Supported values are [%s]",
-                        $class,
-                        implode(', ', $allowedValues)
-                    )
-                );
-            }
             // Preserve unknown response values for forward compatibility with new API enum values.
+            // Warnings come from the model that holds the value; a bare enum read on its own is not checked.
             return $data;
         } else {
             $data = is_string($data) ? json_decode($data) : $data;
@@ -545,19 +520,12 @@ class ObjectSerializer
                 $wireValue = (is_object($data) && !empty($discriminator) && isset($data->{$discriminator}))
                     ? $data->{$discriminator}
                     : null;
-                if (is_bool($wireValue)) {
-                    $wireDescription = $wireValue ? 'true' : 'false';
-                } elseif (is_scalar($wireValue)) {
-                    $wireDescription = "'" . $wireValue . "'";
-                } else {
-                    $wireDescription = gettype($wireValue);
-                }
                 error_log(
                     sprintf(
                         "%s: unexpected discriminator '%s' value %s - returning the raw data as an array",
                         $class,
                         (string) $discriminator,
-                        $wireDescription
+                        self::describeLoggedValue(is_scalar($wireValue) && !is_bool($wireValue) ? (string) $wireValue : $wireValue)
                     )
                 );
                 // Keep variants added to the API after this SDK release instead of failing the whole response.
@@ -587,10 +555,106 @@ class ObjectSerializer
                     continue;
                 }
 
-                $instance->$propertySetter(self::deserialize($propertyValue, $type, null, $config));
+                $value = self::deserialize($propertyValue, $type, null, $config);
+                $instance->$propertySetter($value);
             }
             return $instance;
         }
+    }
+
+    /**
+     * Logs a warning for each value of an enum property that is not one of its allowed values.
+     *
+     * Generated models call this when a value is set through the constructor, a setter or array
+     * access, which includes values read from a response. Sending a request does not check again.
+     * Values are never changed or rejected, so values added to the API after this SDK release are kept.
+     *
+     * @internal
+     *
+     * @param object $model    the generated model that owns the property, possibly from another package
+     * @param string $property the property name
+     * @param mixed  $value    the property value; arrays and maps are checked item by item
+     */
+    public static function warnOnUnknownEnumValues(object $model, string $property, mixed $value): void
+    {
+        if ($value === null) {
+            return;
+        }
+
+        $enum = self::allowedEnumValues($model, $property);
+        if ($enum === null) {
+            return;
+        }
+
+        [$allowedValues, $isCollection] = $enum;
+        foreach (($isCollection && is_array($value) ? $value : [$value]) as $item) {
+            if ($item === null || in_array($item, $allowedValues, true)) {
+                continue;
+            }
+
+            error_log(
+                sprintf(
+                    "%s.%s: unexpected enum value %s - Supported values are [%s]",
+                    $model->getModelName(),
+                    $property,
+                    self::describeLoggedValue($item),
+                    implode(', ', $allowedValues)
+                )
+            );
+        }
+    }
+
+    /**
+     * Formats a received or user-supplied value for a single log line: control characters are
+     * escaped, so the value cannot break or forge log lines, and long values are shortened.
+     *
+     * @param mixed $value the unexpected value
+     *
+     * @return string
+     */
+    private static function describeLoggedValue(mixed $value): string
+    {
+        $description = is_scalar($value) ? var_export($value, true) : gettype($value);
+        if (mb_strlen($description) > 100) {
+            $description = mb_substr($description, 0, 100) . '...';
+        }
+
+        return addcslashes($description, "\0..\37\177");
+    }
+
+    /**
+     * Returns the allowed values of an enum property and whether the property is a list or map
+     * of them, or null when the property is not an enum.
+     *
+     * Inline enums expose the values through the model's `get<Property>AllowableValues()` method;
+     * enum references through the enum class.
+     *
+     * @param object $model    the generated model that owns the property, possibly from another package
+     * @param string $property the property name
+     *
+     * @return array{0: array, 1: bool}|null
+     */
+    private static function allowedEnumValues(object $model, string $property): ?array
+    {
+        $type = $model::openAPITypes()[$property] ?? null;
+        if ($type === null) {
+            return null;
+        }
+        $isCollection = preg_match('/^array<string,(.+)>$|^(.+)\[\]$/', $type, $matches) === 1;
+        if ($isCollection) {
+            $type = $matches[2] ?? $matches[1];
+        }
+
+        $inlineEnumValues = [$model, $model::getters()[$property] . 'AllowableValues'];
+        if (is_callable($inlineEnumValues)) {
+            return [$inlineEnumValues(), $isCollection];
+        }
+
+        if (in_array($type, [{{&primitives}}], true) || !method_exists($type, 'getAllowableEnumValues')) {
+            return null;
+        }
+
+        return [$type::getAllowableEnumValues(), $isCollection];
     }
 
     /**

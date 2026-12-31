@@ -241,7 +241,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Gets allowable values of the enum
      *
-     * @return string[]
+     * @return {{#isContainer}}{{{items.dataType}}}{{/isContainer}}{{^isContainer}}{{{dataType}}}{{/isContainer}}[]
      */
     public function {{getter}}AllowableValues()
     {
@@ -307,6 +307,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         if (array_key_exists($variableName, $fields)) {
             $this->updateNullableSetToNull($variableName, is_null($fields[$variableName]));
             $this->container[$variableName] = $fields[$variableName];
+            ObjectSerializer::warnOnUnknownEnumValues($this, $variableName, $fields[$variableName]);
         } else {
             $this->container[$variableName] = $defaultValue;
         }
@@ -319,7 +320,15 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Gets {{name}}
      *
-     * @return {{#vendorExtensions.x-return-type}}{{{.}}}{{/vendorExtensions.x-return-type}}{{^vendorExtensions.x-return-type}}{{{dataType}}}{{/vendorExtensions.x-return-type}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
+     * @return {{#vendorExtensions.x-return-type}}{{{.}}}{{/vendorExtensions.x-return-type}}{{^vendorExtensions.x-return-type}}{{#isEnumRef}}string{{/isEnumRef}}{{^isEnumRef}}{{#items.isEnumRef}}{{#isMap}}array<string,string>{{/isMap}}{{^isMap}}string[]{{/isMap}}{{/items.isEnumRef}}{{^items.isEnumRef}}{{{dataType}}}{{/items.isEnumRef}}{{/isEnumRef}}{{/vendorExtensions.x-return-type}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}}
+    {{#isEnumRef}}
+     * @see {{{complexType}}} for the possible values
+    {{/isEnumRef}}
+    {{^isEnumRef}}
+    {{#items.isEnumRef}}
+     * @see {{{complexType}}} for the possible values
+    {{/items.isEnumRef}}
+    {{/isEnumRef}}
     {{#deprecated}}
      * @deprecated
     {{/deprecated}}
@@ -332,7 +341,15 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
     /**
      * Sets {{name}}
      *
-     * @param {{{dataType}}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}} ${{name}}{{#description}} {{{.}}}{{/description}}{{^description}} {{{name}}}{{/description}}
+     * @param {{#isEnumRef}}string{{/isEnumRef}}{{^isEnumRef}}{{#items.isEnumRef}}{{#isMap}}array<string,string>{{/isMap}}{{^isMap}}string[]{{/isMap}}{{/items.isEnumRef}}{{^items.isEnumRef}}{{{dataType}}}{{/items.isEnumRef}}{{/isEnumRef}}{{#notRequiredOrIsNullable}}|null{{/notRequiredOrIsNullable}} ${{name}}{{#description}} {{{.}}}{{/description}}{{^description}} {{{name}}}{{/description}}
+    {{#isEnumRef}}
+     * @see {{{complexType}}} for the possible values
+    {{/isEnumRef}}
+    {{^isEnumRef}}
+    {{#items.isEnumRef}}
+     * @see {{{complexType}}} for the possible values
+    {{/items.isEnumRef}}
+    {{/isEnumRef}}
      *
      * @return self
     {{#deprecated}}
@@ -345,19 +362,17 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         $this->updateNullableSetToNull('{{name}}', is_null(${{name}}));
         {{/isNullable}}
         {{#isEnum}}
-        if (${{name}} !== null) {
-            $allowedValues = $this->{{getter}}AllowableValues();
-            foreach ({{#isContainer}}(array) ${{name}}{{/isContainer}}{{^isContainer}}[${{name}}]{{/isContainer}} as $enumValue) {
-                if (!in_array($enumValue, $allowedValues, true)) {
-                    error_log(
-                        sprintf(
-                            "{{name}}: unexpected enum value - Supported values are [%s]",
-                            implode(', ', $allowedValues)
-                        )
-                    );
-                }
-            }
-        }
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/isEnum}}
+        {{^isEnum}}
+        {{#isEnumRef}}
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/isEnumRef}}
+        {{^isEnumRef}}
+        {{#items.isEnumRef}}
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/items.isEnumRef}}
+        {{/isEnumRef}}
         {{/isEnum}}
         $this->container['{{name}}'] = ${{name}};
 
@@ -404,6 +419,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         } else {
             $this->container[$offset] = $value;
             $this->updateNullableSetToNull((string) $offset, is_null($value));
+            ObjectSerializer::warnOnUnknownEnumValues($this, (string) $offset, $value);
         }
     }
 
