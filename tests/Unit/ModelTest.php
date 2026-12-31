@@ -420,6 +420,7 @@ class ModelTest extends TestCase
         );
         self::assertSame('future-mode', $model->getMode());
     }
+
     /**
      * Known enum values are sent and received without warnings.
      */

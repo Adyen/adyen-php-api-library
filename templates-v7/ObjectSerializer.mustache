@@ -520,19 +520,12 @@ class ObjectSerializer
                 $wireValue = (is_object($data) && !empty($discriminator) && isset($data->{$discriminator}))
                     ? $data->{$discriminator}
                     : null;
-                if (is_bool($wireValue)) {
-                    $wireDescription = $wireValue ? 'true' : 'false';
-                } elseif (is_scalar($wireValue)) {
-                    $wireDescription = "'" . $wireValue . "'";
-                } else {
-                    $wireDescription = gettype($wireValue);
-                }
                 error_log(
                     sprintf(
                         "%s: unexpected discriminator '%s' value %s - returning the raw data as an array",
                         $class,
                         (string) $discriminator,
-                        $wireDescription
+                        self::describeLoggedValue(is_scalar($wireValue) && !is_bool($wireValue) ? (string) $wireValue : $wireValue)
                     )
                 );
                 // Keep variants added to the API after this SDK release instead of failing the whole response.
@@ -604,7 +597,7 @@ class ObjectSerializer
                     "%s.%s: unexpected enum value %s - Supported values are [%s]",
                     $model->getModelName(),
                     $property,
-                    self::describeEnumValue($item),
+                    self::describeLoggedValue($item),
                     implode(', ', $allowedValues)
                 )
             );
@@ -619,7 +612,7 @@ class ObjectSerializer
      *
      * @return string
      */
-    private static function describeEnumValue($value): string
+    private static function describeLoggedValue($value): string
     {
         $description = is_scalar($value) ? var_export($value, true) : gettype($value);
         if (mb_strlen($description) > 100) {
