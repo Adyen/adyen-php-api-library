@@ -187,7 +187,7 @@ class DiscriminatorDeserializationTest extends TestCase
 
     // Concrete allOf base models carry no default type: neither a class name
     // nor an internal generator name.
-    public function testUnionModelHasNoDefaultType(): void
+    public function testAllOfBaseModelHasNoDefaultType(): void
     {
         $this->assertNull((new ShopperIdPaymentMethod())->getType());
     }
