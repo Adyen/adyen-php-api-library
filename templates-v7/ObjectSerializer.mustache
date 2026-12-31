@@ -60,7 +60,6 @@ class ObjectSerializer
                 foreach ($data::openAPITypes() as $property => $openAPIType) {
                     $getter = $data::getters()[$property];
                     $value = $data->$getter();
-                    self::warnOnUnknownEnumValues($data, $property, $value);
                     if (($data::isNullable($property) && $data->isNullableSetToNull($property)) || $value !== null) {
                         $values[$data::attributeMap()[$property]] = self::sanitizeForSerialization($value, $openAPIType, $formats[$property]);
                     }
@@ -496,7 +495,7 @@ class ObjectSerializer
 
         if (method_exists($class, 'getAllowableEnumValues')) {
             // Preserve unknown response values for forward compatibility with new API enum values.
-            // The owning model logs unknown values, so this does not warn a second time.
+            // Warnings come from the model that holds the value; a bare enum read on its own is not checked.
             return $data;
         } else {
             $data = is_string($data) ? json_decode($data) : $data;
@@ -564,7 +563,6 @@ class ObjectSerializer
                 }
 
                 $value = self::deserialize($propertyValue, $type, null, $config);
-                self::warnOnUnknownEnumValues($instance, $property, $value);
                 $instance->$propertySetter($value);
             }
             return $instance;
@@ -574,14 +572,17 @@ class ObjectSerializer
     /**
      * Logs a warning for each value of an enum property that is not one of its allowed values.
      *
-     * Values are never changed or rejected, so values added to the API after this SDK release
-     * are kept. Warnings are only written when sending a request and when reading a response.
+     * Generated models call this when a value is set through the constructor, a setter or array
+     * access, which includes values read from a response. Sending a request does not check again.
+     * Values are never changed or rejected, so values added to the API after this SDK release are kept.
+     *
+     * @internal
      *
      * @param object $model    the generated model that owns the property, possibly from another package
      * @param string $property the property name
      * @param mixed  $value    the property value; arrays and maps are checked item by item
      */
-    private static function warnOnUnknownEnumValues(object $model, string $property, $value): void
+    public static function warnOnUnknownEnumValues(object $model, string $property, $value): void
     {
         if ($value === null) {
             return;
@@ -603,11 +604,29 @@ class ObjectSerializer
                     "%s.%s: unexpected enum value %s - Supported values are [%s]",
                     $model->getModelName(),
                     $property,
-                    is_scalar($item) ? var_export($item, true) : gettype($item),
+                    self::describeEnumValue($item),
                     implode(', ', $allowedValues)
                 )
             );
         }
+    }
+
+    /**
+     * Formats a received or user-supplied value for a single log line: control characters are
+     * escaped, so the value cannot break or forge log lines, and long values are shortened.
+     *
+     * @param mixed $value the unexpected value
+     *
+     * @return string
+     */
+    private static function describeEnumValue($value): string
+    {
+        $description = is_scalar($value) ? var_export($value, true) : gettype($value);
+        if (mb_strlen($description) > 100) {
+            $description = mb_substr($description, 0, 100) . '...';
+        }
+
+        return addcslashes($description, "\0..\37\177");
     }
 
     /**
@@ -624,7 +643,10 @@ class ObjectSerializer
      */
     private static function allowedEnumValues(object $model, string $property): ?array
     {
-        $type = $model::openAPITypes()[$property];
+        $type = $model::openAPITypes()[$property] ?? null;
+        if ($type === null) {
+            return null;
+        }
         $isCollection = preg_match('/^array<string,(.+)>$|^(.+)\[\]$/', $type, $matches) === 1;
         if ($isCollection) {
             $type = $matches[2] ?? $matches[1];

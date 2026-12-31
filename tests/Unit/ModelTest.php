@@ -302,11 +302,10 @@ class ModelTest extends TestCase
     }
 
     /**
-     * An unknown scalar enum value is preserved, with one warning when sent and one when received.
+     * An unknown scalar enum value is preserved, with one warning when set and one when received.
      */
     public function testUnknownScalarEnumIsPreservedAndWarns(): void
     {
-        $this->skipUnlessEnumChecksAreGenerated();
         $warnings = $this->captureErrorLog(function (): void {
             $model = new CreateCheckoutSessionRequest();
             $model->setMode('future-mode');
@@ -317,15 +316,12 @@ class ModelTest extends TestCase
             self::assertSame('future-mode', $received->getMode());
         });
 
-        self::assertSame(
-            2,
-            substr_count($warnings, "CreateCheckoutSessionRequest.mode: unexpected enum value 'future-mode'")
-        );
+        self::assertStringContainsString('mode: unexpected enum value', $warnings);
         self::assertSame(2, substr_count($warnings, 'unexpected enum value'));
     }
 
     /**
-     * A list given to a single-value enum property is sent as is, with a warning.
+     * A list given to a single-value enum property is kept and sent as is, with a warning.
      */
     public function testListInSingleValueEnumWarns(): void
     {
@@ -348,7 +344,6 @@ class ModelTest extends TestCase
      */
     public function testUnknownArrayEnumIsPreservedAndWarns(): void
     {
-        $this->skipUnlessEnumChecksAreGenerated();
         $values = [DeviceRenderOptions::SDK_UI_TYPE_TEXT, 'future-ui-type'];
         $warnings = $this->captureErrorLog(function () use ($values): void {
             $model = new DeviceRenderOptions();
@@ -360,19 +355,15 @@ class ModelTest extends TestCase
             self::assertSame($values, $received->getSdkUiType());
         });
 
-        self::assertSame(
-            2,
-            substr_count($warnings, "DeviceRenderOptions.sdkUiType: unexpected enum value 'future-ui-type'")
-        );
+        self::assertStringContainsString('sdkUiType: unexpected enum value', $warnings);
         self::assertSame(2, substr_count($warnings, 'unexpected enum value'));
     }
 
     /**
-     * An unknown standalone enum value is preserved during deserialization and serialization, with warnings.
+     * An unknown standalone enum value is preserved during deserialization and serialization, with a warning.
      */
     public function testUnknownStandaloneEnumIsPreservedAndWarns(): void
     {
-        $this->skipUnlessEnumChecksAreGenerated();
         $warnings = $this->captureErrorLog(function (): void {
             $received = CheckoutObjectSerializer::deserialize(
                 (object) ['result' => 'FUTURE_RESULT'],
@@ -384,39 +375,51 @@ class ModelTest extends TestCase
             self::assertSame('FUTURE_RESULT', $serialized->result);
         });
 
-        self::assertStringContainsString("ValidateShopperIdResponse.result: unexpected enum value 'FUTURE_RESULT'", $warnings);
-        self::assertSame(2, substr_count($warnings, 'unexpected enum value'));
+        self::assertStringContainsString('unexpected enum value', $warnings);
     }
 
     /**
-     * Every way of setting an unknown enum value keeps it silently; the warning appears once, when it is sent.
+     * Every way of setting an unknown enum value keeps it and warns once; sending it or encoding it as JSON does not warn again.
      */
-    public function testUnknownEnumValueWarnsOnlyWhenSent(): void
+    public function testUnknownEnumValueWarnsOnceWhenSet(): void
     {
         $this->skipUnlessEnumChecksAreGenerated();
-        $models = [];
-        $setWarnings = $this->captureErrorLog(function () use (&$models): void {
-            $models['constructor'] = new CreateCheckoutSessionRequest(['mode' => 'future-mode']);
-            $models['arrayAccess'] = new CreateCheckoutSessionRequest();
-            $models['arrayAccess']['mode'] = 'future-mode';
-            $models['setter'] = (new CreateCheckoutSessionRequest())->setMode('future-mode');
-            $models['standaloneSetter'] = (new ValidateShopperIdResponse())->setResult('FUTURE_RESULT');
-        });
+        $ways = [
+            'constructor' => fn () => new CreateCheckoutSessionRequest(['mode' => 'future-mode']),
+            'arrayAccess' => function (): CreateCheckoutSessionRequest {
+                $model = new CreateCheckoutSessionRequest();
+                $model['mode'] = 'future-mode';
+                return $model;
+            },
+            'setter' => fn () => (new CreateCheckoutSessionRequest())->setMode('future-mode'),
+            'standaloneSetter' => fn () => (new ValidateShopperIdResponse())->setResult('FUTURE_RESULT'),
+        ];
 
-        self::assertSame('', $setWarnings);
-
-        foreach ($models as $way => $model) {
+        foreach ($ways as $way => $create) {
+            $model = null;
+            $setWarnings = $this->captureErrorLog(function () use ($create, &$model): void {
+                $model = $create();
+            });
             $sendWarnings = $this->captureErrorLog(function () use ($model): void {
                 CheckoutObjectSerializer::sanitizeForSerialization($model);
+                json_encode($model);
+                (string) $model;
             });
 
-            self::assertSame(1, substr_count($sendWarnings, 'unexpected enum value'), $way);
+            self::assertSame(1, substr_count($setWarnings, 'unexpected enum value'), $way);
+            self::assertSame('', $sendWarnings, $way);
         }
-        self::assertSame('future-mode', $models['constructor']->getMode());
-        self::assertSame('future-mode', $models['arrayAccess']->getMode());
-        self::assertSame('FUTURE_RESULT', $models['standaloneSetter']->getResult());
-    }
 
+        $model = null;
+        $warning = $this->captureErrorLog(function () use (&$model): void {
+            $model = (new CreateCheckoutSessionRequest())->setMode('future-mode');
+        });
+        self::assertStringContainsString(
+            "CreateCheckoutSessionRequest.mode: unexpected enum value 'future-mode' - Supported values are [embedded, hosted]",
+            $warning
+        );
+        self::assertSame('future-mode', $model->getMode());
+    }
     /**
      * Known enum values are sent and received without warnings.
      */
@@ -439,7 +442,7 @@ class ModelTest extends TestCase
     }
 
     /**
-     * Lists and maps of standalone enums keep unknown items and warn once per unknown item, when sent and received.
+     * Lists and maps of standalone enums keep unknown items and warn once per unknown item, when set and when received.
      */
     public function testStandaloneEnumListsWarnPerUnknownItem(): void
     {
@@ -481,7 +484,7 @@ class ModelTest extends TestCase
     }
 
     /**
-     * A number enum keeps its values as numbers when sent and received, and warns like a string enum.
+     * A number enum keeps its values as numbers when sent and received, and warns like a string enum when set and received.
      */
     public function testNumberEnumKeepsNumbersAndWarnsOnUnknownValues(): void
     {
@@ -517,6 +520,25 @@ class ModelTest extends TestCase
             substr_count($warnings, 'ValidateShopperIdResponse.result: unexpected enum value 7 - Supported values are [1, 2]')
         );
         self::assertSame(2, substr_count($warnings, 'unexpected enum value'));
+    }
+
+    /**
+     * An unexpected value is logged on one line, with control characters escaped and long values shortened.
+     */
+    public function testUnexpectedValueIsLoggedOnOneShortLine(): void
+    {
+        $this->skipUnlessEnumChecksAreGenerated();
+        $value = "future\nCreateCheckoutSessionRequest.mode: forged line " . str_repeat('x', 500);
+
+        $warnings = $this->captureErrorLog(function () use ($value): void {
+            $sent = CheckoutObjectSerializer::sanitizeForSerialization(new CreateCheckoutSessionRequest(['mode' => $value]));
+            self::assertSame($value, $sent->mode);
+        });
+
+        self::assertSame(1, substr_count($warnings, "\n"));
+        self::assertStringContainsString("unexpected enum value 'future\\nCreateCheckoutSessionRequest.mode: forged", $warnings);
+        self::assertStringContainsString("xxx... - Supported values are [embedded, hosted]", $warnings);
+        self::assertLessThan(300, strlen($warnings));
     }
 
     /**

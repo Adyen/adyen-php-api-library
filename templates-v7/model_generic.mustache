@@ -307,6 +307,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         if (array_key_exists($variableName, $fields)) {
             $this->updateNullableSetToNull($variableName, is_null($fields[$variableName]));
             $this->container[$variableName] = $fields[$variableName];
+            ObjectSerializer::warnOnUnknownEnumValues($this, $variableName, $fields[$variableName]);
         } else {
             $this->container[$variableName] = $defaultValue;
         }
@@ -360,6 +361,19 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         {{#isNullable}}
         $this->updateNullableSetToNull('{{name}}', is_null(${{name}}));
         {{/isNullable}}
+        {{#isEnum}}
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/isEnum}}
+        {{^isEnum}}
+        {{#isEnumRef}}
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/isEnumRef}}
+        {{^isEnumRef}}
+        {{#items.isEnumRef}}
+        ObjectSerializer::warnOnUnknownEnumValues($this, '{{name}}', ${{name}});
+        {{/items.isEnumRef}}
+        {{/isEnumRef}}
+        {{/isEnum}}
         $this->container['{{name}}'] = ${{name}};
 
         return $this;
@@ -405,6 +419,7 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}} implements{{/parentSch
         } else {
             $this->container[$offset] = $value;
             $this->updateNullableSetToNull((string) $offset, is_null($value));
+            ObjectSerializer::warnOnUnknownEnumValues($this, (string) $offset, $value);
         }
     }
 
